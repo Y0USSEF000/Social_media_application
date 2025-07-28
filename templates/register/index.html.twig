@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login | Stock Management{% endblock %}
+
+{% block body %}
+<div class="container main-container">
+  <div class="row w-100 custom-card">
+
+    <!-- Right panel form (now on the left visually) -->
+    <div class="col-md-6 right-panel">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold neon-text">Create an account !</h2>
+      </div>
+
+      <form action="{{ path('app_register') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <div>
+            <div class='divflex'>
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-bold">Your Email</label>
+                    <input type="email" id="email" name="email" class="form-control form-control-lg rounded-input" placeholder="Enter your email" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-bold">Your Name</label>
+                    <input type="text" id="name" name="name" class="form-control form-control-lg rounded-input" placeholder="Entrez votre name" required>
+                </div>
+            </div>
+            <div class='divflex'>
+                <div class="mb-3">
+                    <label for="phonenumber" class="form-label fw-bold">Your phone number</label>
+                    <input type="tel" id="phonenumber" pattern="[0-9]{10}" name="phonenumber" class="form-control form-control-lg rounded-input" placeholder="Entrez votre numero telephone" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-bold">Your Password</label>
+                    <input type="password" id="password" name="password" class="form-control form-control-lg rounded-input" placeholder="Entrez votre mot de passe" required>
+                </div>
+            </div>
+            <div class='divflex'>
+                 <div class="mb-3">
+                    <label for="age" class="form-label fw-bold">Your Age</label>
+                    <input type="number" id="age" name="age" class="form-control form-control-lg rounded-input" placeholder="Entrez votre age" required>
+                </div>
+                 <div class="mb-3">
+                    <label for="image" class="form-label fw-bold">Your profile image</label>
+                    <input type="file" id="image" name="image" class="form-control form-control-lg rounded-input" placeholder="Entrez votre photo de profile" required>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <button type="submit" class="btn btn-primary w-100 btn-lg btn-rounded">Create</button>
+      </form>
+              <a href="{{ path('app_user') }}" class="btn btn-primary w-100 btn-lg btn-rounded mt-3">Login Page</a>
+
+    </div>
+
+    <!-- Left panel image (now visually on the right) -->
+    <div class="col-md-6 d-none d-md-block left-panel">
+      <img src="{{ asset('image/image2.jpg') }}" alt="login image">
+    </div>
+
+  </div>
+</div>
+{% endblock %}

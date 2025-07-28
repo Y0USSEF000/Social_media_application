@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add Server{% endblock %}
+
+
+{% block body %}
+<h1>Add New Server</h1>
+
+<form method="post">
+    <div>
+        <label>Name:</label>
+        <input type="text" name="name" required>
+    </div>
+    <div>
+        <label>Image :</label>
+        <input type="file" name="image" required>
+    </div>
+    <div>
+        <label>Description:</label>
+        <textarea name="description" required></textarea>
+    </div>
+    <div>
+        <label>Color:</label>
+        <input type="color" name="color" value="#ff6200">
+    </div>
+    <div>
+        <label>Status:</label>
+        <input type="text" name="status" value="Online">
+    </div>
+    <button type="submit">Add Server</button>
+</form>
+{% endblock %}

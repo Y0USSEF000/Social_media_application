@@ -1,0 +1,228 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chat Dashboard | Welcome to YourChatApp{% endblock %}
+
+{% block body %}
+<div class="container py-5 text-center animate-fade-in">
+
+  <h1 class="mb-4 neon-text animate-pop-in">Welcome to Your Chat App!</h1>
+
+  <p class="lead mb-5 animate-slide-in">
+    Your place to connect, chat, and hang out with friends and communities worldwide.
+  </p>
+
+  <div class="row mb-5 justify-content-center">
+    <div class="col-md-4">
+      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in styled-box">
+        <div class="mb-3">
+          <i class="fas fa-comments fa-3x neon-text"></i>
+        </div>
+        <h4>Real-Time Chat</h4>
+        <p>Join conversations instantly with minimal delay.</p>
+        <img src="{{ asset('image/Real-Time Chat.jpg') }}" alt="Real-Time Chat" class="img-fluid mt-3 rounded">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in delay-1 styled-box">
+        <div class="mb-3">
+          <i class="fas fa-users fa-3x neon-text"></i>
+        </div>
+        <h4>Multiple Servers</h4>
+        <p>Switch between communities with unique themes and rooms.</p>
+        <img src="{{ asset('image/Multiple Servers.jpg') }}" alt="Multiple Servers" class="img-fluid mt-3 rounded">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in delay-2 styled-box">
+        <div class="mb-3">
+          <i class="fas fa-paint-brush fa-3x neon-text"></i>
+        </div>
+        <h4>Customizable Rooms</h4>
+        <p>Admins can personalize colors, profiles, and bios.</p>
+        <img src="{{ asset('image/Customizable Rooms.jpg') }}" alt="Customizable Rooms" class="img-fluid mt-3 rounded">
+      </div>
+    </div>
+  </div>
+
+  <img src="{{ asset('image/f5daeca0ef5500d2fb11238e1d7f4553.gif') }}" alt="Chat Welcome" class="img-fluid mb-5 animate-pop-in" style="max-width: 600px;">
+
+  <h2 class="neon-text mb-4 animate-slide-in">How to Get Started</h2>
+  <div class="row justify-content-center carts animate-fade-in">
+    {% for step in [
+      'Create your account or log in.',
+      'Explore servers and find communities you like.',
+      'Join rooms, chat, and make new friends!',
+      'Customize your profile and enjoy seamless chatting.'
+    ] %}
+      <div class="col-md-5 mx-2 mb-4">
+        <div class="started p-3">
+          <div class="number mb-2">{{ loop.index }}</div>
+          <p>{{ step }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="neon-text my-5 animate-slide-in">What Our Users Say</h2>
+  <div class="row justify-content-center">
+    <div class="col-md-4 mb-4 animate-zoom-in">
+      <blockquote class="blockquote p-4 bg-dark text-light rounded shadow">
+        <p>"Best chat experience ever! So smooth and customizable."</p>
+        <footer class="blockquote-footer text-light">Alex J.</footer>
+      </blockquote>
+    </div>
+    <div class="col-md-4 mb-4 animate-zoom-in delay-1">
+      <blockquote class="blockquote p-4 bg-dark text-light rounded shadow">
+        <p>"The multiple servers feature helps me keep work and friends separate."</p>
+        <footer class="blockquote-footer text-light">Maya R.</footer>
+      </blockquote>
+    </div>
+  </div>
+
+  <h2 class="neon-text my-5 animate-slide-in">Frequently Asked Questions</h2>
+  <div class="accordion mx-auto animate-fade-in" id="faqAccordion" style="max-width: 700px;">
+    <div class="accordion-item bg-dark text-light border border-secondary mb-3 rounded">
+      <h2 class="accordion-header" id="headingOne">
+        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+          Can I create my own server?
+        </button>
+      </h2>
+      <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Yes! Our platform allows users to create their own servers with full customization.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item bg-dark text-light border border-secondary mb-3 rounded">
+      <h2 class="accordion-header" id="headingTwo">
+        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+          How secure is the chat?
+        </button>
+      </h2>
+      <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          We use industry-standard encryption and security practices to keep your conversations private.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-5 animate-pop-in">
+    Ready to chat? <a href="{{ path('app_register') }}" class="btn btn-success btn-lg">Create an Account</a>
+  </p>
+</div>
+
+<style>
+  .carts {
+    gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .started {
+    border: 2px solid #ff6600ff;
+    border-radius: 20px;
+    background: rgba(255, 102, 0, 0.05);
+    transition: all 0.4s ease;
+  }
+  .started:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 0 12px #ff6600ff;
+    border-color: #ffa347;
+  }
+
+  .number {
+    color: #ff6600ff;
+    border: 2px solid #ff6600ff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: inline-block;
+    line-height: 38px;
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  .styled-box {
+    transition: all 0.3s ease;
+    border: 2px solid #ff6600ff;
+    border-radius: 20px;
+  }
+
+  .styled-box:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 10px #ff6600ff;
+  }
+
+  h4 {
+    color: #ff6600ff;
+    text-shadow: 0 0 15px #ff6600ff;
+  }
+
+  .neon-text {
+    color: #ff6600ff;
+    text-shadow:
+      0 0 5px  #ff6600ff,
+      0 0 10px #ff6600ff,
+      0 0 20px #ff6600ff,
+      0 0 40px #ff6600ff;
+  }
+
+  .feature-box i {
+    color: #ff6600ff;
+  }
+
+  .accordion-button:focus {
+    box-shadow: none !important;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 1.5s ease-in-out;
+  }
+
+  .animate-slide-in {
+    animation: slideIn 1.2s ease-in-out;
+  }
+
+  .animate-pop-in {
+    animation: popIn 0.8s ease-in-out;
+  }
+
+  .animate-zoom-in {
+    animation: zoomIn 1s ease-in-out;
+  }
+
+  .delay-1 {
+    animation-delay: 0.3s;
+  }
+
+  .delay-2 {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes zoomIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  p {
+    color: #ff7519ff;
+  }
+</style>
+{% endblock %}
