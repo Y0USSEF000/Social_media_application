@@ -2,11 +2,12 @@
 
 namespace App\Entity;
 
-use Doctrine\ORM\Mapping as ORM;
 use App\Repository\ServerRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use App\Entity\User;
 
 #[ORM\Entity(repositoryClass: ServerRepository::class)]
-#[ORM\Table(name: 'server')]
 class Server
 {
     #[ORM\Id]
@@ -14,31 +15,37 @@ class Server
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $image = null;
-
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: 'text')]
     private ?string $description = null;
 
-    #[ORM\Column(type: 'string', length: 50)]
-    private ?string $status = null;
+    #[ORM\Column(length: 255)]
+    private ?string $image = null;
 
-    #[ORM\Column(type: 'string', length: 7)]
+    #[ORM\Column(length: 255)]
+    private ?string $banner = null;
+
+    #[ORM\Column(length: 50)]
     private ?string $color = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(length: 50)]
+    private ?string $status = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
-    private ?string $owner = null;
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $owner = null;
 
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
     }
+
+    // ... getters and setters ...
 
     public function getId(): ?int
     {
@@ -50,20 +57,10 @@ class Server
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(string $name): self
     {
         $this->name = $name;
-        return $this;
-    }
 
-    public function getImage(): ?string
-    {
-        return $this->image;
-    }
-
-    public function setImage(?string $image): static
-    {
-        $this->image = $image;
         return $this;
     }
 
@@ -72,20 +69,34 @@ class Server
         return $this->description;
     }
 
-    public function setDescription(?string $description): static
+    public function setDescription(string $description): self
     {
         $this->description = $description;
+
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getImage(): ?string
     {
-        return $this->status;
+        return $this->image;
     }
 
-    public function setStatus(string $status): static
+    public function setImage(?string $image): self
     {
-        $this->status = $status;
+        $this->image = $image;
+
+        return $this;
+    }
+
+    public function getBanner(): ?string
+    {
+        return $this->banner;
+    }
+
+    public function setBanner(string $banner): self
+    {
+        $this->banner = $banner;
+
         return $this;
     }
 
@@ -94,31 +105,46 @@ class Server
         return $this->color;
     }
 
-    public function setColor(string $color): static
+    public function setColor(string $color): self
     {
         $this->color = $color;
+
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
+
         return $this;
     }
 
-    public function getOwner(): ?string
+    public function getOwner(): ?User
     {
         return $this->owner;
     }
 
-    public function setOwner(string $owner): static
+    public function setOwner(?User $owner): self
     {
         $this->owner = $owner;
+
         return $this;
     }
 }

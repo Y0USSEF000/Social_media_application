@@ -21,6 +21,7 @@ class ProfileController extends AbstractController
 
         if (!$userId) {
             throw $this->createAccessDeniedException('You are not logged in.');
+            return $this->redirectToRoute('app_user');
         }
 
         $user = $entityManager->getRepository(User::class)->find($userId);
@@ -30,12 +31,10 @@ class ProfileController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
-
             $newName = $request->request->get('user_name');
             if ($newName) {
                 $user->setName($newName);
             }
-
 
             /** @var UploadedFile $imageFile */
             $imageFile = $request->files->get('profile_image');
@@ -44,7 +43,6 @@ class ProfileController extends AbstractController
                 $imageFile->move($this->getParameter('profile_images_dir'), $imageName);
                 $user->setImage($imageName);
             }
-
 
             /** @var UploadedFile $bannerFile */
             $bannerFile = $request->files->get('banner_image');
@@ -57,6 +55,11 @@ class ProfileController extends AbstractController
             $entityManager->persist($user);
             $entityManager->flush();
 
+            // ✅ Update session values so dashboard sees the changes
+            $session->set('user_name', $user->getName());
+            $session->set('user_image', $user->getImage());
+            $session->set('user_banner', $user->getBanner());
+
             $this->addFlash('success', 'Profile updated successfully.');
             return $this->redirectToRoute('app_profile');
         }
@@ -64,6 +67,5 @@ class ProfileController extends AbstractController
         return $this->render('profile/index.html.twig', [
             'user' => $user,
         ]);
-        
     }
 }

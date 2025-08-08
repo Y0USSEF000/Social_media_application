@@ -74,296 +74,277 @@
       <label class="update-label" for="user_name">Update Name:</label>
       <input type="text" name="user_name" id="user_name" class="text-input" value="{{ user.name|default('') }}">
 
-      <button type="submit" class="update-btn">💾 Save Changes</button>
+      <button type="submit" class="update-btn">💾 Save Changes</button><br><br>
+               <button class='btn'> <a href="{{path('app_page1')}}" >Home page</a></button>
+
       
     </form>
+
   </div>
 </div>
 
 <style>
-.info{
-    position : relative;
-    top : 30px
+.info {
+  position: relative;
+  top: 30px;
 }
-  body {
-    background: #0d0d0d;
-    font-family: 'Inter', sans-serif;
-    color: #fff;
+
+body {
+  background: #0d0d0d;
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+}
+
+.profile-container {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 20px;
+  background: linear-gradient(135deg, #000000, #1a001f);
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(204, 102, 255, 0.3);
+  animation: fadeIn 0.8s ease;
+}
+
+.banner-wrapper {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.banner {
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+}
+
+.empty-banner {
+  height: 220px;
+  background: #2a0033;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff99;
+  font-style: italic;
+}
+
+.profile-info {
+  display: flex;
+  gap: 30px;
+  margin-top: -60px;
+  background: #12001f;
+  padding: 25px;
+  border-left: 5px solid #cc66ff;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(204, 102, 255, 0.2);
+  align-items: center;
+}
+
+.image-container {
+  position: relative;
+}
+
+.profile-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid #cc66ff;
+  box-shadow: 0 0 12px #cc66ff;
+  transition: transform 0.3s ease;
+}
+
+.profile-image:hover {
+  transform: scale(1.1);
+}
+
+.profile-details h2 {
+  font-size: 28px;
+  color: #fff;
+  text-shadow: 0 0 6px #cc66ff;
+  margin-bottom: 8px;
+}
+
+.profile-details p {
+  color: #ccc;
+  margin: 4px 0;
+}
+
+.profile-details i {
+  color: #a64bf4;
+  margin-right: 6px;
+}
+
+.extra-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.info-box {
+  background: #1b0026;
+  border-left: 4px solid #cc66ff;
+  padding: 15px;
+  border-radius: 10px;
+  color: #ccc;
+  font-size: 15px;
+}
+
+.info-box span {
+  color: #cc66ff;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  background: linear-gradient(135deg, #cc66ff, #a64bf4);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  color: black;
+  box-shadow: 0 0 6px #cc66ff;
+  text-transform: uppercase;
+}
+
+.stats-section {
+  margin-top: 40px;
+}
+
+.section-title {
+  font-size: 22px;
+  margin-bottom: 15px;
+  color: #fff;
+  text-shadow: 0 0 5px #cc66ff;
+}
+
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.stat-card {
+  flex: 1;
+  background: #2b003d;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  border-left: 5px solid #cc66ff;
+  box-shadow: 0 0 10px rgba(204, 102, 255, 0.2);
+}
+
+.stat-card h4 {
+  margin: 0 0 10px;
+  color: #cc99ff;
+}
+
+.stat-card p {
+  font-size: 22px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.actions {
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.action-btn .btn{
+  flex: 1;
+  background: transparent;
+  border: 2px solid #cc66ff;
+  color: #cc66ff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.action-btn:hover {
+  background: #cc66ff;
+  color: #000;
+  box-shadow: 0 0 10px #cc66ff;
+}
+
+.update-controls {
+  background: #1a001f;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 25px;
+  border-left: 5px solid #cc66ff;
+  box-shadow: 0 0 15px rgba(204, 102, 255, 0.2);
+}
+
+.update-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #cc99ff;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.file-input,
+.text-input {
+  display: block;
+  margin-bottom: 16px;
+  background: #000;
+  border: 1px solid #a64bf4;
+  padding: 8px;
+  border-radius: 8px;
+  color: #fff;
+  width: 100%;
+  font-size: 14px;
+}
+
+.update-btn , .btn{
+  background: #cc66ff;
+  color: black;
+  border: none;
+  padding: 10px 20px;
+  font-weight: bold;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #cc66ff;
+  transition: background 0.3s;
+  cursor: pointer;
+}
+
+a{
+  color : black
+}
+
+.update-btn:hover {
+  background: #e0aaff;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
 
-  .profile-container {
-    max-width: 1000px;
-    margin: 30px auto;
-    padding: 20px;
-    background: linear-gradient(135deg, #000000, #1c1c1c);
-    border-radius: 15px;
-    box-shadow: 0 0 25px rgba(255, 98, 0, 0.3);
-    animation: fadeIn 0.8s ease;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
 
-  .banner-wrapper {
-    position: relative;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .banner {
-    height: 220px;
-    background-size: cover;
-    background-position: center;
-    border-radius: 12px;
-  }
-
-  .empty-banner {
-    height: 220px;
-    background: #2a2a2a;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #ffffff99;
-    font-style: italic;
-  }
-
-  .edit-btn {
-    background: #ff6200;
-    color: #000;
-    font-size: 14px;
-    padding: 6px 10px;
-    border: none;
-    border-radius: 6px;
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    box-shadow: 0 0 10px #ff6200;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-
-  .edit-btn.top-right {
-    top: 10px;
-    bottom: auto;
-  }
-
-  .edit-btn:hover {
-    background: #ff7a1a;
-  }
-
+@media (max-width: 768px) {
   .profile-info {
-    display: flex;
-    gap: 30px;
-    margin-top: -60px;
-    background: #111;
-    padding: 25px;
-    border-left: 5px solid #ff6200;
-    border-radius: 12px;
-    box-shadow: 0 0 15px rgba(255, 98, 0, 0.2);
-    align-items: center;
-  }
-
-  .image-container {
-    position: relative;
-  }
-
-  .profile-image {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    border: 4px solid #ff6200;
-    box-shadow: 0 0 12px #ff6200;
-    transition: transform 0.3s ease;
-  }
-
-  .profile-image:hover {
-    transform: scale(1.1);
-  }
-
-  .profile-details h2 {
-    font-size: 28px;
-    color: #fff;
-    text-shadow: 0 0 5px #ff6200;
-    margin-bottom: 8px;
-  }
-
-  .edit-inline-btn {
-    font-size: 14px;
-    margin-left: 8px;
-    text-decoration: none;
-    color: #ff9933;
-    transition: color 0.3s;
-  }
-
-  .edit-inline-btn:hover {
-    color: #ffffff;
-    text-shadow: 0 0 5px #ff6200;
-  }
-
-  .profile-details p {
-    color: #ccc;
-    margin: 4px 0;
-  }
-
-  .profile-details i {
-    color: #ff6200;
-    margin-right: 6px;
-  }
-
-  .extra-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-top: 25px;
-  }
-
-  .info-box {
-    background: #1b1b1b;
-    border-left: 4px solid #ff6200;
-    padding: 15px;
-    border-radius: 10px;
-    color: #ccc;
-    font-size: 15px;
-  }
-
-  .info-box span {
-    color: #ff6200;
-    font-weight: bold;
-    display: block;
-    margin-bottom: 4px;
-  }
-
-  .role-badge {
-    display: inline-block;
-    padding: 5px 12px;
-    background: linear-gradient(135deg, #ff6200, #ff3300);
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: bold;
-    color: black;
-    box-shadow: 0 0 6px #ff6200;
-    text-transform: uppercase;
-  }
-
-  .stats-section {
-    margin-top: 40px;
-  }
-
-  .section-title {
-    font-size: 22px;
-    margin-bottom: 15px;
-    color: #fff;
-    text-shadow: 0 0 5px #ff6200;
-  }
-
-  .stats-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-
-  .stat-card {
-    flex: 1;
-    background: #1c1c1c;
-    padding: 20px;
-    border-radius: 12px;
+    flex-direction: column;
     text-align: center;
-    border-left: 5px solid #ff6200;
-    box-shadow: 0 0 10px rgba(255, 98, 0, 0.15);
-  }
-
-  .stat-card h4 {
-    margin: 0 0 10px;
-    color: #ff9933;
-  }
-
-  .stat-card p {
-    font-size: 22px;
-    font-weight: bold;
-    color: #fff;
   }
 
   .actions {
-    margin-top: 30px;
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
+    flex-direction: column;
   }
-
-  .action-btn {
-    flex: 1;
-    background: transparent;
-    border: 2px solid #ff6200;
-    color: #ff6200;
-    padding: 10px 20px;
-    border-radius: 10px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    transition: all 0.3s;
-  }
-
-  .action-btn:hover {
-    background: #ff6200;
-    color: #000;
-    box-shadow: 0 0 10px #ff6200;
-  }
-
-  .update-controls {
-    background: #1a1a1a;
-    border-radius: 12px;
-    padding: 20px;
-    margin-top: 25px;
-    border-left: 5px solid #ff6200;
-    box-shadow: 0 0 15px rgba(255, 98, 0, 0.2);
-  }
-
-  .update-label {
-    display: block;
-    margin-bottom: 8px;
-    color: #ff9933;
-    font-weight: bold;
-    font-size: 14px;
-  }
-
-  .file-input, .text-input {
-    display: block;
-    margin-bottom: 16px;
-    background: #000;
-    border: 1px solid #ff6200;
-    padding: 8px;
-    border-radius: 8px;
-    color: #fff;
-    width: 100%;
-    font-size: 14px;
-  }
-
-  .update-btn {
-    background: #ff6200;
-    color: black;
-    border: none;
-    padding: 10px 20px;
-    font-weight: bold;
-    border-radius: 8px;
-    box-shadow: 0 0 10px #ff6200;
-    transition: background 0.3s;
-    cursor: pointer;
-  }
-
-  .update-btn:hover {
-    background: #ff7a1a;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @media (max-width: 768px) {
-    .profile-info {
-      flex-direction: column;
-      text-align: center;
-    }
-    .actions {
-      flex-direction: column;
-    }
-  }
+}
 </style>
+
 {% endblock %}

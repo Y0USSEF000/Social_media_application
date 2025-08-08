@@ -1,32 +1,179 @@
-{% extends 'base.html.twig' %}
 
-{% block title %}Add Server{% endblock %}
+{% block title %}Add New Server{% endblock %}
 
+{% block stylesheets %}
+<style>
+  /* Body and general form styling */
+  body {
+    background: linear-gradient(135deg, #1a0f3e, #0a0a0a);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #d6ccff;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    text-align: center;
+    color: #b484ff;
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px #b484ff;
+  }
+
+  form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #1c0f54;
+    padding: 30px 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #7b57ff;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #d3c7ff;
+  }
+
+  input[type="text"],
+  textarea,
+  select,
+  input[type="color"],
+  input[type="url"] {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #2a196f;
+    color: #e4dfff;
+    font-size: 1rem;
+    box-shadow: inset 0 0 6px #5c42c9;
+    transition: box-shadow 0.3s ease;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus,
+  select:focus,
+  input[type="color"]:focus,
+  input[type="url"]:focus {
+    outline: none;
+    box-shadow: 0 0 12px #a186ff;
+    background: #3a27a5;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  /* Custom file input styling */
+  input[type="file"] {
+    display: none; /* hide default */
+  }
+
+  .custom-file-label {
+    display: inline-block;
+    background: linear-gradient(135deg, #a186ff, #7b57ff);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 20px #7b57ff;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    user-select: none;
+    margin-bottom: 5px;
+    text-align: center;
+  }
+
+  .custom-file-label:hover {
+    background: linear-gradient(135deg, #7b57ff, #a186ff);
+    box-shadow: 0 0 30px #b484ff;
+  }
+
+  .file-name {
+    display: block;
+    margin-bottom: 20px;
+    font-style: italic;
+    color: #d6ccff;
+    font-size: 0.9rem;
+  }
+
+  /* Submit button styling */
+  button {
+    background: linear-gradient(135deg, #a186ff, #7b57ff);
+    color: white;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 0 20px #7b57ff;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    width: 100%;
+  }
+
+  button:hover {
+    background: linear-gradient(135deg, #7b57ff, #a186ff);
+    box-shadow: 0 0 30px #b484ff;
+  }
+</style>
+{% endblock %}
 
 {% block body %}
 <h1>Add New Server</h1>
 
-<form method="post">
-    <div>
-        <label>Name:</label>
-        <input type="text" name="name" required>
-    </div>
-    <div>
-        <label>Image :</label>
-        <input type="file" name="image" required>
-    </div>
-    <div>
-        <label>Description:</label>
-        <textarea name="description" required></textarea>
-    </div>
-    <div>
-        <label>Color:</label>
-        <input type="color" name="color" value="#ff6200">
-    </div>
-    <div>
-        <label>Status:</label>
-        <input type="text" name="status" value="Online">
-    </div>
-    <button type="submit">Add Server</button>
+{% for flash_message in app.flashes('success') %}
+    <div style="color: #b484ff; text-align: center; margin-bottom: 20px;">{{ flash_message }}</div>
+{% endfor %}
+{% for flash_message in app.flashes('error') %}
+    <div style="color: #ff6b6b; text-align: center; margin-bottom: 20px;">{{ flash_message }}</div>
+{% endfor %}
+
+<form method="POST" action="{{ path('app_add_server') }}" enctype="multipart/form-data">
+  <label for="name">Server Name</label>
+  <input type="text" id="name" name="name" placeholder="Enter server name" required>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" placeholder="Enter description" required></textarea>
+
+  <label for="image" class="custom-file-label">Choose Server Image</label>
+  <input type="file" id="image" name="image" accept="image/*" accept=".png,.jpg,.jpeg,.gif" required>
+  <span class="file-name" id="image-file-name">No file chosen</span>
+
+  <label for="banner" class="custom-file-label">Choose Server Banner</label>
+  <input type="file" id="banner" name="banner" accept="image/*" accept=".png,.jpg,.jpeg,.gif" required>
+  <span class="file-name" id="banner-file-name">No file chosen</span>
+
+  <label for="color">Color</label>
+  <input type="color" id="color" name="color" value="#7b57ff" required>
+
+  <label for="status">Status</label>
+  <select id="status" name="status" required>
+    <option value="" disabled selected>Select status</option>
+    <option value="online">Online</option>
+    <option value="offline">Offline</option>
+    <option value="maintenance">Maintenance</option>
+  </select>
+
+  <button type="submit">Add Server</button>
 </form>
+
+<script>
+  function setupFileInput(inputId, textId) {
+    const input = document.getElementById(inputId);
+    const text = document.getElementById(textId);
+
+    input.addEventListener('change', () => {
+      const fileName = input.files.length > 0 ? input.files[0].name : 'No file chosen';
+      text.textContent = fileName;
+    });
+  }
+
+  setupFileInput('image', 'image-file-name');
+  setupFileInput('banner', 'banner-file-name');
+</script>
 {% endblock %}

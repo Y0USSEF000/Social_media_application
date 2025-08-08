@@ -1,0 +1,208 @@
+{% block title %}Manage Social Links{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background-color: #0e0e1f;
+        color: #eee;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 2rem;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    h1 {
+        color: #9966ff;
+        margin-bottom: 2rem;
+        font-weight: 700;
+        text-shadow: 0 0 8px #9966ff;
+    }
+
+    .form-container {
+        background: #1b1b2f;
+        padding: 2rem 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(102, 51, 204, 0.7);
+        margin-bottom: 3rem;
+        width: 100%;
+        max-width: 420px;
+        transition: box-shadow 0.3s ease;
+    }
+    .form-container:hover {
+        box-shadow: 0 0 25px rgba(102, 51, 204, 0.9);
+    }
+
+    select, input[type="text"] {
+        padding: 14px 16px;
+        width: 100%;
+        margin-bottom: 1.2rem;
+        background: #222;
+        color: #ddd;
+        border: 1.5px solid #6633cc;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease, background 0.3s ease;
+        box-sizing: border-box;
+    }
+    select:focus, input[type="text"]:focus {
+        outline: none;
+        border-color: #9966ff;
+        background: #2a2a4a;
+        color: #fff;
+        box-shadow: 0 0 8px #9966ff;
+    }
+
+    .btn {
+        display: inline-block;
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(45deg, #6a49e3, #9966ff);
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+        user-select: none;
+    }
+    .btn:hover {
+        background: linear-gradient(45deg, #8a6cef, #b385ff);
+        box-shadow: 0 0 15px #b385ff;
+    }
+
+    .social-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        width: 100%;
+        max-width: 1000px;
+    }
+
+    .social-card {
+        background: #1e1e2e;
+        border-radius: 15px;
+        border: 2px solid #6633cc;
+        padding: 1.5rem 1.8rem;
+        width: 260px;
+        box-shadow: 0 0 10px rgba(102, 51, 204, 0.4);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+    }
+    .social-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 0 18px rgba(153, 102, 255, 0.9);
+        border-color: #9966ff;
+    }
+
+    .social-card h3 {
+        font-size: 20px;
+        color: #9966ff;
+        margin-bottom: 0.7rem;
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        text-shadow: 0 0 4px #9966ff;
+    }
+
+    .social-card h3 img {
+        width: 28px;
+        height: 28px;
+        margin-right: 12px;
+        filter: drop-shadow(0 0 2px #9966ff);
+        border-radius: 6px;
+    }
+
+    .social-card p {
+        font-size: 15px;
+        color: #ccc;
+        margin-bottom: 1.2rem;
+        word-break: break-word;
+        line-height: 1.4;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn-delete {
+        padding: 8px 14px;
+        background: #cc3366;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        user-select: none;
+    }
+    .btn-delete:hover {
+        background: #e04c77;
+        box-shadow: 0 0 8px #e04c77;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+        .social-container {
+            justify-content: center;
+            gap: 12px;
+        }
+        .social-card {
+            width: 100%;
+            max-width: 320px;
+        }
+        .form-container {
+            max-width: 100%;
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+    <h1>Manage Your Social Links</h1>
+
+    <div class="form-container" role="form">
+        <form method="POST" autocomplete="off">
+            <select name="application" aria-label="Select application" required>
+                <option value="">Choose App</option>
+                <option value="discorde">Discord</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="twitter">Twitter</option>
+                <option value="github">GitHub</option>
+                <option value="whatsapp">Whatsapp</option>
+                <option value="youtube">Youtube</option>
+                <option value="linkedin">LinkedIn</option>
+            </select>
+
+            <input type="text" name="link" placeholder="Enter your profile link" aria-label="Enter your profile link" required>
+
+            <button type="submit" class="btn">Save</button>
+        </form>
+    </div>
+
+    <div class="social-container" aria-live="polite">
+        {% for social in socialLinks %}
+            <div class="social-card" role="region" aria-labelledby="social-title-{{ social.id }}">
+                <h3 id="social-title-{{ social.id }}">
+                    <img src="{{ asset('icons/' ~ social.application|lower ~ '.png') }}" alt="{{ social.application }} icon">
+                    {{ social.application|capitalize }}
+                </h3>
+                <p>{{ social.link }}</p>
+                <div class="actions">
+                    <a href="{{ path('delete_social', { id: social.id }) }}" class="btn-delete" role="button" aria-label="Delete {{ social.application }} link">Delete</a>
+                </div>
+            </div>
+        {% else %}
+            <p>No social links added yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

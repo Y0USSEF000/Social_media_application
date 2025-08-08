@@ -1,0 +1,21 @@
+{# templates/server/edit.html.twig #}
+<h2>Edit Server</h2>
+
+<form method="POST">
+    <label>Name:</label>
+    <input type="text" name="name" value="{{ server.name }}"><br>
+
+    <label>Description:</label>
+    <textarea name="description">{{ server.description }}</textarea><br>
+
+    <label>Color:</label>
+    <input type="text" name="color" value="{{ server.color }}"><br>
+
+    <label>Status:</label>
+    <input type="text" name="status" value="{{ server.status }}"><br>
+
+    <label>Banner:</label>
+    <input type="text" name="banner" value="{{ server.banner }}"><br>
+
+    <button type="submit">Save Changes</button>
+</form>

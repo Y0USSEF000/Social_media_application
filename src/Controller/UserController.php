@@ -56,7 +56,7 @@ class UserController extends AbstractController
                    $session = $request->getSession();
          $userId = $session->get('user_id');
         
-    if($userId){
+     if($userId){
 
         return $this->redirectToRoute('app_page1');
 
@@ -65,6 +65,8 @@ class UserController extends AbstractController
         return $this->redirectToRoute('app_user');
         return $this->redirectToRoute('app_register');
         return $this->redirectToRoute('dashboard');
+        return $this->redirectToRoute('app_my_servers');
+
 
 
     }

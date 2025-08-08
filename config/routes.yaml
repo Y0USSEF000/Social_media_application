@@ -3,3 +3,22 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+server_add:
+  path: /server/add
+  controller: App\Controller\ServerController::add
+
+server_edit:
+  path: /server/{id}/edit
+  controller: App\Controller\ServerController::edit
+
+server_delete:
+  path: /server/{id}/delete
+  controller: App\Controller\ServerController::delete
+
+server_list:
+  path: /server/list
+  controller: App\Controller\ServerController::list
+
+server_show:
+  path: /server/{id}
+  controller: App\Controller\ServerController::show

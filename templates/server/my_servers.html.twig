@@ -1,250 +1,236 @@
-
-{% block title %}My Servers{% endblock %}
 {% block stylesheets %}
-
 <style>
-* {
+  * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-}
+  }
 
-body {
-    background-color: #1e2124;
-    font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    color: #dcddde;
+  body {
+    background: linear-gradient(135deg, #0e0e10, #1a1a2e);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #f0f0f0;
     padding: 20px;
     min-height: 100vh;
-    line-height: 1.5;
-}
+    overflow-x: hidden;
+  }
 
-h1 {
+  h1 {
     text-align: center;
-    color: #ffffff;
-    margin-bottom: 32px;
-    font-size: 1.75rem;
-    font-weight: 600;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
+    color: #bb86fc;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    text-shadow: 0 0 6px #bb86fc;
+  }
 
-/* Add Button */
-.add-btn {
+  .add-btn {
     display: block;
-    margin: 0 auto 24px;
-    padding: 10px 20px;
-    background-color: #5865f2;
-    color: #ffffff;
-    border-radius: 4px;
+    margin: 0 auto 30px;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #8e2de2, #4a00e0);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
     text-align: center;
     text-decoration: none;
-    font-weight: 500;
-    font-size: 1rem;
-    max-width: 200px;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
+    box-shadow: 0 0 15px #8e2de2;
+    transition: all 0.3s ease;
+    animation: pulseGlow 2.5s infinite;
+  }
 
-.add-btn:hover {
-    background-color: #4752c4;
-    transform: translateY(-1px);
-}
+  .add-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 25px #bb86fc;
+  }
 
-.add-btn:active {
-    transform: translateY(0);
-}
-
-/* Server Grid */
-.server-container {
+  .server-container {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    width: 700px;
+    gap: 30px;
+    max-width: 900px;
     margin: 0 auto;
-}
+  }
 
-/* Server Box */
-.server-box {
+  .server-box {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 0 14px #8e2de2;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.7s ease forwards;
+    transition: transform 0.3s ease, box-shadow 0.3s;
+  }
+
+  .server-box:hover {
+    transform: scale(1.02);
+  }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;    {# box-shadow: 0 0 25px #a66bff; #}
+
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 10px #8e2de2; }
+    50% { box-shadow: 0 0 20px #8e2de2; }
+    100% { box-shadow: 0 0 10px #8e2de2; }
+  }
+
+  .server-banner {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+  }
+
+  .server-content {
     display: flex;
-    align-items: center;
-    border-radius: 4px;
-    background-color: #ffffffff;
-    padding: 12px;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
+    gap: 20px;
+    padding: 20px;
+  }
 
-.server-box:hover {
-    background-color: #36393f;
-    transform: translateX(4px);
-}
-
-/* Server Image */
-.server-image {
-    width: 48px;
-    height: 48px;
+  .server-image {
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
     object-fit: cover;
-    margin-right: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+    border: 3px solid #8e2de2;
+    box-shadow: 0 0 12px #8e2de2;
+  }
 
-/* Server Content */
-.server-content {
+  .server-info {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-}
+  }
 
-/* Server Header */
-.server-box .header {
-    font-size: 1.1rem;
-    font-weight: 600;
+  .header {
+    font-size: 1.5rem;
     color: #ffffff;
-    margin-bottom: 4px;
-}
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-shadow: 0 0 4px #bb86fc;
+  }
 
-/* Server Info */
-.server-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.server-info p {
-    margin: 4px 0;
-    color: #b9bbbe;
-    font-size: 0.9rem;
-}
-
-.server-status {
-    font-weight: 500;
-    color: #3ba55c;
-    font-size: 0.9rem;
-}
-
-.created-at {
-    font-size: 0.75rem;
-    color: #72767d;
-}
-
-/* Server Actions */
-.server-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.action-btn {
-    padding: 6px 12px;
-    font-size: 0.85rem;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: background-color 0.2s ease;
-}
-
-.join-btn {
-    background-color: #5865f2;
-    color: #ffffff;
-}
-
-.join-btn:hover {
-    background-color: #4752c4;
-}
-
-.delete-btn {
-    background-color: #ed4245;
-    color: #ffffff;
-}
-
-.delete-btn:hover {
-    background-color: #c63538;
-}
-
-/* No Servers Message */
-.no-servers {
-    text-align: center;
-    color: #72767d;
+  .server-info p {
     font-size: 1rem;
-    padding: 16px;
-    background-color: #2f3136;
-    border-radius: 4px;
+    color: #cccccc;
+    margin: 4px 0;
+  }
+
+  .server-status {
+    font-weight: bold;
+    color: #03dac6;
+  }
+
+  .created-at {
+    font-size: 0.85rem;
+    color: #888;
+  }
+
+  .server-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .action-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .join-btn {
+    background: linear-gradient(135deg, #4a00e0, #8e2de2);
+    color: white;
+    box-shadow: 0 0 10px #8e2de2;
+    animation: pulseGlow 3s infinite;
+  }
+
+  .join-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 18px #bb86fc;
+  }
+
+  .delete-btn {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: white;
+    box-shadow: 0 0 10px #ff4b2b;
+  }
+
+  .delete-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #ff6a3d;
+  }
+
+  .no-servers {
+    text-align: center;
+    color: #bbb;
+    font-size: 1.15rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-left: 5px solid #8e2de2;
+    padding: 18px;
+    border-radius: 14px;
     margin: 0 auto;
     max-width: 700px;
-}
+  }
 
-@media (max-width: 768px) {
-    .server-container {
-        width: 100%;
-        max-width: 700px;
-    }
-
-    .server-box {
-        padding: 10px;
+  @media (max-width: 768px) {
+    .server-content {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
     }
 
     .server-image {
-        width: 80px;
-        height: 80px;
+      width: 60px;
+      height: 60px;
     }
-}
-
-@media (max-width: 480px) {
-    h1 {
-        font-size: 1.5rem;
-    }
-
-    .add-btn {
-        padding: 8px 16px;
-        font-size: 0.9rem;
-    }
-
-    .server-box .header {
-        font-size: 1rem;
-    }
-
-    .server-info p {
-        font-size: 0.85rem;
-    }
-
-    .action-btn {
-        padding: 5px 10px;
-        font-size: 0.8rem;
-    }
-}
+  }
 </style>
-{% endblock %}
 
-{% block body %}
-<h1>Welcome {{ owner }}, here are your servers</h1>
+<h1>Welcome, here are your servers</h1>
 
 <a href="{{ path('app_add_server') }}" class="add-btn">➕ Add New Server</a>
 
 {% if servers is empty %}
-    <p style="text-align:center; color: #999;">🚫 No servers found.</p>
+  <div class="no-servers">🚫 No servers found.</div>
 {% else %}
-    <div class="server-container">
-        {% for server in servers %}
-            <div class="server-box" style="background-color: {{ server.color }}">
-                <img src="/image/{{ server.image }}" alt="Server Image" class="server-image">
-                <div class="server-info">
-                    <div class="header">{{ server.name }}</div>
-                    <p class="server-status">Status: {{ server.status }}</p>
-                    <p>{{ server.description }}</p>
-                    <p class="created-at">Created at: {{ server.createdAt|date('Y-m-d H:i') }}</p>
+  <div class="server-container">
+    {% for server in servers %}
+      <div class="server-box" style="background-color: {{ server.color }};">
+        <img src="/image/{{ server.banner }}" class="server-banner">
 
-                    <div class="server-actions">
-                        <a href="{{ path('app_join_server', { id: server.id }) }}">
-                            <button class="action-btn join-btn">Join Server</button>
-                        </a>
+        <div class="server-content">
+          <img src="/image/{{ server.image }}" class="server-image">
+          <div class="server-info">
+            <div class="header">{{ server.name }}</div>
+            <p class="server-status">Status: {{ server.status }}</p>
+            <p>{{ server.description }}</p>
+            <p class="created-at">Created at: {{ server.createdAt|date('Y-m-d H:i') }}</p>
 
-                        <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure you want to delete this server?');">
-                            <input type="hidden" name="_method" value="DELETE">
-                            <button class="action-btn delete-btn">Delete</button>
-                        </form>
-                    </div>
-                </div>
+            <div class="server-actions">
+              <a href="{{ path('app_join_server', { id: server.id }) }}">
+                <button class="action-btn join-btn">Edit</button>
+              </a>
+              <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure?');">
+                <input type="hidden" name="_method" value="DELETE">
+                <button class="action-btn delete-btn">Delete</button>
+              </form>
             </div>
-        {% endfor %}
-    </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
 {% endif %}
 {% endblock %}

@@ -6,6 +6,11 @@
 parameters:
   profile_images_dir: '%kernel.project_dir%/public/image'
   banner_images_dir: '%kernel.project_dir%/public/uploads/banners'
+  images_directory: '%kernel.project_dir%/public/image'
+  server_upload_dir: '%kernel.project_dir%/public/uploads/servers'
+
+
+
 
 
 services:

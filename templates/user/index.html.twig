@@ -3,43 +3,125 @@
 {% block title %}Login | Stock Management{% endblock %}
 
 {% block body %}
-<div class="container main-container">
-  <div class="row w-100 custom-card">
+<div class="container main-container py-5">
+  <div class="row w-100 custom-card shadow-lg rounded-4 overflow-hidden animate-fade-in">
 
-
-    <div class="col-md-6 d-none d-md-block left-panel">
-      <img src="{{ asset('image/image.jpg') }}" alt="login image">
-    </div>
-
-    <div class="col-md-6 right-panel">
+    <div class="col-md-6 p-4 bg-dark text-light right-panel">
       <div class="text-center mb-4">
-        <h2 class="fw-bold neon-text">Bienvenue !</h2>
+        <h2 class="fw-bold neon-purple">Welcome back!</h2>
       </div>
 
-    <form  method="post">
-    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+      <form method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-    <div class="mb-3">
-        <label for="email" class="form-label fw-bold">Your Email</label>
-        <input type="email" id="email" name="email" value="{{ email }}" class="form-control form-control-lg rounded-input" required autofocus>
+        <div class="divflex">
+          <div class="mb-3 w-100 pe-md-2">
+            <label for="email" class="form-label fw-bold">Your Email</label>
+            <input type="email" id="email" name="email" value="{{ email }}" class="form-control form-control-lg rounded-input" placeholder="Enter your email" required autofocus>
+          </div>
+
+          <div class="mb-3 w-100 ps-md-2">
+            <label for="password" class="form-label fw-bold">Your Password</label>
+            <input type="password" id="password" name="password" class="form-control form-control-lg rounded-input" placeholder="Enter your password" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-purple-glow w-100 btn-lg mt-3">Se connecter</button>
+        <a href="{{ path('app_register') }}" class="btn btn-outline-light w-100 btn-lg mt-3">Créer un compte</a>
+
+        {% if error %}
+          <div class="alert alert-danger mt-3">Email ou mot de passe incorrect.</div>
+        {% endif %}
+      </form>
     </div>
 
-    <div class="mb-3">
-        <label for="password" class="form-label fw-bold">Your Password</label>
-        <input type="password" id="password" name="password" class="form-control form-control-lg rounded-input" required>
-    </div>
-
-    <button type="submit" class="btn btn-primary w-100 btn-lg btn-rounded">Se connecter</button>
-    <a href="{{ path('app_register') }}" class="btn btn-primary w-100 btn-lg btn-rounded mt-3">Créer un compte</a>
-    {% if error %}
-    <div class="alert alert-danger mt-3">Email ou mot de passe incorrect.</div>
-{% endif %}
-</form>
-
-
-
+    <div class="col-md-6 left-panel p-0 d-none d-md-block">
+      <img src="{{ asset('image/289e1f27bfbc50780633416129398253.gif') }}" alt="login image" class="img-fluid h-100 w-100 object-fit-cover">
     </div>
 
   </div>
 </div>
+
+<!-- Styles -->
+<style>
+  body {
+    background-color: #0e0e1a;
+    color: #e0e0e0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .custom-card {
+    background: rgba(24, 24, 36, 0.8);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid #9333ea;
+  }
+
+  .neon-purple {
+    color: #c084fc;
+    text-shadow: 0 0 5px #c084fc, 0 0 10px #a855f7, 0 0 20px #9333ea, 0 0 40px #7e22ce;
+  }
+
+  .btn-purple-glow {
+    background-color: #9333ea;
+    border: none;
+    color: white;
+    box-shadow: 0 0 15px #a855f7;
+    transition: 0.3s ease;
+  }
+
+  .btn-purple-glow:hover {
+    background-color: #7e22ce;
+    box-shadow: 0 0 25px #9333ea;
+  }
+
+  .right-panel {
+    background: linear-gradient(to bottom, #1a1a2f, #0e0e1a);
+    border-right: 2px solid #7e22ce;
+  }
+
+  .rounded-input {
+    border-radius: 15px;
+    background-color: #1a1a2a;
+    color: #e0e0e0;
+    border: 1px solid #555;
+  }
+
+  .rounded-input:focus {
+    border-color: #9333ea;
+    box-shadow: 0 0 8px #9333ea;
+  }
+
+  .divflex {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .left-panel img {
+    object-fit: cover;
+    height: 100%;
+    width: 100%;
+  }
+
+  .alert-danger {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 10px;
+  }
+
+  label { 
+    color: #fff;
+  }
+</style>
 {% endblock %}

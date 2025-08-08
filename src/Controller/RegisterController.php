@@ -63,21 +63,10 @@ class RegisterController extends AbstractController
 
             return $this->redirectToRoute('app_user');
         }
-    //       $session = $request->getSession();
-    //      $userId = $session->get('user_id');
+          $session = $request->getSession();
+         $userId = $session->get('user_id');
         
-    // if($userId){
-
-    //     return $this->redirectToRoute('app_page1');
-
-    // } else {
-
-    //     return $this->redirectToRoute('app_user');
-    //     return $this->redirectToRoute('app_register');
-    //     return $this->redirectToRoute('dashboard');
-
-
-    // }
+   
 
         return $this->render('register/index.html.twig');
     }
