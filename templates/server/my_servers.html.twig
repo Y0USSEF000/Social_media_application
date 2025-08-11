@@ -1,3 +1,7 @@
+{# {% extends 'base.html.twig' %} #}
+
+{% block title %}Your Servers{% endblock %}
+
 {% block stylesheets %}
 <style>
   * {
@@ -7,80 +11,83 @@
   }
 
   body {
-    background: linear-gradient(135deg, #0e0e10, #1a1a2e);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #f0f0f0;
-    padding: 20px;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    font-family: 'Inter', sans-serif;
+    color: #e0e0e0;
+    padding: 30px;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
   h1 {
     text-align: center;
-    color: #bb86fc;
-    font-size: 2.5rem;
-    margin-bottom: 30px;
-    text-shadow: 0 0 6px #bb86fc;
+    color: #ffffff;
+    font-size: 2.8rem;
+    margin-bottom: 40px;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    animation: fadeIn 0.8s ease-in-out;
   }
 
   .add-btn {
     display: block;
-    margin: 0 auto 30px;
-    padding: 14px 28px;
-    background: linear-gradient(135deg, #8e2de2, #4a00e0);
-    color: white;
+    margin: 0 auto 40px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: #ffffff;
     border: none;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 1rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
     text-align: center;
     text-decoration: none;
-    box-shadow: 0 0 15px #8e2de2;
-    transition: all 0.3s ease;
-    animation: pulseGlow 2.5s infinite;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+    transition: all 0.4s ease;
+    animation: pulseGlow 2s infinite;
   }
 
   .add-btn:hover {
-    transform: scale(1.07);
-    box-shadow: 0 0 25px #bb86fc;
+    background: linear-gradient(135deg, #00ff9f, #7f00ff);
+    transform: scale(1.1);
+    box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
   }
 
   .server-container {
     display: flex;
     flex-direction: column;
     gap: 30px;
-    max-width: 900px;
+    max-width: 1000px;
     margin: 0 auto;
   }
 
   .server-box {
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(14px);
+    backdrop-filter: blur(12px);
     border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 0 14px #8e2de2;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
     opacity: 0;
     transform: translateY(30px);
-    animation: fadeInUp 0.7s ease forwards;
-    transition: transform 0.3s ease, box-shadow 0.3s;
+    animation: fadeInUp 0.8s ease forwards;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
   }
 
   .server-box:hover {
-    transform: scale(1.02);
+    transform: scale(1.03);
+    box-shadow: 0 0 30px rgba(127, 0, 255, 0.5);
   }
 
   @keyframes fadeInUp {
     to {
-      opacity: 1;    {# box-shadow: 0 0 25px #a66bff; #}
-
+      opacity: 1;
       transform: translateY(0);
     }
   }
 
   @keyframes pulseGlow {
-    0% { box-shadow: 0 0 10px #8e2de2; }
-    50% { box-shadow: 0 0 20px #8e2de2; }
-    100% { box-shadow: 0 0 10px #8e2de2; }
+    0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+    50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
+    100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
   }
 
   .server-banner {
@@ -91,17 +98,23 @@
 
   .server-content {
     display: flex;
-    gap: 20px;
-    padding: 20px;
+    gap: 25px;
+    padding: 25px;
   }
 
   .server-image {
-    width: 72px;
-    height: 72px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #8e2de2;
-    box-shadow: 0 0 12px #8e2de2;
+    border: 4px solid #7f00ff;
+    box-shadow: 0 0 15px #7f00ff;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .server-image:hover {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 0 25px #7f00ff;
   }
 
   .server-info {
@@ -109,79 +122,87 @@
   }
 
   .header {
-    font-size: 1.5rem;
+    font-size: 1.7rem;
     color: #ffffff;
     font-weight: bold;
-    margin-bottom: 6px;
-    text-shadow: 0 0 4px #bb86fc;
+    margin-bottom: 8px;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff;
   }
 
   .server-info p {
-    font-size: 1rem;
-    color: #cccccc;
-    margin: 4px 0;
+    font-size: 1.1rem;
+    color: #e0e0e0;
+    margin: 6px 0;
   }
 
   .server-status {
     font-weight: bold;
-    color: #03dac6;
+    color: #00ff9f;
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .created-at {
-    font-size: 0.85rem;
-    color: #888;
+    font-size: 0.9rem;
+    color: #e0e0e066;
   }
 
   .server-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 10px;
+    gap: 15px;
+    margin-top: 15px;
   }
 
   .action-btn {
-    padding: 10px 18px;
+    padding: 12px 24px;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     font-weight: bold;
-    font-size: 0.95rem;
+    font-size: 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.4s ease;
   }
 
   .join-btn {
-    background: linear-gradient(135deg, #4a00e0, #8e2de2);
-    color: white;
-    box-shadow: 0 0 10px #8e2de2;
-    animation: pulseGlow 3s infinite;
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+    animation: pulseGlow 2.5s infinite;
   }
 
   .join-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 18px #bb86fc;
+    background: linear-gradient(135deg, #00ff9f, #7f00ff);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
   }
 
   .delete-btn {
     background: linear-gradient(135deg, #ff416c, #ff4b2b);
-    color: white;
-    box-shadow: 0 0 10px #ff4b2b;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(255, 75, 43, 0.5);
   }
 
   .delete-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px #ff6a3d;
+    background: linear-gradient(135deg, #ff4b2b, #ff416c);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 75, 43, 0.7);
   }
 
   .no-servers {
     text-align: center;
-    color: #bbb;
-    font-size: 1.15rem;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-left: 5px solid #8e2de2;
-    padding: 18px;
+    color: #e0e0e0;
+    font-size: 1.2rem;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border-left: 5px solid #7f00ff;
+    padding: 20px;
     border-radius: 14px;
     margin: 0 auto;
-    max-width: 700px;
+    max-width: 800px;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+    animation: fadeInUp 0.8s ease;
   }
 
   @media (max-width: 768px) {
@@ -189,15 +210,41 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      padding: 20px;
     }
 
     .server-image {
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
+    }
+
+    .add-btn {
+      padding: 12px 24px;
+      font-size: 1rem;
+    }
+
+    .header {
+      font-size: 1.4rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .server-container {
+      padding: 0 10px;
+    }
+
+    .server-box {
+      border-radius: 12px;
+    }
+
+    .no-servers {
+      font-size: 1.1rem;
     }
   }
 </style>
+{% endblock %}
 
+{% block body %}
 <h1>Welcome, here are your servers</h1>
 
 <a href="{{ path('app_add_server') }}" class="add-btn">➕ Add New Server</a>

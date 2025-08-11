@@ -4,8 +4,7 @@
 
 {% block body %}
 <div class="profile-container">
-
-  <div class="banner-wrapper">
+ <div class="banner-wrapper">
     {% if user.banner %}
       <div class="banner" style="background-image: url('{{ asset('uploads/banners/' ~ user.banner) }}');"></div>
     {% else %}
@@ -16,13 +15,12 @@
   <div class="profile-info">
     <div class="image-container">
       <img src="./image/{{ user.image }}" alt="Profile" class="profile-image">
+      <span class="status-indicator"></span>
     </div>
     <div class="profile-details">
-      <h2 class='info'>
-        {{ user.name|default('Unknown User') }}
-      </h2>
-      <p class='info'><i class="bi bi-envelope-fill"></i> {{ user.email|default('No email') }}</p>
-      <p class='info'><i class="bi bi-telephone-fill"></i> 0{{ user.phonenumber|default('No phone number') }}</p>
+      <h2 class="neon-text">{{ user.name|default('Unknown User') }}</h2>
+      <p class="info"><i class="bi bi-envelope-fill"></i> {{ user.email|default('No email') }}</p>
+      <p class="info"><i class="bi bi-telephone-fill"></i> 0{{ user.phonenumber|default('No phone number') }}</p>
     </div>
   </div>
 
@@ -38,28 +36,28 @@
 
   <!-- Stats Section -->
   <div class="stats-section">
-    <h3 class="section-title">📊 Activity Stats</h3>
+    <h3 class="section-title neon-text">📊 Activity Stats</h3>
     <div class="stats-grid">
       <div class="stat-card">
         <h4>Servers</h4>
-        <p>4</p>
+        <p class="stat-value">4</p>
       </div>
       <div class="stat-card">
         <h4>Messages</h4>
-        <p>1,230</p>
+        <p class="stat-value">1,230</p>
       </div>
       <div class="stat-card">
         <h4>Friends</h4>
-        <p>67</p>
+        <p class="stat-value">67</p>
       </div>
     </div>
   </div>
 
   <!-- Action Buttons -->
   <div class="actions">
-    <a href="#" class="action-btn">⚙️ Edit Profile</a>
-    <a href="#" class="action-btn">🔐 Change Password</a>
-    <a href="{{path('app_page1')}}" class="action-btn">🚪 Logout</a>
+    <a href="#" class="action-btn"><i class="bi bi-gear-fill"></i> Edit Profile</a>
+    <a href="#" class="action-btn"><i class="bi bi-lock-fill"></i> Change Password</a>
+    <a href="{{path('app_page1')}}" class="action-btn"><i class="bi bi-box-arrow-right"></i> Logout</a>
   </div>
 
   <!-- Update Controls -->
@@ -74,37 +72,34 @@
       <label class="update-label" for="user_name">Update Name:</label>
       <input type="text" name="user_name" id="user_name" class="text-input" value="{{ user.name|default('') }}">
 
-      <button type="submit" class="update-btn">💾 Save Changes</button><br><br>
-               <button class='btn'> <a href="{{path('app_page1')}}" >Home page</a></button>
-
-      
+      <button type="submit" class="update-btn">💾 Save Changes</button>
+      <a href="{{path('app_page1')}}" class="btn home-btn">🏠 Home page</a>
     </form>
-
   </div>
 </div>
 
 <style>
-.info {
-  position: relative;
-  top: 30px;
-}
-
 body {
-  background: #0d0d0d;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
   font-family: 'Inter', sans-serif;
-  color: #fff;
+  color: #e0e0e0;
+  margin: 0;
+  overflow-x: hidden;
 }
 
 .profile-container {
   max-width: 1000px;
-  margin: 30px auto;
-  padding: 20px;
-  background: linear-gradient(135deg, #000000, #1a001f);
-  border-radius: 15px;
-  box-shadow: 0 0 25px rgba(204, 102, 255, 0.3);
-  animation: fadeIn 0.8s ease;
+  margin: 40px auto;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.8s ease-in-out;
 }
 
+/* Banner (Unchanged) */
 .banner-wrapper {
   position: relative;
   border-radius: 12px;
@@ -128,15 +123,17 @@ body {
   font-style: italic;
 }
 
+/* Profile Info */
 .profile-info {
   display: flex;
-  gap: 30px;
+  gap: 25px;
   margin-top: -60px;
-  background: #12001f;
-  padding: 25px;
-  border-left: 5px solid #cc66ff;
+  padding: 30px;
   border-radius: 12px;
-  box-shadow: 0 0 15px rgba(204, 102, 255, 0.2);
+  background: rgba(15, 12, 41, 0.95);
+  backdrop-filter: blur(8px);
+  border-left: 5px solid #7f00ff;
+  box-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
   align-items: center;
 }
 
@@ -148,76 +145,108 @@ body {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  border: 4px solid #cc66ff;
-  box-shadow: 0 0 12px #cc66ff;
-  transition: transform 0.3s ease;
+  border: 4px solid #7f00ff;
+  box-shadow: 0 0 15px #7f00ff;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
 
 .profile-image:hover {
-  transform: scale(1.1);
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 0 25px #7f00ff;
 }
 
-.profile-details h2 {
-  font-size: 28px;
-  color: #fff;
-  text-shadow: 0 0 6px #cc66ff;
-  margin-bottom: 8px;
+.status-indicator {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  background: #00ff9f;
+  border-radius: 50%;
+  border: 3px solid #0f0c29;
+  box-shadow: 0 0 15px #00ff9f;
+  animation: pulse 2s infinite;
 }
 
-.profile-details p {
-  color: #ccc;
-  margin: 4px 0;
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 255, 159, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0); }
+}
+
+.profile-details .neon-text {
+  font-size: 30px;
+  color: #ffffff;
+  text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+  margin-bottom: 10px;
+  position: static;
+}
+
+.profile-details .info {
+  color: #e0e0e0;
+  margin: 8px 0;
+  font-size: 16px;
+  position: static;
 }
 
 .profile-details i {
-  color: #a64bf4;
-  margin-right: 6px;
+  color: #00ff9f;
+  margin-right: 8px;
 }
 
+/* Extra Info */
 .extra-info {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-top: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
 }
 
 .info-box {
-  background: #1b0026;
-  border-left: 4px solid #cc66ff;
-  padding: 15px;
-  border-radius: 10px;
-  color: #ccc;
-  font-size: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-left: 5px solid #7f00ff;
+  padding: 20px;
+  border-radius: 12px;
+  color: #e0e0e0;
+  font-size: 16px;
+  transition: transform 0.3s ease;
+}
+
+.info-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 15px rgba(127, 0, 255, 0.4);
 }
 
 .info-box span {
-  color: #cc66ff;
+  color: #7f00ff;
   font-weight: bold;
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .role-badge {
   display: inline-block;
-  padding: 5px 12px;
-  background: linear-gradient(135deg, #cc66ff, #a64bf4);
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #7f00ff, #00ff9f);
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: bold;
-  color: black;
-  box-shadow: 0 0 6px #cc66ff;
+  color: #0f0c29;
+  box-shadow: 0 0 8px rgba(127, 0, 255, 0.5);
   text-transform: uppercase;
 }
 
+/* Stats Section */
 .stats-section {
-  margin-top: 40px;
+  margin-top: 50px;
 }
 
 .section-title {
-  font-size: 22px;
-  margin-bottom: 15px;
-  color: #fff;
-  text-shadow: 0 0 5px #cc66ff;
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #ffffff;
+  text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff;
 }
 
 .stats-grid {
@@ -228,121 +257,188 @@ body {
 
 .stat-card {
   flex: 1;
-  background: #2b003d;
-  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  padding: 25px;
   border-radius: 12px;
   text-align: center;
-  border-left: 5px solid #cc66ff;
-  box-shadow: 0 0 10px rgba(204, 102, 255, 0.2);
+  border-left: 5px solid #7f00ff;
+  box-shadow: 0 0 15px rgba(127, 0, 255, 0.2);
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
 }
 
 .stat-card h4 {
-  margin: 0 0 10px;
-  color: #cc99ff;
+  margin: 0 0 12px;
+  color: #00ff9f;
+  font-size: 18px;
 }
 
-.stat-card p {
-  font-size: 22px;
+.stat-card .stat-value {
+  font-size: 24px;
   font-weight: bold;
-  color: #fff;
+  background: linear-gradient(45deg, #7f00ff, #00ff9f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+/* Action Buttons */
 .actions {
-  margin-top: 30px;
+  margin-top: 40px;
   display: flex;
   gap: 15px;
   flex-wrap: wrap;
 }
 
-.action-btn .btn{
+.action-btn {
   flex: 1;
-  background: transparent;
-  border: 2px solid #cc66ff;
-  color: #cc66ff;
-  padding: 10px 20px;
+  background: linear-gradient(45deg, #7f00ff, #00ff9f);
+  color: #ffffff;
+  border: none;
+  padding: 12px 24px;
   border-radius: 10px;
   text-align: center;
   text-decoration: none;
   font-weight: bold;
-  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.4s ease;
 }
 
 .action-btn:hover {
-  background: #cc66ff;
-  color: #000;
-  box-shadow: 0 0 10px #cc66ff;
+  background: linear-gradient(45deg, #00ff9f, #7f00ff);
+  box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+  transform: scale(1.05);
 }
 
+/* Update Controls */
 .update-controls {
-  background: #1a001f;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
   border-radius: 12px;
-  padding: 20px;
-  margin-top: 25px;
-  border-left: 5px solid #cc66ff;
-  box-shadow: 0 0 15px rgba(204, 102, 255, 0.2);
+  padding: 30px;
+  margin-top: 30px;
+  border-left: 5px solid #7f00ff;
+  box-shadow: 0 0 20px rgba(127, 0, 255, 0.2);
 }
 
 .update-label {
   display: block;
-  margin-bottom: 8px;
-  color: #cc99ff;
+  margin-bottom: 10px;
+  color: #00ff9f;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .file-input,
 .text-input {
   display: block;
-  margin-bottom: 16px;
-  background: #000;
-  border: 1px solid #a64bf4;
-  padding: 8px;
+  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 10px;
   border-radius: 8px;
-  color: #fff;
+  color: #e0e0e0;
   width: 100%;
-  font-size: 14px;
+  font-size: 15px;
+  transition: all 0.3s ease;
 }
 
-.update-btn , .btn{
-  background: #cc66ff;
-  color: black;
+.file-input:focus,
+.text-input:focus {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #7f00ff;
+  box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
+  outline: none;
+}
+
+.update-btn,
+.home-btn {
+  background: linear-gradient(45deg, #7f00ff, #00ff9f);
+  color: #ffffff;
   border: none;
-  padding: 10px 20px;
+  padding: 12px 24px;
   font-weight: bold;
-  border-radius: 8px;
-  box-shadow: 0 0 10px #cc66ff;
-  transition: background 0.3s;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+  transition: all 0.4s ease;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-a{
-  color : black
+.update-btn:hover,
+.home-btn:hover {
+  background: linear-gradient(45deg, #00ff9f, #7f00ff);
+  box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
+  transform: scale(1.05);
 }
 
-.update-btn:hover {
-  background: #e0aaff;
+a {
+  color: #ffffff;
+  text-decoration: none;
 }
 
+/* Animations */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes slideIn {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
 @media (max-width: 768px) {
+  .profile-container {
+    padding: 20px;
+    margin: 20px;
+  }
+
   .profile-info {
     flex-direction: column;
     text-align: center;
+    margin-top: -50px;
+  }
+
+  .banner {
+    height: 180px;
+  }
+
+  .empty-banner {
+    height: 180px;
+  }
+
+  .profile-image {
+    width: 100px;
+    height: 100px;
   }
 
   .actions {
     flex-direction: column;
+  }
+
+  .stats-grid {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+  .extra-info {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-details .neon-text {
+    font-size: 24px;
   }
 }
 </style>

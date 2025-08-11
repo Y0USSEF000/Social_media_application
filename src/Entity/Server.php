@@ -4,10 +4,10 @@ namespace App\Entity;
 
 use App\Repository\ServerRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
 use App\Entity\User;
 
 #[ORM\Entity(repositoryClass: ServerRepository::class)]
+#[ORM\Table(name: 'server')]
 class Server
 {
     #[ORM\Id]
@@ -15,27 +15,35 @@ class Server
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    // Name (required)
+    #[ORM\Column(type: 'string', length: 255)]
     private ?string $name = null;
 
-    #[ORM\Column(type: 'text')]
-    private ?string $description = null;
-
-    #[ORM\Column(length: 255)]
+    // Optional image filename
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(length: 255)]
+    // Optional banner filename
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $banner = null;
 
-    #[ORM\Column(length: 50)]
+    // Description
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    // Color like "#7b57ff"
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private ?string $color = null;
 
-    #[ORM\Column(length: 50)]
+    // Status: online, offline, etc.
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private ?string $status = null;
 
+    // store createdAt as immutable
     #[ORM\Column(type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt;
 
+    // Owner relation to User entity
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $owner = null;
@@ -45,7 +53,7 @@ class Server
         $this->createdAt = new \DateTimeImmutable();
     }
 
-    // ... getters and setters ...
+    // --- Getters / Setters ---
 
     public function getId(): ?int
     {
@@ -57,22 +65,9 @@ class Server
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function setName(?string $name): self
     {
-        $this->name = $name;
-
-        return $this;
-    }
-
-    public function getDescription(): ?string
-    {
-        return $this->description;
-    }
-
-    public function setDescription(string $description): self
-    {
-        $this->description = $description;
-
+        $this->name = $name !== null ? trim($name) : null;
         return $this;
     }
 
@@ -84,7 +79,6 @@ class Server
     public function setImage(?string $image): self
     {
         $this->image = $image;
-
         return $this;
     }
 
@@ -93,10 +87,20 @@ class Server
         return $this->banner;
     }
 
-    public function setBanner(string $banner): self
+    public function setBanner(?string $banner): self
     {
         $this->banner = $banner;
+        return $this;
+    }
 
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): self
+    {
+        $this->description = $description;
         return $this;
     }
 
@@ -105,10 +109,9 @@ class Server
         return $this->color;
     }
 
-    public function setColor(string $color): self
+    public function setColor(?string $color): self
     {
         $this->color = $color;
-
         return $this;
     }
 
@@ -117,14 +120,13 @@ class Server
         return $this->status;
     }
 
-    public function setStatus(string $status): self
+    public function setStatus(?string $status): self
     {
         $this->status = $status;
-
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -132,7 +134,6 @@ class Server
     public function setCreatedAt(\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -144,7 +145,6 @@ class Server
     public function setOwner(?User $owner): self
     {
         $this->owner = $owner;
-
         return $this;
     }
 }
