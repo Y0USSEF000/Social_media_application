@@ -143,4 +143,50 @@ class ServerController extends AbstractController
         $this->addFlash('success', 'Server deleted successfully!');
         return $this->redirectToRoute('app_my_servers');
     }
+
+  #[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
+public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, int $id): Response
+{
+    $server = $serverRepository->find($id);
+    if (!$server) {
+        throw $this->createNotFoundException('Server not found');
+    }
+
+    if ($request->isMethod('POST')) {
+        $name = $request->request->get('name');
+        $description = $request->request->get('description');
+        $color = $request->request->get('color');
+        $status = $request->request->get('status');
+
+        $server->setName($name);
+        $server->setDescription($description);
+        $server->setColor($color);
+        $server->setStatus($status);
+
+        // Handle Image
+        $imageFile = $request->files->get('image');
+        if ($imageFile) {
+            $originalImageName = $imageFile->getClientOriginalName(); // keep original name
+            $imageFile->move($this->getParameter('server_upload_dir'), $originalImageName);
+            $server->setImage($originalImageName);
+        }
+
+        // Handle Banner
+        $bannerFile = $request->files->get('banner');
+        if ($bannerFile) {
+            $originalBannerName = $bannerFile->getClientOriginalName(); // keep original name
+            $bannerFile->move($this->getParameter('server_upload_dir'), $originalBannerName);
+            $server->setBanner($originalBannerName);
+        }
+
+        $em->flush();
+
+        return $this->redirectToRoute('app_my_servers');
+    }
+
+    return $this->render('server/update.html.twig', [
+        'server' => $server,
+    ]);
+}
+
 }

@@ -266,7 +266,7 @@
             <p class="created-at">Created at: {{ server.createdAt|date('Y-m-d H:i') }}</p>
 
             <div class="server-actions">
-              <a href="{{ path('app_join_server', { id: server.id }) }}">
+              <a href="{{ path('app_server_update', { id: server.id }) }}">
                 <button class="action-btn join-btn">Edit</button>
               </a>
               <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure?');">
