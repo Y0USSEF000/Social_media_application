@@ -1,6 +1,8 @@
+{% extends 'base.html.twig' %}
+
 {% block title %}Edit Server{% endblock %}
 
-{% block stylesheets %}
+{% block body %}
 <style>
   * {
     box-sizing: border-box;
@@ -253,9 +255,7 @@
     }
   }
 </style>
-{% endblock %}
 
-{% block body %}
 <h2>Edit Server</h2>
 
 <form method="POST" enctype="multipart/form-data">

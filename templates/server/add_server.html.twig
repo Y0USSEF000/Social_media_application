@@ -1,253 +1,253 @@
-{# {% extends 'base.html.twig' %} #}
+{% extends 'base.html.twig' %}
 
 {% block title %}Add New Server{% endblock %}
 
-{% block stylesheets %}
+{% block body %}
+<div class="add-server-page">
+    <h1>Add New Server</h1>
+
+    {% for flash_message in app.flashes('success') %}
+        <div class="flash-message-success">{{ flash_message }}</div>
+    {% endfor %}
+    {% for flash_message in app.flashes('error') %}
+        <div class="flash-message-error">{{ flash_message }}</div>
+    {% endfor %}
+
+    <form method="POST" action="{{ path('app_add_server') }}" enctype="multipart/form-data">
+        <label for="name">Server Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter server name" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="Enter description" required></textarea>
+
+        <label for="image" class="custom-file-label">Choose Server Image</label>
+        <input type="file" id="image" name="image" accept="image/*,.png,.jpg,.jpeg,.gif" required>
+        <span class="file-name" id="image-file-name">No file chosen</span>
+
+        <label for="banner" class="custom-file-label">Choose Server Banner</label>
+        <input type="file" id="banner" name="banner" accept="image/*,.png,.jpg,.jpeg,.gif" required>
+        <span class="file-name" id="banner-file-name">No file chosen</span>
+
+        <label for="color">Color</label>
+        <input type="color" id="color" name="color" value="#7f00ff" required>
+
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+            <option value="" disabled selected>Select status</option>
+            <option value="online">Online</option>
+            <option value="offline">Offline</option>
+            <option value="maintenance">Maintenance</option>
+        </select>
+
+        <button type="submit">Add Server</button>
+    </form>
+</div>
+
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-    font-family: 'Inter', sans-serif;
-    color: #e0e0e0;
-    padding: 50px 20px;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  h1 {
-    text-align: center;
-    color: #ffffff;
-    font-size: 2.8rem;
-    margin-bottom: 40px;
-    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-    animation傍
-animation: fadeIn 0.8s ease-in-out;
-  }
-
-  form {
-    max-width: 600px;
-    margin: 0 auto;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    padding: 40px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
-    animation: fadeIn 0.8s ease-in-out;
-  }
-
-  label {
-    display: block;
-    margin-bottom: 10px;
-    font-weight: 700;
-    color: #00ff9f;
-    font-size: 1.1rem;
-  }
-
-  input[type="text"],
-  textarea,
-  select,
-  input[type="color"],
-  input[type="url"] {
-    width: 100%;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #e0e0e0;
-    font-size: 1rem;
-    box-shadow: 0 0 8px rgba(127, 0, 255, 0.2);
-    transition: all 0.3s ease;
-  }
-
-  input[type="text"]:focus,
-  textarea:focus,
-  select:focus,
-  input[type="color"]:focus,
-  input[type="url"]:focus {
-    outline: none;
-    background: rgba(255, 255, 255, 0.15);
-    border-color: #7f00ff;
-    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-
-  /* Custom file input styling */
-  input[type="file"] {
-    display: none;
-  }
-
-  .custom-file-label {
-    display: inline-block;
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    color: #ffffff;
-    padding: 14px 28px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-    transition: all 0.4s ease;
-    user-select: none;
-    margin-bottom: 10px;
-    text-align: center;
-  }
-
-  .custom-file-label:hover {
-    background: linear-gradient(135deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
-    transform: scale(1.05);
-  }
-
-  .file-name {
-    display: block;
-    margin-bottom: 20px;
-    font-style: italic;
-    color: #e0e0e099;
-    font-size: 0.9rem;
-  }
-
-  /* Submit button styling */
-  button {
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    color: #ffffff;
-    padding: 16px 28px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1.1rem;
-    cursor: pointer;
-    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
-    transition: all 0.4s ease;
-    width: 100%;
-    animation: pulseGlow 2s infinite;
-  }
-
-  button:hover {
-    background: linear-gradient(135deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 30px rgba(127, 0, 255, 0.7);
-    transform: scale(1.05);
-  }
-
-  /* Flash messages */
-  .flash-message-success {
-    color: #00ff9f;
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.1rem;
-    background: rgba(0, 255, 159, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 255, 159, 0.3);
-  }
-
-  .flash-message-error {
-    color: #ff4b2b;
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.1rem;
-    background: rgba(255, 75, 43, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(255, 75, 43, 0.3);
-  }
-
-  option{
-    background : 'black' ;
-    color :  rgba(127, 0, 255, 0.5);
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes pulseGlow {
-    0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-    50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
-    100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-  }
-
-  @media (max-width: 576px) {
-    form {
-      padding: 20px;
+    .add-server-page {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
     h1 {
-      font-size: 2.2rem;
+        text-align: center;
+        color: #ffffff;
+        font-size: 2.8rem;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    form {
+        max-width: 600px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        padding: 40px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 700;
+        color: #00ff9f;
+        font-size: 1.1rem;
+    }
+
+    input[type="text"],
+    textarea,
+    select,
+    input[type="color"],
+    input[type="url"] {
+        width: 100%;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #e0e0e0;
+        font-size: 1rem;
+        box-shadow: 0 0 8px rgba(127, 0, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus,
+    input[type="color"]:focus,
+    input[type="url"]:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #7f00ff;
+        box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    input[type="file"] {
+        display: none;
+    }
+
+    .custom-file-label {
+        display: inline-block;
+        background: linear-gradient(135deg, #7f00ff, #00ff9f);
+        color: #ffffff;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+        transition: all 0.4s ease;
+        user-select: none;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .custom-file-label:hover {
+        background: linear-gradient(135deg, #00ff9f, #7f00ff);
+        box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
+        transform: scale(1.05);
+    }
+
+    .file-name {
+        display: block;
+        margin-bottom: 20px;
+        font-style: italic;
+        color: #e0e0e099;
+        font-size: 0.9rem;
     }
 
     button {
-      padding: 12px 20px;
-      font-size: 1rem;
+        background: linear-gradient(135deg, #7f00ff, #00ff9f);
+        color: #ffffff;
+        padding: 16px 28px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+        transition: all 0.4s ease;
+        width: 100%;
+        animation: pulseGlow 2s infinite;
     }
-  }
+
+    button:hover {
+        background: linear-gradient(135deg, #00ff9f, #7f00ff);
+        box-shadow: 0 0 30px rgba(127, 0, 255, 0.7);
+        transform: scale(1.05);
+    }
+
+    .flash-message-success {
+        color: #00ff9f;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        background: rgba(0, 255, 159, 0.1);
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 255, 159, 0.3);
+    }
+
+    .flash-message-error {
+        color: #ff4b2b;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        background: rgba(255, 75, 43, 0.1);
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(255, 75, 43, 0.3);
+    }
+
+    select {
+        appearance: none;
+        background: black;
+        color: rgba(127, 0, 255, 0.5);
+        padding-right: 30px; /* Space for custom arrow */
+    }
+
+    select option {
+        background: black;
+        color: #e0e0e0;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+        50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
+        100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+    }
+
+    @media (max-width: 576px) {
+        .add-server-page {
+            padding: 15px;
+        }
+
+        form {
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+        }
+    }
 </style>
-{% endblock %}
-
-{% block body %}
-<h1>Add New Server</h1>
-
-{% for flash_message in app.flashes('success') %}
-    <div class="flash-message-success">{{ flash_message }}</div>
-{% endfor %}
-{% for flash_message in app.flashes('error') %}
-    <div class="flash-message-error">{{ flash_message }}</div>
-{% endfor %}
-
-<form method="POST" action="{{ path('app_add_server') }}" enctype="multipart/form-data">
-  <label for="name">Server Name</label>
-  <input type="text" id="name" name="name" placeholder="Enter server name" required>
-
-  <label for="description">Description</label>
-  <textarea id="description" name="description" placeholder="Enter description" required></textarea>
-
-  <label for="image" class="custom-file-label">Choose Server Image</label>
-  <input type="file" id="image" name="image" accept="image/*" accept=".png,.jpg,.jpeg,.gif" required>
-  <span class="file-name" id="image-file-name">No file chosen</span>
-
-  <label for="banner" class="custom-file-label">Choose Server Banner</label>
-  <input type="file" id="banner" name="banner" accept="image/*" accept=".png,.jpg,.jpeg,.gif" required>
-  <span class="file-name" id="banner-file-name">No file chosen</span>
-
-  <label for="color">Color</label>
-  <input type="color" id="color" name="color" value="#7f00ff" required>
-
-  <label for="status">Status</label>
-  <select id="status" name="status" required>
-    <option value="" disabled selected style='background : black ; color : white '>Select status</option>
-    <option value="online" style='background : black ; color : white '>Online</option>
-    <option value="offline" style='background : black ; color : white '>Offline</option>
-    <option value="maintenance" style='background : black ; color : white '>Maintenance</option>
-  </select>
-
-  <button type="submit">Add Server</button><br><br>
-  {# <button  class="submit-btn" href='{{path('app_my_servers')}}'>Server Page</button> #}
-
-</form>
 
 <script>
-  function setupFileInput(inputId, textId) {
-    const input = document.getElementById(inputId);
-    const text = document.getElementById(textId);
+    function setupFileInput(inputId, textId) {
+        const input = document.getElementById(inputId);
+        const text = document.getElementById(textId);
 
-    input.addEventListener('change', () => {
-      const fileName = input.files.length > 0 ? input.files[0].name : 'No file chosen';
-      text.textContent = fileName;
-    });
-  }
+        input.addEventListener('change', () => {
+            const fileName = input.files.length > 0 ? input.files[0].name : 'No file chosen';
+            text.textContent = fileName;
+        });
+    }
 
-  setupFileInput('image', 'image-file-name');
-  setupFileInput('banner', 'banner-file-name');
+    setupFileInput('image', 'image-file-name');
+    setupFileInput('banner', 'banner-file-name');
 </script>
 {% endblock %}

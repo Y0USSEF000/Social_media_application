@@ -1,13 +1,15 @@
+{% extends 'base.html.twig' %}
+
 {% block title %}Manage Social Links{% endblock %}
 
-{% block stylesheets %}
+{% block body %}
 <style>
-    body {
+    .page-container {
         background-color: #0e0e1f;
         color: #eee;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         padding: 2rem;
-        min-height: 100vh;
+        min-height: calc(100vh - var(--nav-height) - var(--footer-height));
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -164,9 +166,8 @@
         }
     }
 </style>
-{% endblock %}
 
-{% block body %}
+<div class="page-container">
     <h1>Manage Your Social Links</h1>
 
     <div class="form-container" role="form">
@@ -205,4 +206,5 @@
             <p>No social links added yet.</p>
         {% endfor %}
     </div>
+</div>
 {% endblock %}

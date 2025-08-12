@@ -6,7 +6,7 @@
 <div class="profile-container">
  <div class="banner-wrapper">
     {% if user.banner %}
-      <div class="banner" style="background-image: url('{{ asset('image/' ~ user.banner) }}');"></div>
+      <div class="banner" style="background-image: url('{{ asset('uploads/banners/' ~ user.banner) }}');"></div>
     {% else %}
       <div class="banner empty-banner"><p>No Banner</p></div>
     {% endif %}

@@ -1,95 +1,195 @@
-{% extends 'base.html.twig' %}
-
 {% block title %}Login | Stock Management{% endblock %}
 
 {% block body %}
-<div class="container main-container py-5">
-  <div class="row w-100 custom-card shadow-lg rounded-4 overflow-hidden animate-fade-in">
-
-    <div class="col-md-6 p-4 bg-dark text-light right-panel">
-      <div class="text-center mb-4">
-        <h2 class="fw-bold neon-purple">Welcome back!</h2>
-      </div>
-
-      <form method="post">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-        <div class="divflex">
-          <div class="mb-3 w-100 pe-md-2">
-            <label for="email" class="form-label fw-bold">Your Email</label>
-            <input type="email" id="email" name="email" value="{{ email }}" class="form-control form-control-lg rounded-input" placeholder="Enter your email" required autofocus>
-          </div>
-
-          <div class="mb-3 w-100 ps-md-2">
-            <label for="password" class="form-label fw-bold">Your Password</label>
-            <input type="password" id="password" name="password" class="form-control form-control-lg rounded-input" placeholder="Enter your password" required>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-purple-glow w-100 btn-lg mt-3">Se connecter</button>
-        <a href="{{ path('app_register') }}" class="btn btn-outline-light w-100 btn-lg mt-3">Créer un compte</a>
-
-        {% if error %}
-          <div class="alert alert-danger mt-3">Email ou mot de passe incorrect.</div>
-        {% endif %}
-      </form>
-    </div>
-
-    <div class="col-md-6 left-panel p-0 d-none d-md-block">
-      <img src="{{ asset('image/289e1f27bfbc50780633416129398253.gif') }}" alt="login image" class="img-fluid h-100 w-100 object-fit-cover">
-    </div>
-
-  </div>
-</div>
-
-<!-- Styles -->
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+  
+  :root {
+    --space-cadet: #1a1a2e;
+    --dark-purple: #0e0e1a;
+    --electric-purple: #9333ea;
+    --amethyst: #9c5cf0;
+    --heliotrope: #c084fc;
+    --ghost-white: #e0e0e0;
+  }
+
   body {
-    background-color: #0e0e1a;
-    color: #e0e0e0;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #0e0e1a 100%);
+    color: var(--ghost-white);
     font-family: 'Poppins', sans-serif;
+    margin: 0; 
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .main-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  /* Glowing background elements */
+  .glow-effect {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+    z-index: -1;
+  }
+  
+  .glow-1 {
+    width: 300px;
+    height: 300px;
+    background: var(--electric-purple);
+    top: 10%;
+    left: 10%;
+    animation: float 8s ease-in-out infinite;
+  }
+  
+  .glow-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--heliotrope);
+    bottom: 5%;
+    right: 10%;
+    animation: float 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(20px); }
   }
 
   .custom-card {
-    background: rgba(24, 24, 36, 0.8);
+    background: rgba(24, 24, 36, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 20px;
     overflow: hidden;
-    border: 2px solid #9333ea;
+    border: 2px solid var(--electric-purple);
+    display: flex;
+    width: 900px;
+    max-width: 100%;
+    box-shadow: 0 10px 30px rgba(147, 51, 234, 0.2);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
   }
 
-  .neon-purple {
-    color: #c084fc;
-    text-shadow: 0 0 5px #c084fc, 0 0 10px #a855f7, 0 0 20px #9333ea, 0 0 40px #7e22ce;
+  .custom-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(147, 51, 234, 0.3);
   }
 
-  .btn-purple-glow {
-    background-color: #9333ea;
-    border: none;
-    color: white;
-    box-shadow: 0 0 15px #a855f7;
-    transition: 0.3s ease;
-  }
-
-  .btn-purple-glow:hover {
-    background-color: #7e22ce;
-    box-shadow: 0 0 25px #9333ea;
+  .right-panel,
+  .left-panel {
+    flex: 1 1 400px;
+    max-width: 450px;
   }
 
   .right-panel {
-    background: linear-gradient(to bottom, #1a1a2f, #0e0e1a);
-    border-right: 2px solid #7e22ce;
+    background: linear-gradient(135deg, rgba(26, 26, 47, 0.9) 0%, rgba(14, 14, 26, 0.9) 100%);
+    border-right: 2px solid var(--electric-purple);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .neon-purple {
+    color: var(--heliotrope);
+    text-shadow: 0 0 5px var(--heliotrope), 
+                 0 0 10px var(--amethyst), 
+                 0 0 20px var(--electric-purple), 
+                 0 0 40px var(--electric-purple);
+    position: relative;
+    display: inline-block;
+  }
+
+  .neon-purple::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--heliotrope), transparent);
+    animation: neon-line 2s ease-in-out infinite;
+  }
+
+  @keyframes neon-line {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .btn-purple-glow {
+    background: linear-gradient(135deg, var(--electric-purple) 0%, var(--amethyst) 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 0 15px var(--amethyst);
+    transition: all 0.3s ease;
+    width: 100%;
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-purple-glow::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.1) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(30deg);
+    transition: all 0.5s ease;
+  }
+
+  .btn-purple-glow:hover {
+    background: linear-gradient(135deg, var(--electric-purple) 0%, #8a2be2 100%);
+    box-shadow: 0 0 25px var(--electric-purple);
+    transform: translateY(-2px);
+  }
+
+  .btn-purple-glow:hover::before {
+    left: 100%;
   }
 
   .rounded-input {
     border-radius: 15px;
-    background-color: #1a1a2a;
-    color: #e0e0e0;
-    border: 1px solid #555;
+    background-color: rgba(26, 26, 42, 0.8);
+    color: var(--ghost-white);
+    border: 1px solid #444;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    width: 100%;
+  }
+
+  .rounded-input::placeholder {
+    color: #777;
   }
 
   .rounded-input:focus {
-    border-color: #9333ea;
-    box-shadow: 0 0 8px #9333ea;
+    border-color: var(--electric-purple);
+    box-shadow: 0 0 12px rgba(147, 51, 234, 0.4);
+    outline: none;
+    background-color: rgba(30, 30, 50, 0.9);
   }
 
   .divflex {
@@ -99,29 +199,179 @@
   }
 
   .animate-fade-in {
-    animation: fadeIn 1s ease-in-out;
+    animation: fadeIn 1s ease-in-out forwards;
+    opacity: 0;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
+  .left-panel {
+    position: relative;
+    overflow: hidden;
+  }
+
   .left-panel img {
-    object-fit: cover;
-    height: 100%;
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(14, 14, 26, 0.3) 0%,
+      rgba(14, 14, 26, 0.7) 100%
+    );
+    z-index: 1;
+  }
+
+  .custom-card:hover .left-panel img {
+    transform: scale(1.03);
   }
 
   .alert-danger {
-    background-color: #ff4d4d;
+    background-color: rgba(255, 77, 77, 0.9);
     color: white;
     border: none;
     border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    animation: shake 0.5s ease-in-out;
+    backdrop-filter: blur(5px);
   }
 
-  label { 
-    color: #fff;
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+
+  label {
+    color: var(--ghost-white);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .form-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: #aaa;
+    font-size: 0.9rem;
+  }
+
+  .form-footer a {
+    color: var(--heliotrope);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .form-footer a:hover {
+    color: var(--electric-purple);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .main-container {
+      padding: 1rem;
+    }
+    
+    .custom-card {
+      flex-direction: column;
+    }
+    
+    .right-panel,
+    .left-panel {
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+    
+    .left-panel {
+      height: 200px;
+    }
+    
+    .glow-1, .glow-2 {
+      display: none;
+    }
   }
 </style>
+
+<div class="main-container">
+  <div class="glow-effect glow-1"></div>
+  <div class="glow-effect glow-2"></div>
+  
+  <div class="custom-card animate-fade-in" style="animation-delay: 0.2s;">
+    <div class="right-panel">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold neon-purple" style="animation-delay: 0.4s;">Welcome back!</h2>
+        <p class="text-muted">Sign in to manage your stock</p>
+      </div>
+
+      <form method="post" autocomplete="off">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <div class="divflex">
+          <div class="mb-3 w-100 pe-md-2">
+            <label for="email" class="form-label">Your Email</label>
+            <input type="email" id="email" name="email" value="{{ email }}" 
+                   class="rounded-input" placeholder="Enter your email" required autofocus>
+          </div>
+
+          <div class="mb-3 w-100 ps-md-2">
+            <label for="password" class="form-label">Your Password</label>
+            <input type="password" id="password" name="password" 
+                   class="rounded-input" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="rememberMe" name="_remember_me">
+            <label class="form-check-label" for="rememberMe">Remember me</label>
+          </div>
+          <a href="#" class="text-decoration-none" style="color: var(--heliotrope);">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-purple-glow mt-3">Sign In</button>
+        <a href="{{ path('app_register') }}" class="btn btn-outline-light w-100 mt-3" 
+           style="border-color: var(--electric-purple); color: var(--ghost-white);">
+          Create an account
+        </a>
+
+        {% if error %}
+          <div class="alert-danger mt-3">Email or password incorrect</div>
+        {% endif %}
+      </form>
+
+      <div class="form-footer">
+        <p>By signing in, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+      </div>
+    </div>
+
+    <div class="left-panel d-none d-md-flex">
+      <img src="{{ asset('image/289e1f27bfbc50780633416129398253.gif') }}" alt="Stock management illustration">
+    </div>
+  </div>
+</div>
+
+<script>
+  // Add staggered animations for form elements
+  document.addEventListener('DOMContentLoaded', () => {
+    const formElements = document.querySelectorAll('.right-panel > form > *');
+    formElements.forEach((el, i) => {
+      el.style.animation = `fadeIn 0.5s ease-in-out forwards`;
+      el.style.animationDelay = `${0.6 + i * 0.1}s`;
+      el.style.opacity = '0';
+    });
+  });
+</script>
 {% endblock %}

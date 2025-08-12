@@ -1,159 +1,248 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Login | Stock Management{% endblock %}
+{% block title %}Register | Stock Management{% endblock %}
 
 {% block body %}
-<div class="container main-container py-5">
-  <div class="div">
+<div class="register-container">
+  <!-- Left image -->
+  <div class="register-left">
+    <img src="{{ asset('image/image2.gif') }}" alt="register image" />
+  </div>
 
-    <div class="col-md-6 p-4 bg-dark text-light right-panel" id='form'>
-      <div class="text-center mb-4">
-        <h2 class="fw-bold neon-purple">Create an account!</h2>
-      </div>
+  <!-- Right form -->
+  <div class="register-right">
+    <div class="form-header">
+      <h2>Create an account!</h2>
+    </div>
 
-      <form action="{{ path('app_register') }}" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <form action="{{ path('app_register') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" />
 
-          <div>
-          <div class="divflex">
-            <div class="mb-3 w-100 pe-md-2">
-              <label for="email" class="form-label fw-bold">Your Email</label>
-              <input type="email" id="email" name="email" class="form-control form-control-lg rounded-input" placeholder="Enter your email" required>
-            </div>
-
-            <div class="mb-3 w-100 ps-md-2">
-              <label for="name" class="form-label fw-bold">Your Name</label>
-              <input type="text" id="name" name="name" class="form-control form-control-lg rounded-input" placeholder="Enter your name" required>
-            </div>
-          </div>
-
-          <div class="divflex">
-            <div class="mb-3 w-100 pe-md-2">
-              <label for="phonenumber" class="form-label fw-bold">Your Phone Number</label>
-              <input type="tel" id="phonenumber" pattern="[0-9]{10}" name="phonenumber" class="form-control form-control-lg rounded-input" placeholder="Enter your phone number" required>
-            </div>
-
-            <div class="mb-3 w-100 ps-md-2">
-              <label for="password" class="form-label fw-bold">Your Password</label>
-              <input type="password" id="password" name="password" class="form-control form-control-lg rounded-input" placeholder="Enter your password" required>
-            </div>
-          </div>
-
-          <div class="divflex">
-            <div class="mb-3 w-100 pe-md-2">
-              <label for="age" class="form-label fw-bold">Your Age</label>
-              <input type="number" id="age" name="age" class="form-control form-control-lg rounded-input" placeholder="Enter your age" required>
-            </div>
-
-            <div class="mb-3 w-100 ps-md-2">
-              <label for="image" class="form-label fw-bold">Your Profile Image</label>
-              <input type="file" id="image" name="image" class="form-control form-control-lg rounded-input" required>
-            </div>
-          </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Your Email</label>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required />
         </div>
 
-        <button type="submit" class="btn btn-purple-glow w-100 btn-lg mt-3">Create Account</button>
-        <a href="{{ path('app_user') }}" class="btn btn-outline-light w-100 btn-lg mt-3">Back to Login</a>
-      </form>
-    </div>
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" name="name" placeholder="Enter your name" required />
+        </div>
+      </div>
 
-    <div class="col-md-6 left-panel p-0 d-none d-md-block">
-      <img src="{{ asset('image/image2.gif') }}" alt="login image" class="" id='imagesize'>
-    </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phonenumber">Your Phone Number</label>
+          <input
+            type="tel"
+            id="phonenumber"
+            name="phonenumber"
+            pattern="[0-9]{10}"
+            placeholder="Enter your phone number"
+            required
+          />
+        </div>
 
+        <div class="form-group">
+          <label for="password">Your Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="age">Your Age</label>
+          <input type="number" id="age" name="age" placeholder="Enter your age" required />
+        </div>
+
+        <div class="form-group">
+          <label for="image">Your Profile Image</label>
+          <input type="file" id="image" name="image" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Create Account</button>
+      <a href="{{ path('app_user') }}" class="btn-back">Back to Login</a>
+    </form>
   </div>
 </div>
 
-<!-- Styles -->
 <style>
+  /* Reset and base */
   body {
-    background-color: #0e0e1a;
+    background: linear-gradient(135deg, #0e0e1a, #1a1a2f);
     color: #e0e0e0;
     font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
   }
 
-  .div{
-     min-height: 80vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border : 3px solid  #9333ea ;
-            border-radius : 50px
-  }
-   
-  #form {
-    border-radius : 50px
-
+  /* Container setup */
+  .register-container {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+    box-sizing: border-box;
+    flex-wrap: wrap;
   }
 
-  #imagesize{
-    font-size : 200px;
-    height : 800px
-  }
-  .custom-card {
-    background: rgba(24, 24, 36, 0.8);
-    border-radius: 20px;
+  /* Left image panel */
+  .register-left {
+    flex: 1;
+    max-width: 450px;
     overflow: hidden;
-    border: 2px solid #9333ea;
-  }
-
-  .neon-purple {
-    color: #c084fc;
-    text-shadow: 0 0 5px #c084fc, 0 0 10px #a855f7, 0 0 20px #9333ea, 0 0 40px #7e22ce;
-  }
-
-  .btn-purple-glow {
-    background-color: #9333ea;
-    border: none;
-    color: white;
-    box-shadow: 0 0 15px #a855f7;
-    transition: 0.3s ease;
-  }
-
-  .btn-purple-glow:hover {
-    background-color: #7e22ce;
-    box-shadow: 0 0 25px #9333ea;
-  }
-
-  .right-panel {
-    background: linear-gradient(to bottom, #1a1a2f, #0e0e1a);
-    border-right: 2px solid #7e22ce;
-  }
-
-  .rounded-input {
     border-radius: 15px;
-    background-color: #1a1a2a;
-    color: #e0e0e0;
-    border: 1px solid #555;
+    box-shadow: 0 0 20px #9333ea66;
   }
 
-  .rounded-input:focus {
-    border-color: #9333ea;
-    box-shadow: 0 0 8px #9333ea;
+  .register-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.9) contrast(1.1);
+    transition: transform 0.5s ease;
+    border-radius: 15px;
   }
 
-  .divflex {
+  .register-left img:hover {
+    transform: scale(1.05);
+  }
+
+  /* Right form panel */
+  .register-right {
+    flex: 1;
+    max-width: 450px;
+    background: rgba(26, 26, 47, 0.95);
+    padding: 3rem 2rem;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #9333ea88;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Form header */
+  .form-header h2 {
+    text-align: center;
+    color: #c084fc;
+    text-shadow: 0 0 10px #9333ea, 0 0 20px #7e22ce;
+    margin-bottom: 2rem;
+    font-weight: 700;
+  }
+
+  /* Form rows & groups */
+  .form-row {
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
   }
 
-  .animate-fade-in {
-    animation: fadeIn 1s ease-in-out;
+  .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.2rem;
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+  /* Labels */
+  label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #e0e0e0;
+    text-shadow: 0 0 5px #9333ea;
   }
 
-  .left-panel img {
-    object-fit: cover;
-    height: 100%;
+  /* Inputs */
+  input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid #9333ea;
+    border-radius: 10px;
+    padding: 0.75rem;
+    color: #fff;
+    font-size: 1rem;
+    transition: 0.3s ease;
+  }
+
+  input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #c084fc;
+    box-shadow: 0 0 15px #9333ea;
+    transform: scale(1.02);
+  }
+
+  /* File input button */
+  input::file-selector-button {
+    background: #9333ea;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  input::file-selector-button:hover {
+    background: #c084fc;
+  }
+
+  /* Submit button */
+  .btn-submit {
+    background: linear-gradient(135deg, #9333ea, #c084fc);
+    border: none;
+    padding: 0.9rem;
     width: 100%;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    color: white;
+    margin-top: 1rem;
+    box-shadow: 0 0 15px rgba(147, 51, 234, 0.5);
+    transition: all 0.3s;
+    cursor: pointer;
   }
-  label { 
-    color : #ffffffff;
+
+  .btn-submit:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(147, 51, 234, 0.8);
+  }
+
+  /* Back link */
+  .btn-back {
+    display: inline-block;
+    margin-top: 1rem;
+    width: 100%;
+    text-align: center;
+    border: 2px solid #9333ea;
+    border-radius: 12px;
+    padding: 0.9rem;
+    color: #e0e0e0;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .btn-back:hover {
+    background: rgba(147, 51, 234, 0.2);
+    color: white;
+    transform: scale(1.05);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .register-container {
+      flex-direction: column;
+      padding: 1rem;
+    }
+    .register-left,
+    .register-right {
+      max-width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 0 15px #9333ea55;
+      margin-bottom: 2rem;
+    }
+    .register-left img {
+      border-radius: 15px;
+    }
   }
 </style>
 {% endblock %}

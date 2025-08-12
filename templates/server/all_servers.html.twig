@@ -3,304 +3,313 @@
 {% block title %}All Servers{% endblock %}
 
 {% block body %}
-<div class="servers-container">
-  <h1> <img src="{{asset('/icons/smileys.png')}}" alt='smile cat' class='catimg'> All Servers</h1>
+<div class="all-servers-page">
+    <h1>
+        <img src="{{ asset('icons/smileys.png') }}" alt="Smile Cat" class="catimg">
+        All Servers
+    </h1>
 
-  <div class="servers-grid">
-    {% for server in servers %}
-      <div class="server-card">
-        <!-- Banner -->
-        {% if server.banner %}
-          <div style="height: 140px; background-size: cover; background-position: center; background-image: url('{{ asset('image/' ~ server.banner) }}');"></div>
-        {% else %}
-          <div style="height: 140px; background: #ccc;"></div>
-        {% endif %}
+    <div class="servers-grid">
+        {% for server in servers %}
+            <div class="server-card" data-index="{{ loop.index0 }}">
+                <!-- Banner -->
+                {% if server.banner %}
+                    <div style="height: 140px; background-size: cover; background-position: center; background-image: url('{{ asset('image/' ~ server.banner) }}');"></div>
+                {% else %}
+                    <div style="height: 140px; background: #ccc;"></div>
+                {% endif %}
 
-        <!-- Content -->
-        <div class="server-content" style="background-color: {{server.color}}">
-          <!-- Image & Name -->
-          <div class="server-header">
-            {% if server.image %}
-              <img src="{{ asset('image/' ~ server.image) }}" alt="Server Logo" class="server-image">
-            {% else %}
-              <div class="server-image-placeholder"></div>
-            {% endif %}
-            <h3 class="server-name">{{ server.name }}</h3>
-          </div>
+                <!-- Content -->
+                <div class="server-content" style="background-color: {{ server.color }}">
+                    <!-- Image & Name -->
+                    <div class="server-header">
+                        {% if server.image %}
+                            <img src="{{ asset('image/' ~ server.image) }}" alt="Server Logo" class="server-image">
+                        {% else %}
+                            <div class="server-image-placeholder"></div>
+                        {% endif %}
+                        <h3 class="server-name">{{ server.name }}</h3>
+                    </div>
 
-          <!-- Description -->
-          <p class="server-description">{{ server.description ?: 'No description available' }}</p>
+                    <!-- Description -->
+                    <p class="server-description">{{ server.description ?: 'No description available' }}</p>
 
-          <!-- Color Badge -->
-          {% if server.color %}
-            <div class="color-badge">
-              <span class="color-dot" style="background-color: {{ server.color }};"></span>
-              <small>{{ server.color }}</small>
+                    <!-- Color Badge -->
+                    {% if server.color %}
+                        <div class="color-badge">
+                            <span class="color-dot" style="background-color: {{ server.color }};"></span>
+                            <small>{{ server.color }}</small>
+                        </div>
+                    {% endif %}
+
+                    <!-- Status -->
+                    <div>
+                        <span class="status-badge {{ server.status == 'online' ? 'status-online' : 'status-offline' }}">
+                            {{ server.status|capitalize }}
+                        </span>
+                    </div>
+
+                    <!-- Owner -->
+                    <p class="server-meta">👤 Owner: {{ server.owner.name ?? 'Unknown' }}</p>
+
+                    <!-- Created At -->
+                    <p class="server-meta">📅 Created: {{ server.createdAt ? server.createdAt|date('Y-m-d H:i') : 'N/A' }}</p>
+
+                    <!-- Join Button -->
+                    <a href="{{ path('app_join_server', {id: server.id}) }}" class="join-btn">🚀 Join Server</a>
+                </div>
             </div>
-          {% endif %}
-
-          <!-- Status -->
-          <div>
-            <span class="status-badge {{ server.status == 'online' ? 'status-online' : 'status-offline' }}">
-              {{ server.status|capitalize }}
-            </span>
-          </div>
-
-          <!-- Owner -->
-          <p class="server-meta">👤 Owner: {{ server.owner.username ?? 'Unknown' }}</p>
-
-          <!-- Created At -->
-          <p class="server-meta">📅 Created: {{ server.createdAt ? server.createdAt|date('Y-m-d H:i') : 'N/A' }}</p>
-
-          <!-- Join Button -->
-          <a href="{{ path('app_join_server', {id: server.id}) }}" class="join-btn">🚀 Join Server</a>
-        </div>
-      </div>
-    {% else %}
-      <p class="no-servers">No servers found.</p>
-    {% endfor %}
-  </div>
+        {% else %}
+            <p class="no-servers">No servers found.</p>
+        {% endfor %}
+    </div>
 </div>
 
 <style>
-body {
-  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-  font-family: 'Inter', sans-serif;
-  color: #e0e0e0;
-  padding: 40px 20px;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+    .all-servers-page {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
 
-.servers-container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
+    h1 {
+        text-align: center;
+        color: #ffffff;
+        font-size: 2.8rem;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+        animation: fadeIn 0.8s ease-in-out;
+    }
 
-h1 {
-  text-align: center;
-  color: #ffffff;
-  font-size: 2.8rem;
-  margin-bottom: 40px;
-  text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-  animation: fadeIn 0.8s ease-in-out;
-}
+    .catimg {
+        width: 60px;
+        vertical-align: middle;
+        margin-right: 10px;
+        animation: bouncePulse 1.5s infinite;
+    }
 
-.servers-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 30px;
-  padding: 20px;
-}
+    .servers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+        padding: 20px;
+    }
 
-.server-card {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-  animation: fadeInUp 0.8s ease forwards;
-  opacity: 0;
-  transform: translateY(30px);
-}
+    .server-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        animation: fadeInUp 0.8s ease forwards;
+        animation-delay: calc(var(--index) * 0.2s);
+        opacity: 0;
+        transform: translateY(30px);
+    }
 
-.server-card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 0 30px rgba(127, 0, 255, 0.5);
-}
+    .server-card:hover {
+        transform: scale(1.03);
+        box-shadow: 0 0 30px rgba(127, 0, 255, 0.5);
+    }
 
-.server-content {
-  padding: 20px;
-}
+    .server-content {
+        padding: 20px;
+    }
 
-.server-header {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
-}
+    .server-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
 
-.server-image {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #7f00ff;
-  box-shadow: 0 0 15px #7f00ff;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-}
+    .server-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #7f00ff;
+        box-shadow: 0 0 15px #7f00ff;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
 
-.server-image:hover {
-  transform: scale(1.15) rotate(5deg);
-  box-shadow: 0 0 25px #7f00ff;
-}
+    .server-image:hover {
+        transform: scale(1.15) rotate(5deg);
+        box-shadow: 0 0 25px #7f00ff;
+    }
 
-.server-image-placeholder {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 4px solid #7f00ff;
-  box-shadow: 0 0 10px rgba(127, 0, 255, 0.3);
-}
+    .server-image-placeholder {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        border: 4px solid #7f00ff;
+        box-shadow: 0 0 10px rgba(127, 0, 255, 0.3);
+    }
 
-.server-name {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: bold;
-  color: #ffffff;
-  text-shadow: 0 0 5px #7f00ff;
-}
+    .server-name {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: #ffffff;
+        text-shadow: 0 0 5px #7f00ff;
+    }
 
-.server-description {
-  font-size: 0.95rem;
-  color: #e0e0e0;
-  line-height: 1.5;
-  min-height: 48px;
-  margin-bottom: 12px;
-}
+    .server-description {
+        font-size: 0.95rem;
+        color: #e0e0e0;
+        line-height: 1.5;
+        min-height: 48px;
+        margin-bottom: 12px;
+    }
 
-.color-badge {
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+    .color-badge {
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
-.color-dot {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 8px rgba(127, 0, 255, 0.3);
-}
+    .color-dot {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 8px rgba(127, 0, 255, 0.3);
+    }
 
-.color-badge small {
-  color: #e0e0e099;
-  font-size: 0.9rem;
-}
+    .color-badge small {
+        color: #e0e0e099;
+        font-size: 0.9rem;
+    }
 
-.status-badge {
-  padding: 6px 12px;
-  border-radius: 16px;
-  font-size: 0.9rem;
-  font-weight: bold;
-  color: #ffffff;
-}
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #ffffff;
+    }
 
-.status-online {
-  background: linear-gradient(135deg, #00ff9f, #7f00ff);
-  box-shadow: 0 0 10px rgba(0, 255, 159, 0.5);
-}
+    .status-online {
+        background: linear-gradient(135deg, #00ff9f, #7f00ff);
+        box-shadow: 0 0 10px rgba(0, 255, 159, 0.5);
+    }
 
-.status-offline {
-  background: linear-gradient(135deg, #ff4b2b, #ff416c);
-  box-shadow: 0 0 10px rgba(255, 75, 43, 0.5);
-}
+    .status-offline {
+        background: linear-gradient(135deg, #ff4b2b, #ff416c);
+        box-shadow: 0 0 10px rgba(255, 75, 43, 0.5);
+    }
 
-.server-meta {
-  font-size: 0.9rem;
-  color: #e0e0e099;
-  margin: 8px 0;
-}
+    .server-meta {
+        font-size: 0.9rem;
+        color: #e0e0e099;
+        margin: 8px 0;
+    }
 
-.join-btn {
-  display: inline-block;
-  margin-top: 15px;
-  padding: 10px 20px;
-  background: linear-gradient(135deg, #7f00ff, #00ff9f);
-  color: #ffffff;
-  border-radius: 8px;
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: bold;
-  box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-  transition: all 0.4s ease;
-  animation: pulseGlow 2s infinite;
-}
+    .join-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #7f00ff, #00ff9f);
+        color: #ffffff;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: bold;
+        box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+        transition: all 0.4s ease;
+        animation: pulseGlow 2s infinite;
+    }
 
-.catimg{
-    width : 60px
-}
+    .join-btn:hover {
+        background: linear-gradient(135deg, #00ff9f, #7f00ff);
+        box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
+        transform: scale(1.05);
+    }
 
-.join-btn:hover {
-  background: linear-gradient(135deg, #00ff9f, #7f00ff);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
-  transform: scale(1.05);
-}
+    .no-servers {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: #e0e0e0;
+        font-size: 1.2rem;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+        animation: fadeInUp 0.8s ease;
+    }
 
-.no-servers {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: #e0e0e0;
-  font-size: 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-  padding: 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
-  animation: fadeInUp 0.8s ease;
-}
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    @keyframes bouncePulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
 
-@keyframes pulseGlow {
-  0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-  50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
-  100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-}
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+        50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
+        100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+    }
 
-@media (max-width: 768px) {
-  .servers-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
-    padding: 15px;
-  }
+    @media (max-width: 768px) {
+        .servers-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 15px;
+        }
 
-  .server-name {
-    font-size: 1.4rem;
-  }
+        .server-name {
+            font-size: 1.4rem;
+        }
 
-  .server-image {
-    width: 50px;
-    height: 50px;
-  }
+        .server-image {
+            width: 50px;
+            height: 50px;
+        }
 
-  .server-image-placeholder {
-    width: 50px;
-    height: 50px;
-  }
-}
+        .server-image-placeholder {
+            width: 50px;
+            height: 50px;
+        }
+    }
 
-@media (max-width: 576px) {
-  .servers-container {
-    padding: 20px 10px;
-  }
+    @media (max-width: 576px) {
+        .all-servers-page {
+            padding: 15px;
+        }
 
-  h1 {
-    font-size: 2.2rem;
-  }
+        h1 {
+            font-size: 2.2rem;
+        }
 
-  .server-card {
-    border-radius: 12px;
-  }
+        .server-card {
+            border-radius: 12px;
+        }
 
-  .join-btn {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-  }
-}
+        .join-btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+    }
 </style>
 {% endblock %}

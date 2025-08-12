@@ -1,21 +1,240 @@
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Stock Management{% endblock %}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}The Dating Rooms{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <!-- Bootstrap CSS -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <!-- in base.html.twig <head> -->
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-        <style>
-        
+    <style>
         body {
-            background-color: #000000 !important;
-            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%) !important;
+            font-family: 'Inter', sans-serif;
+            color: #e0e0e0;
         }
 
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 2px solid rgba(127, 0, 255, 0.3);
+            box-shadow: 0 6px 20px rgba(127, 0, 255, 0.5);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: fadeInDown 0.8s ease-in-out;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff !important;
+            text-shadow: 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+            transition: all 0.4s ease;
+        }
+
+        .navbar-brand img {
+            height: 60px;
+            margin-right: 20px;
+            animation: pulseGlow 2s infinite;
+            transition: transform 0.4s ease, filter 0.4s ease;
+        }
+
+        .navbar-brand img:hover {
+            transform: scale(1.15) rotate(8deg);
+            filter: drop-shadow(0 0 12px #00ff9f);
+        }
+
+        .navbar-nav .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+            padding: 12px 18px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            color: #00ff9f !important;
+            text-shadow: 0 0 10px #00ff9f;
+            transform: translateY(-3px);
+        }
+
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background: linear-gradient(90deg, #7f00ff, #00ff9f);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .navbar-nav .nav-link:hover::after,
+        .navbar-nav .nav-link.active::after {
+            width: 70%;
+        }
+
+        .navbar-nav .dropdown-menu {
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(16px);
+            border: 2px solid rgba(127, 0, 255, 0.4);
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(127, 0, 255, 0.6);
+            animation: fadeIn 0.4s ease-in-out;
+            position: absolute;
+            left: auto;
+            right: 10px;
+            transform: translateX(0);
+            margin-top: 8px;
+            min-width: 200px;
+        }
+
+        .dropdown-item {
+            color: #e0e0e0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease-in-out;
+            animation-delay: calc(var(--order) * 0.1s);
+            border-radius: 8px;
+            margin: 4px 8px;
+        }
+
+        .dropdown-item:nth-child(1) { --order: 1; }
+        .dropdown-item:nth-child(2) { --order: 2; }
+        .dropdown-item:nth-child(3) { --order: 3; }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #7f00ff, #00ff9f);
+            color: #ffffff;
+            transform: scale(1.05) translateX(5px);
+            box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+        }
+
+        .navbar-toggler {
+            border: none;
+            padding: 10px;
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%2300ff9f' stroke-width='2.5' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-toggler:hover .navbar-toggler-icon {
+            transform: scale(1.1);
+        }
+
+        /* Footer Styles */
+        .footer {
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(16px);
+            border-top: 2px solid rgba(127, 0, 255, 0.3);
+            box-shadow: 0 -6px 20px rgba(127, 0, 255, 0.5);
+            padding: 50px 0;
+            color: #e0e0e0;
+        }
+
+        .footer .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            align-items: center;
+            max-width: 1200px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 10px #7f00ff;
+        }
+
+        .footer-logo img {
+            height: 50px;
+            margin-right: 20px;
+            animation: pulseGlow 2s infinite;
+            transition: transform 0.4s ease, filter 0.4s ease;
+        }
+
+        .footer-logo img:hover {
+            transform: scale(1.15) rotate(8deg);
+            filter: drop-shadow(0 0 12px #00ff9f);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: #00ff9f;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s ease;
+        }
+
+        .footer-links a:hover {
+            color: #7f00ff;
+            text-shadow: 0 0 10px #7f00ff;
+            transform: translateY(-3px);
+        }
+
+        .footer-social {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+
+        .footer-social a {
+            color: #e0e0e0;
+            font-size: 1.8rem;
+            transition: all 0.4s ease;
+        }
+
+        .footer-social a:hover {
+            color: #00ff9f;
+            transform: scale(1.3) rotate(5deg);
+            filter: drop-shadow(0 0 8px #00ff9f);
+        }
+
+        .footer p {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #e0e0e099;
+            text-shadow: 0 0 6px rgba(127, 0, 255, 0.3);
+        }
+
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Content Wrapper */
+        .content-wrapper {
+            min-height: calc(100vh - 180px);
+            padding-top: 90px;
+            padding-bottom: 50px;
+        }
+
+        /* Existing Styles (Updated for Consistency) */
         .main-container {
             min-height: 100vh;
             display: flex;
@@ -26,71 +245,233 @@
         .custom-card {
             max-width: 950px;
             width: 100%;
-            box-shadow: 0 0 40px rgba(248, 149, 0, 0.66);
-            overflow: hidden;
-            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 0 50px rgba(127, 0, 255, 0.5);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .left-panel img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border-radius: 18px 0 0 18px;
         }
 
         .right-panel {
-            padding: 3rem;
-            background-color: #fff;
+            padding: 3.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            border-radius: 0 18px 18px 0;
         }
 
         .form-control:focus {
-            box-shadow: none;
-            border-color: #ff8800ff;
+            box-shadow: 0 0 15px rgba(127, 0, 255, 0.6);
+            border-color: #7f00ff;
+            transform: scale(1.02);
         }
 
         .btn-primary {
-            background: linear-gradient(90deg, #000000ff, #535353ff);
+            background: linear-gradient(135deg, #7f00ff, #00ff9f);
             border: none;
+            border-radius: 14px;
+            padding: 0.9rem;
+            transition: all 0.4s ease;
         }
 
         .btn-primary:hover {
-            background: linear-gradient(90deg, #9b5e03ff, #ffc011ff);
+            background: linear-gradient(135deg, #00ff9f, #7f00ff);
+            box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
+            transform: scale(1.05);
         }
 
         h2, h3, label {
-            color: #ff7b00ff;
+            color: #00ff9f;
+            text-shadow: 0 0 8px rgba(0, 255, 159, 0.6);
         }
 
         h2:hover {
-            color: #e65502ff;
+            color: #7f00ff;
+            text-shadow: 0 0 10px #7f00ff;
         }
 
         .neon-text {
-            color: #ff7b00ff;
-            text-shadow: 0 0 10px #ce7d03ff;
+            color: #00ff9f;
+            text-shadow: 0 0 12px #00ff9f, 0 0 24px #7f00ff;
         }
 
         .rounded-input {
-            border-radius: 10px;
-            padding: 0.75rem;
+            border-radius: 14px;
+            padding: 0.9rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            transition: all 0.4s ease;
+        }
+
+        .rounded-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #7f00ff;
+            box-shadow: 0 0 15px rgba(127, 0, 255, 0.6);
         }
 
         .btn-rounded {
-            border-radius: 10px;
-            font-size: 1.1rem;
-            padding: 0.75rem;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #7f00ff, #00ff9f);
+            transition: all 0.4s ease;
+        }
+
+        .btn-rounded:hover {
+            background: linear-gradient(135deg, #00ff9f, #7f00ff);
+            box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
+            transform: scale(1.05);
         }
 
         .swal2-popup {
-            font-size: 1.1rem !important;
+            font-size: 1.2rem !important;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(127, 0, 255, 0.3);
         }
-        .divflex{
-            display:flex ;
-            gap:20px
-        }
-        </style>
-    </head>
-    <body>
 
+        .divflex {
+            display: flex;
+            gap: 25px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulseGlow {
+            0% { filter: drop-shadow(0 0 8px rgba(127, 0, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 16px rgba(127, 0, 255, 0.7)); }
+            100% { filter: drop-shadow(0 0 8px rgba(127, 0, 255, 0.5)); }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 0;
+            }
+
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+
+            .navbar-brand img {
+                height: 45px;
+            }
+
+            .navbar-nav .nav-link {
+                font-size: 1.1rem;
+                padding: 10px 15px;
+            }
+
+            .navbar-nav .dropdown-menu {
+                position: static;
+                right: auto;
+                transform: none;
+                width: 100%;
+                margin-top: 0;
+            }
+
+            .footer .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-logo {
+                margin-bottom: 20px;
+            }
+
+            .footer-social {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content-wrapper {
+                padding-top: 70px;
+                padding-bottom: 30px;
+            }
+
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+
+            .navbar-brand img {
+                height: 40px;
+            }
+
+            .footer {
+                padding: 30px 0;
+            }
+
+            .footer-logo img {
+                height: 40px;
+            }
+
+            .footer-links a {
+                font-size: 1rem;
+                margin: 0 10px;
+            }
+
+            .footer-social a {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ path('app_page1') }}">
+                <img src="{{ asset('icons/concepteur-3d.png') }}" alt="Happy Wolf Logo">
+                The Dating Rooms
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_dashboard' ? 'active' : '' }}" href="{{ path('app_page1') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_profile' ? 'active' : '' }}" href="{{ path('app_profile') }}">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_my_servers' ? 'active' : '' }}" href="{{ path('app_my_servers') }}">My Servers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_servers_list' ? 'active' : '' }}" href="{{ path('app_servers_list') }}">All Servers</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            More
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="{{ path('app_support') }}">Support</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_support') }}">Privacy Policy</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_support') }}">Terms of Service</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
         <!-- SweetAlert for Flash Errors -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="{{ asset('js/components/alert.js') }}"></script>
@@ -107,8 +488,41 @@
         {% endif %}
 
         {% block body %}{% endblock %}
+    </div>
 
-        <!-- Bootstrap JS -->
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    </body>
-    </html>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">
+                <img src="{{ asset('icons/concepteur-3d.png') }}" alt="Happy Wolf Logo">
+                <span>The Dating Rooms</span>
+            </div>
+            <div class="footer-links">
+                <a href="#top" onclick="scrollToTop()">Back to Top</a> |
+                <a href="{{ path('app_support') }}">Support</a> |
+                <a href="{{ path('app_support') }}">Privacy Policy</a> |
+                <a href="{{ path('app_support') }}">Terms of Service</a>
+            </div>
+            <div class="footer-social">
+                <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+                <a href="https://discord.com" target="_blank"><i class="fab fa-discord"></i></a>
+                <a href="https://github.com" target="_blank"><i class="fab fa-github"></i></a>
+            </div>
+            <p>&copy; 2025 The Dating Rooms. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Font Awesome for Social Icons -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <!-- Smooth Scroll Script -->
+    <script>
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
