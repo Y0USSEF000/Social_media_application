@@ -167,7 +167,7 @@ public function update(Request $request, EntityManagerInterface $em, ServerRepos
         $imageFile = $request->files->get('image');
         if ($imageFile) {
             $originalImageName = $imageFile->getClientOriginalName(); // keep original name
-            $imageFile->move($this->getParameter('server_upload_dir'), $originalImageName);
+            $imageFile->move($this->getParameter('profile_images_dir'), $originalImageName);
             $server->setImage($originalImageName);
         }
 

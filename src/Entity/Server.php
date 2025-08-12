@@ -4,7 +4,10 @@ namespace App\Entity;
 
 use App\Repository\ServerRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use App\Entity\User;
+use App\Entity\ServerRoom;
 
 #[ORM\Entity(repositoryClass: ServerRepository::class)]
 #[ORM\Table(name: 'server')]
@@ -15,45 +18,44 @@ class Server
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    // Name (required)
     #[ORM\Column(type: 'string', length: 255)]
     private ?string $name = null;
 
-    // Optional image filename
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $image = null;
 
-    // Optional banner filename
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $banner = null;
 
-    // Description
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
-    // Color like "#7b57ff"
     #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private ?string $color = null;
 
-    // Status: online, offline, etc.
     #[ORM\Column(type: 'string', length: 50, nullable: true)]
     private ?string $status = null;
 
-    // store createdAt as immutable
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
-    // Owner relation to User entity
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $owner = null;
 
+    /**
+     * @var Collection<int, ServerRoom>
+     */
+    #[ORM\OneToMany(mappedBy: 'server', targetEntity: ServerRoom::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $serverRooms;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->serverRooms = new ArrayCollection();
     }
 
-    // --- Getters / Setters ---
+    // --- Getters and setters ---
 
     public function getId(): ?int
     {
@@ -145,6 +147,36 @@ class Server
     public function setOwner(?User $owner): self
     {
         $this->owner = $owner;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ServerRoom>
+     */
+    public function getServerRooms(): Collection
+    {
+        return $this->serverRooms;
+    }
+
+    public function addServerRoom(ServerRoom $serverRoom): self
+    {
+        if (!$this->serverRooms->contains($serverRoom)) {
+            $this->serverRooms[] = $serverRoom;
+            $serverRoom->setServer($this);
+        }
+
+        return $this;
+    }
+
+    public function removeServerRoom(ServerRoom $serverRoom): self
+    {
+        if ($this->serverRooms->removeElement($serverRoom)) {
+            // set the owning side to null (unless already changed)
+            if ($serverRoom->getServer() === $this) {
+                $serverRoom->setServer(null);
+            }
+        }
+
         return $this;
     }
 }

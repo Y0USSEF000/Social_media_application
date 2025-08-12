@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create Room for {{ server.name }}{% endblock %}
+
+{% block body %}
+<div class="container">
+  <aside class="sidebar">
+    <h2>Servers</h2>
+    <nav>
+      <ul>
+        <li><a href="{{ path('app_my_servers') }}">My Servers</a></li>
+        <li><a href="{{ path('app_server_rooms', {id: server.id}) }}">Rooms for {{ server.name }}</a></li>
+        <li><a href="{{ path('app_server_room_create', {id: server.id}) }}" class="active">Create Room</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <h1>Create Room for <span class="server-name">{{ server.name }}</span></h1>
+    </header>
+
+    <form method="post" class="room-form" autocomplete="off" spellcheck="false">
+      <div class="form-group">
+        <label for="name">Room Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter room name" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="color">Room Color</label>
+        <input type="color" id="color" name="color" value="#5865f2" required>
+      </div>
+
+      <div class="form-group">
+        <label for="purpose">Purpose</label>
+        <textarea id="purpose" name="purpose" rows="5" placeholder="Describe room purpose..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="step_number">Step Number</label>
+        <input type="number" id="step_number" name="step_number" min="1" placeholder="Step number" required>
+      </div>
+
+      <button type="submit" class="btn-submit">Save Room</button>
+    </form>
+  </main>
+</div>
+
+<style>
+  /* Container Layout */
+  .container {
+    display: flex;
+    min-height: 90vh;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0e0e0;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    background-color: #1b1a2e;
+    border-right: 1px solid #302b63;
+    padding: 40px 25px;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sidebar h2 {
+    color: #fff;
+    margin-bottom: 35px;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px #7f00ff;
+  }
+
+  .sidebar nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .sidebar nav ul li {
+    margin-bottom: 22px;
+  }
+
+  .sidebar nav ul li a {
+    color: #b9bbbe;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.15rem;
+    padding: 12px 20px;
+    border-radius: 12px;
+    display: block;
+    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+    box-shadow: inset 0 0 10px transparent;
+  }
+
+  .sidebar nav ul li a:hover,
+  .sidebar nav ul li a.active {
+    background-color: #7f00ff;
+    color: #00ff9f;
+    box-shadow: 0 0 14px #7f00ff;
+  }
+
+  /* Main Content */
+  .main-content {
+    flex-grow: 1;
+    padding: 60px 70px;
+    color: #d0d0d0;
+  }
+
+  .main-content header h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    margin-bottom: 55px;
+    text-shadow: 0 0 18px #7f00ff;
+  }
+
+  .server-name {
+    color: #00ff9f;
+    text-shadow: 0 0 22px #00ff9f;
+  }
+
+  /* Form Styling */
+  .room-form {
+    background-color: #1b1a2e;
+    padding: 40px 45px;
+    border-radius: 20px;
+    box-shadow: 0 0 40px rgba(127, 0, 255, 0.85);
+    max-width: 650px;
+    margin: 0 auto;
+    transition: box-shadow 0.4s ease;
+  }
+
+  .room-form:hover {
+    box-shadow: 0 0 55px rgba(127, 0, 255, 1);
+  }
+
+  .form-group {
+    margin-bottom: 30px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #00ff9f;
+    text-shadow: 0 0 6px rgba(0, 255, 159, 0.7);
+  }
+
+  input[type="text"],
+  input[type="color"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    padding: 16px 22px;
+    font-size: 1.1rem;
+    color: #d0d0d0;
+    background-color: #302b63;
+    border: none;
+    border-radius: 14px;
+    box-shadow: inset 0 0 10px #000;
+    transition: box-shadow 0.4s ease, background-color 0.4s ease;
+    font-family: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #8a8a8a;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    background-color: #3a317a;
+    box-shadow: 0 0 16px #7f00ff;
+    color: #fff;
+    transform: scale(1.02);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  /* Submit Button */
+  .btn-submit {
+    width: 100%;
+    padding: 18px 0;
+    background: linear-gradient(135deg, #00ff9f, #7f00ff);
+    border: none;
+    border-radius: 16px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #1b1a2e;
+    cursor: pointer;
+    box-shadow: 0 0 30px #00ff9f;
+    transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.25s ease;
+  }
+
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    box-shadow: 0 0 40px #7f00ff;
+    transform: scale(1.07);
+  }
+
+  .btn-submit:active {
+    transform: scale(0.95);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .container {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      padding: 25px 15px;
+      box-shadow: none;
+      border-right: none;
+      border-bottom: 1px solid #302b63;
+    }
+    .main-content {
+      padding: 40px 25px;
+    }
+    .room-form {
+      padding: 30px 25px;
+      max-width: 100%;
+    }
+  }
+</style>
+{% endblock %}

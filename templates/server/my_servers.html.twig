@@ -26,6 +26,9 @@
                                 <a href="{{ path('app_server_update', { id: server.id }) }}">
                                     <button class="action-btn join-btn">Edit</button>
                                 </a>
+                                 <a href="{{ path('app_server_rooms', { id: server.id }) }}">
+                                    <button class="action-btn join-btn">Modifying the rooms</button>
+                                </a>
                                 <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure?');">
                                     <input type="hidden" name="_method" value="DELETE">
                                     <button class="action-btn delete-btn">Delete</button>
