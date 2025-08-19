@@ -1,0 +1,274 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Join {{ server.name }}{% endblock %}
+
+{% block body %}
+<div class="server-container">
+    <h2 class="neon-text">Join {{ server.name }}</h2>
+
+    <!-- Error Container for Flash Messages -->
+    <div id="error-container"></div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <!-- Server Details -->
+    <div class="server-card">
+        {% if server.banner %}
+            <div class="banner" style="background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
+        {% else %}
+            <div class="banner empty-banner"><p>No Banner</p></div>
+        {% endif %}
+
+        <div class="server-info">
+            <div class="image-container">
+                <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="Server Image" class="server-image">
+            </div>
+            <div class="server-details">
+                <h3 class="server-title">{{ server.name }}</h3>
+                {% if server.description %}
+                    <p class="server-description">{{ server.description }}</p>
+                {% endif %}
+                {% if server.color %}
+                    <p class="server-color">Color: <span style="color: {{ server.color }}">{{ server.color }}</span></p>
+                {% endif %}
+                <p class="server-status">Status: {{ server.status|default('N/A') }}</p>
+            </div>
+        </div>
+
+        <!-- ✅ Join Form with CSRF -->
+        <form action="{{ path('app_join_server', {'id': server.id}) }}" method="POST" class="join-server-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('join_server_' ~ server.id) }}">
+            <input type="hidden" name="server_id" value="{{ server.id }}">
+
+            <button type="submit" class="action-btn join-btn" aria-label="Join server {{ server.name }}">
+                <i class="bi bi-box-arrow-in-right"></i> Join Server
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    font-family: 'Inter', sans-serif;
+    color: #e0e0e0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.server-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+.neon-text {
+    font-size: 30px;
+    color: #ffffff;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.server-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    border-left: 5px solid #7f00ff;
+    transition: transform 0.3s ease;
+}
+
+.server-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.4);
+}
+
+.banner {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.empty-banner {
+    height: 200px;
+    background: #2a0033;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff99;
+    font-style: italic;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.server-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.image-container {
+    position: relative;
+}
+
+.server-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    border: 3px solid #7f00ff;
+    box-shadow: 0 0 10px #7f00ff;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.server-image:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px #7f00ff;
+}
+
+.server-details {
+    flex: 1;
+}
+
+.server-title {
+    font-size: 24px;
+    color: #00ff9f;
+    margin-bottom: 10px;
+}
+
+.server-description {
+    font-size: 16px;
+    color: #e0e0e0;
+    margin-bottom: 10px;
+}
+
+.server-color {
+    font-size: 14px;
+    color: #e0e0e0;
+    margin-bottom: 10px;
+}
+
+.server-status {
+    font-size: 14px;
+    color: #e0e0e0;
+}
+
+.join-server-form {
+    margin-top: 20px;
+}
+
+.action-btn.join-btn {
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.4s ease;
+}
+
+.action-btn.join-btn:hover {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transform: scale(1.05);
+}
+
+#error-container {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.alert-error {
+    background: rgba(255, 75, 75, 0.2);
+    color: #ff4b4b;
+    border: 1px solid #ff4b4b;
+}
+
+.alert-success {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.alert-info {
+    background: rgba(0, 123, 255, 0.2);
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .server-container {
+        padding: 20px;
+        margin: 20px;
+    }
+
+    .server-info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .server-image {
+        width: 80px;
+        height: 80px;
+    }
+
+    .banner {
+        height: 150px;
+    }
+
+    .empty-banner {
+        height: 150px;
+    }
+}
+
+@media (max-width: 576px) {
+    .neon-text {
+        font-size: 24px;
+    }
+
+    .server-title {
+        font-size: 20px;
+    }
+}
+</style>
+
+<script>
+    function showError(message) {
+        const container = document.getElementById('error-container');
+        container.innerHTML = `<div class="alert alert-error">${message}</div>`;
+    }
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            showError("{{ message | e('js') }}");
+        {% endfor %}
+    {% endfor %}
+</script>
+{% endblock %}

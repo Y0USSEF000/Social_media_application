@@ -14,7 +14,7 @@
 
     class ServerRoomController extends AbstractController
     {
-        #[Route('/server/{id}/rooms', name: 'app_server_rooms')]
+        #[Route('/server/{id}/update/rooms', name: 'app_server_rooms')]
         public function index(Server $server): Response
         {
             

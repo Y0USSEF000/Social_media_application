@@ -45,7 +45,12 @@
 
                         <!-- Join Button -->
                         {% if server.status != 'offline' and server.status != 'maintenance' %}
-                            <a href="{{ path('app_join_server', {id: server.id}) }}" class="join-btn">🚀 Join Server</a>
+                          {% if server.id in joinedServerIds %}
+    <a href="{{ path('app_server_rooms_users', {id: server.id}) }}" class="btn btn-success">Go to Chat</a>
+{% else %}
+    <a href="{{ path('app_join_server', {id: server.id}) }}" class="btn btn-primary">Join Server</a>
+{% endif %}
+
                         {% endif %}
                     </div>
                 </div>

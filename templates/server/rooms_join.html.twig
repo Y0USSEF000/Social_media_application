@@ -1,0 +1,273 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rooms - {{ server.name }}{% endblock %}
+
+{% block body %}
+<div class="server-header">
+    <h1 class="neon-text">Server: {{ server.name }}</h1>
+</div>
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label }}">{{ message }}</div>
+    {% endfor %}
+{% endfor %}
+
+<div class="rooms-container">
+    <div class="room-list">
+        <h3 class="neon-subtext">Rooms</h3>
+        {% for room in rooms %}
+            <div class="room-item" data-room-id="{{ room.id }}">
+                <strong>{{ room.name }}</strong>
+                {% if room.purpose %}
+                    <div class="purpose">{{ room.purpose }}</div>
+                {% endif %}
+            </div>
+        {% else %}
+            <p class="no-rooms">No rooms available.</p>
+        {% endfor %}
+    </div>
+
+    <div class="chat-container">
+        <h3 class="neon-subtext">Conversation</h3>
+        <div class="messages" id="messages">
+            <!-- Messages will be populated dynamically -->
+        </div>
+        <form method="POST" action="{{ path('app_send_message', {'serverId': server.id}) }}" class="chat-input">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('send_message_' ~ server.id) }}">
+            <input type="hidden" name="room_id" id="room_id">
+            <input type="text" name="message" placeholder="Write a message..." required class="form-input">
+            <button type="submit" class="action-btn">
+                <i class="bi bi-send"></i> Send
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    font-family: 'Inter', sans-serif;
+    color: #e0e0e0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.server-header {
+    text-align: center;
+    margin: 40px 0;
+}
+
+.neon-text {
+    font-size: 36px;
+    color: #ffffff;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+.neon-subtext {
+    font-size: 24px;
+    color: #00ff9f;
+    text-shadow: 0 0 5px rgba(0, 255, 159, 0.5);
+    margin-bottom: 15px;
+}
+
+.rooms-container {
+    display: flex;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 600px;
+    padding: 0 20px;
+}
+
+.room-list {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+.room-item {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.room-item:hover {
+    background: rgba(127, 0, 255, 0.1);
+    transform: translateX(5px);
+}
+
+.room-item.active {
+    background: linear-gradient(90deg, rgba(127, 0, 255, 0.2), rgba(0, 255, 159, 0.2));
+    border-left: 4px solid #7f00ff;
+}
+
+.room-item strong {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.purpose {
+    font-size: 14px;
+    color: #aaa;
+    margin-top: 5px;
+}
+
+.no-rooms {
+    color: #ff4b4b;
+    text-align: center;
+    font-size: 16px;
+}
+
+.chat-container {
+    flex: 2;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.message {
+    margin-bottom: 10px;
+    padding: 10px 15px;
+    background: rgba(127, 0, 255, 0.1);
+    border-radius: 10px;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+
+.message.own {
+    background: rgba(0, 255, 159, 0.1);
+    margin-left: auto;
+    border-right: 3px solid #00ff9f;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.form-input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #e0e0e0;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #7f00ff;
+    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
+}
+
+.action-btn {
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.4s ease;
+}
+
+.action-btn:hover {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transform: scale(1.05);
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.alert-error {
+    background: rgba(255, 75, 75, 0.2);
+    color: #ff4b4b;
+    border: 1px solid #ff4b4b;
+}
+
+.alert-success {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.alert-info {
+    background: rgba(0, 123, 255, 0.2);
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff; }
+    to { text-shadow: 0 0 10px #7f00ff, 0 0 20px #7f00ff, 0 0 30px #7f00ff; }
+}
+
+@media (max-width: 768px) {
+    .rooms-container {
+        flex-direction: column;
+        height: auto;
+    }
+    .room-list, .chat-container {
+        flex: none;
+        max-height: 400px;
+    }
+    .server-header {
+        margin: 20px;
+    }
+}
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<script>
+    const roomItems = document.querySelectorAll('.room-item');
+    const roomIdInput = document.getElementById('room_id');
+    const messagesContainer = document.getElementById('messages');
+
+    roomItems.forEach(item => {
+        item.addEventListener('click', () => {
+            roomIdInput.value = item.dataset.roomId;
+            roomItems.forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+
+            // Placeholder for fetching messages
+            messagesContainer.innerHTML = '<div class="message">Loading messages...</div>';
+        });
+    });
+
+    if (roomItems.length > 0) {
+        roomItems[0].classList.add('active');
+        roomIdInput.value = roomItems[0].dataset.roomId;
+    }
+</script>
+{% endblock %}
