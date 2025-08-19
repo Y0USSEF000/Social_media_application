@@ -293,7 +293,7 @@
     <label>Current Image:</label>
     <div class="current-preview" id="image-preview">
       {% if server.image %}
-        <img src="/image/{{ server.image }}" alt="Current Server Image" width="200">
+        <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="Current Server Image" width="200">
         <button type="button" class="preview-toggle" onclick="togglePreview('image-preview')">Toggle Preview</button>
       {% else %}
         <p>No current image</p>
@@ -309,7 +309,7 @@
     <label>Current Banner:</label>
     <div class="current-preview" id="banner-preview">
       {% if server.banner %}
-        <img src="/image/{{ server.banner }}" alt="Current Server Banner" width="300">
+        <img src="{{ asset('uploads/servers/' ~ server.banner) }}" alt="Current Server Banner" width="300">
         <button type="button" class="preview-toggle" onclick="togglePreview('banner-preview')">Toggle Preview</button>
       {% else %}
         <p>No current banner</p>

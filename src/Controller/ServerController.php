@@ -22,8 +22,7 @@ class ServerController extends AbstractController
         $userId = $session->get('user_id');
 
         if (!$userId) {
-            // not logged in
-            return $this->redirectToRoute('app_user'); // or your login route
+            return $this->redirectToRoute('app_user');
         }
 
         $user = $em->getRepository(User::class)->find($userId);
@@ -35,7 +34,11 @@ class ServerController extends AbstractController
 
         return $this->render('server/my_servers.html.twig', [
             'servers' => $servers,
-        ]);
+        ]);$name = $request->request->get('name');
+            if (!$name) {
+    $this->addFlash('error', 'Server name is required.');
+    return $this->redirectToRoute('app_server_update', ['id' => $server->getId()]);
+        }
     }
 
     #[Route('/add-server', name: 'app_add_server')]
@@ -45,7 +48,7 @@ class ServerController extends AbstractController
         $userId = $session->get('user_id');
 
         if (!$userId) {
-            return $this->redirectToRoute('app_login');
+            return $this->redirectToRoute('app_user');
         }
 
         $user = $em->getRepository(User::class)->find($userId);
@@ -54,12 +57,11 @@ class ServerController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
-            // Basic validation
-            $name = $request->request->get('name');
-            if (!$name) {
-                $this->addFlash('error', 'Server name is required.');
-                return $this->redirectToRoute('app_add_server');
-            }
+           $name = $request->request->get('name');
+        if (!$name) {
+            $this->addFlash('error', 'Server name is required.');
+            return $this->redirectToRoute('app_server_update', ['id' => $server->getId()]); 
+}
 
             $description = $request->request->get('description');
             $color = $request->request->get('color');
@@ -73,25 +75,38 @@ class ServerController extends AbstractController
                 @mkdir($uploadDir, 0775, true);
             }
 
+            $allowedMimeTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/gif',
+                'image/webp',
+                'video/mp4',
+                'video/webm',
+                'video/ogg',
+                'video/mpeg',
+            ];
+
             $imageFilename = null;
             $bannerFilename = null;
 
-            if ($imageFile) {
-                $imageFilename = $imageFile->getClientOriginalName(); // keep original name
+            // Upload image
+            if ($imageFile && in_array($imageFile->getMimeType(), $allowedMimeTypes)) {
+                $imageFilename = uniqid() . '-' . $imageFile->getClientOriginalName();
                 try {
                     $imageFile->move($uploadDir, $imageFilename);
                 } catch (FileException $e) {
-                    $this->addFlash('error', 'Image upload failed.');
+                    $this->addFlash('error', 'Media upload failed (image).');
                     $imageFilename = null;
                 }
             }
 
-            if ($bannerFile) {
-                $bannerFilename = $bannerFile->getClientOriginalName(); // keep original name
+            // Upload banner
+            if ($bannerFile && in_array($bannerFile->getMimeType(), $allowedMimeTypes)) {
+                $bannerFilename = uniqid() . '-' . $bannerFile->getClientOriginalName();
                 try {
                     $bannerFile->move($uploadDir, $bannerFilename);
                 } catch (FileException $e) {
-                    $this->addFlash('error', 'Banner upload failed.');
+                    $this->addFlash('error', 'Media upload failed (banner).');
                     $bannerFilename = null;
                 }
             }
@@ -103,8 +118,7 @@ class ServerController extends AbstractController
             $server->setStatus($status);
             $server->setImage($imageFilename);
             $server->setBanner($bannerFilename);
-            $server->setOwner($user); // now acceptable, owner is a User relation
-            // createdAt set in constructor
+            $server->setOwner($user);
 
             $em->persist($server);
             $em->flush();
@@ -114,6 +128,74 @@ class ServerController extends AbstractController
         }
 
         return $this->render('server/add_server.html.twig');
+    }
+
+    #[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
+    public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, ParameterBagInterface $params, int $id): Response
+    {
+        $server = $serverRepository->find($id);
+        if (!$server) {
+            throw $this->createNotFoundException('Server not found');
+        }
+
+        $uploadDir = $params->get('server_upload_dir') ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
+        if (!is_dir($uploadDir)) {
+            @mkdir($uploadDir, 0775, true);
+        }
+
+        $allowedMimeTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp',
+            'video/mp4',
+            'video/webm',
+            'video/ogg',
+            'video/mpeg',
+        ];
+
+        if ($request->isMethod('POST')) {
+             $name = $request->request->get('name');
+        if (!$name) {
+            $this->addFlash('error', 'Server name is required.');
+            return $this->redirectToRoute('app_server_update', ['id' => $server->getId()]);
+            }
+            $server->setName($name);
+            $server->setDescription($request->request->get('description'));
+            $server->setColor($request->request->get('color'));
+            $server->setStatus($request->request->get('status'));
+
+            $imageFile = $request->files->get('image');
+            if ($imageFile && in_array($imageFile->getMimeType(), $allowedMimeTypes)) {
+                $imageFilename = uniqid() . '-' . $imageFile->getClientOriginalName();
+                try {
+                    $imageFile->move($uploadDir, $imageFilename);
+                    $server->setImage($imageFilename);
+                } catch (FileException $e) {
+                    $this->addFlash('error', 'Media upload failed (image).');
+                }
+            }
+
+            $bannerFile = $request->files->get('banner');
+            if ($bannerFile && in_array($bannerFile->getMimeType(), $allowedMimeTypes)) {
+                $bannerFilename = uniqid() . '-' . $bannerFile->getClientOriginalName();
+                try {
+                    $bannerFile->move($uploadDir, $bannerFilename);
+                    $server->setBanner($bannerFilename);
+                } catch (FileException $e) {
+                    $this->addFlash('error', 'Media upload failed (banner).');
+                }
+            }
+
+            $em->flush();
+
+            $this->addFlash('success', 'Server updated successfully!');
+            return $this->redirectToRoute('app_my_servers');
+        }
+
+        return $this->render('server/update.html.twig', [
+            'server' => $server,
+        ]);
     }
 
     #[Route('/servers', name: 'app_servers_list')]
@@ -143,50 +225,4 @@ class ServerController extends AbstractController
         $this->addFlash('success', 'Server deleted successfully!');
         return $this->redirectToRoute('app_my_servers');
     }
-
-  #[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
-public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, int $id): Response
-{
-    $server = $serverRepository->find($id);
-    if (!$server) {
-        throw $this->createNotFoundException('Server not found');
-    }
-
-    if ($request->isMethod('POST')) {
-        $name = $request->request->get('name');
-        $description = $request->request->get('description');
-        $color = $request->request->get('color');
-        $status = $request->request->get('status');
-
-        $server->setName($name);
-        $server->setDescription($description);
-        $server->setColor($color);
-        $server->setStatus($status);
-
-        // Handle Image
-        $imageFile = $request->files->get('image');
-        if ($imageFile) {
-            $originalImageName = $imageFile->getClientOriginalName(); // keep original name
-            $imageFile->move($this->getParameter('profile_images_dir'), $originalImageName);
-            $server->setImage($originalImageName);
-        }
-
-        // Handle Banner
-        $bannerFile = $request->files->get('banner');
-        if ($bannerFile) {
-            $originalBannerName = $bannerFile->getClientOriginalName(); // keep original name
-            $bannerFile->move($this->getParameter('server_upload_dir'), $originalBannerName);
-            $server->setBanner($originalBannerName);
-        }
-
-        $em->flush();
-
-        return $this->redirectToRoute('app_my_servers');
-    }
-
-    return $this->render('server/update.html.twig', [
-        'server' => $server,
-    ]);
-}
-
 }

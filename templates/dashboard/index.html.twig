@@ -1,265 +1,925 @@
-
-{% block title %}Chat Dashboard | Welcome to YourChatApp{% endblock %}
+{% block title %}Cosmic Chat Hub | Your Interstellar Communication Portal{% endblock %}
 
 {% block body %}
-<div class="container py-5 text-center animate-fade-in">
+<div class="universe-container">
+  <!-- Cosmic Background Elements -->
+  <div class="cosmic-stars"></div>
+  <div class="cosmic-comets"></div>
+  
+  <div class="container py-5 text-center animate-fade-in">
 
-  <!-- Hero Banner -->
-  <div class="hero-banner text-light py-5 mb-5">
-    <div class="container text-center">
-      <h1 class="display-4 mb-3 neon-purple animate-slide-in">Connect. Chat. Explore.</h1>
-      <p class="lead mb-4">Step into a universe of voices, messages, and vibrant servers.</p>
-      <a href="{{ path('app_register') }}" class="btn btn-lg btn-purple-glow">Get Started</a>
-    </div>
-  </div>
-
-  <h1 class="mb-4 neon-purple animate-pop-in">Welcome to Your Chat App!</h1>
-
-  <p class="lead mb-5 animate-slide-in">
-    Your place to connect, chat, and hang out with friends and communities worldwide.
-  </p>
-
-  <div class="row mb-5 justify-content-center">
-    <div class="col-md-4">
-      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in styled-box">
-        <div class="mb-3">
-          <i class="fas fa-comments fa-3x neon-purple"></i>
-        </div>
-        <h4>Real-Time Chat</h4>
-        <p>Join conversations instantly with minimal delay.</p>
-        <img src="{{ asset('image/Real-Time Chat.jpg') }}" alt="Real-Time Chat" class="img-fluid mt-3 " id='img'>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in delay-1 styled-box">
-        <div class="mb-3">
-          <i class="fas fa-users fa-3x neon-purple"></i>
-        </div>
-        <h4>Multiple Servers</h4>
-        <p>Switch between communities with unique themes and rooms.</p>
-        <img src="{{ asset('image/Multiple Servers.jpg') }}" alt="Multiple Servers" class="img-fluid mt-3 " id='img'>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="feature-box p-4 border rounded shadow-sm h-100 animate-zoom-in delay-2 styled-box">
-        <div class="mb-3">
-          <i class="fas fa-paint-brush fa-3x neon-purple"></i>
-        </div>
-        <h4>Customizable Rooms</h4>
-        <p>Admins can personalize colors, profiles, and bios.</p>
-        <img src="{{ asset('image/Customizable Rooms.jpg') }}" alt="Customizable Rooms" class="img-fluid mt-3 " id='img'>
-      </div>
-    </div>
-  </div>
-
-  <hr class="glow-divider my-5">
-
-  <!-- Extra Features -->
-  <h2 class="neon-purple my-5 animate-slide-in">Why You'll Love It</h2>
-  <div class="row justify-content-center mb-5">
-    <div class="col-md-3 mb-4">
-      <div class="extra-feature p-3 h-100 text-light rounded">
-        <i class="fas fa-bolt fa-2x mb-3"></i>
-        <h5>Lightning Fast</h5>
-        <p>No lags. No delay. Just real-time magic.</p>
-      </div>
-    </div>
-    <div class="col-md-3 mb-4">
-      <div class="extra-feature p-3 h-100 text-light rounded">
-        <i class="fas fa-user-shield fa-2x mb-3"></i>
-        <h5>Private & Secure</h5>
-        <p>All your chats are encrypted with love.</p>
-      </div>
-    </div>
-    <div class="col-md-3 mb-4">
-      <div class="extra-feature p-3 h-100 text-light rounded">
-        <i class="fas fa-rocket fa-2x mb-3"></i>
-        <h5>Built for Growth</h5>
-        <p>Whether 2 or 2,000 users — we scale with you.</p>
-      </div>
-    </div>
-  </div>
-
-  <img src="{{ asset('image/f5daeca0ef5500d2fb11238e1d7f4553.gif') }}" alt="Chat Welcome" class="img-fluid mb-5 animate-pop-in" style="max-width: 600px;">
-
-  <h2 class="neon-purple mb-4 animate-slide-in">How to Get Started</h2>
-  <div class="row justify-content-center carts animate-fade-in">
-    {% for step in [
-      'Create your account or log in.',
-      'Explore servers and find communities you like.',
-      'Join rooms, chat, and make new friends!',
-      'Customize your profile and enjoy seamless chatting.'
-    ] %}
-      <div class="col-md-5 mx-2 mb-4">
-        <div class="started p-3">
-          <div class="number mb-2">{{ loop.index }}</div>
-          <p>{{ step }}</p>
-        </div>
-      </div>
-    {% endfor %}
-  </div>
-
-  <h2 class="neon-purple my-5 animate-slide-in">What Our Users Say</h2>
-  <div class="row justify-content-center">
-    <div class="col-md-4 mb-4 animate-zoom-in">
-      <blockquote class="blockquote p-4 bg-dark text-light rounded shadow">
-        <p>"Best chat experience ever! So smooth and customizable."</p>
-        <footer class="blockquote-footer text-light">Alex J.</footer>
-      </blockquote>
-    </div>
-    <div class="col-md-4 mb-4 animate-zoom-in delay-1">
-      <blockquote class="blockquote p-4 bg-dark text-light rounded shadow">
-        <p>"The multiple servers feature helps me keep work and friends separate."</p>
-        <footer class="blockquote-footer text-light">Maya R.</footer>
-      </blockquote>
-    </div>
-  </div>
-
-  <h2 class="neon-purple my-5 animate-slide-in">Frequently Asked Questions</h2>
-  <div class="accordion mx-auto animate-fade-in" id="faqAccordion" style="max-width: 700px;">
-    <div class="accordion-item bg-dark text-light border border-secondary mb-3 rounded">
-      <h2 class="accordion-header" id="headingOne">
-        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-          Can I create my own server?
-        </button>
-      </h2>
-      <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
-        <div class="accordion-body">
-          Yes! Our platform allows users to create their own servers with full customization.
+    <!-- Animated Hero Banner -->
+    <div class="hero-banner cosmic-banner text-light py-5 mb-5" id="hero-banner">
+      <div class="cosmic-overlay"></div>
+      <div class="container text-center position-relative">
+        <h1 class="display-3 mb-3 cosmic-title animate-slide-in">
+          <span class="title-word">Connect.</span>
+          <span class="title-word">Chat.</span>
+          <span class="title-word">Explore.</span>
+        </h1>
+        <p class="lead mb-4 cosmic-subtitle">Your portal to infinite conversations across the digital cosmos</p>
+        <div class="cta-container">
+          <a href="{{ path('app_register') }}" class="btn btn-lg btn-cosmic-pulse">
+            <span class="btn-sparkles"></span>
+            Begin Your Journey
+            <span class="btn-arrow">→</span>
+          </a>
+          <div class="cta-orbit"></div>
         </div>
       </div>
     </div>
-    <div class="accordion-item bg-dark text-light border border-secondary mb-3 rounded">
-      <h2 class="accordion-header" id="headingTwo">
-        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-          How secure is the chat?
-        </button>
-      </h2>
-      <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
-        <div class="accordion-body">
-          We use industry-standard encryption and security practices to keep your conversations private.
-        </div>
-      </div>
+
+    <h1 class="mb-4 cosmic-header animate-pop-in">
+      <span class="header-gradient">Welcome to Cosmic Chat</span>
+      <span class="header-asterisk">✧</span>
+    </h1>
+
+    <p class="lead mb-5 animate-slide-in cosmic-intro">
+      Where conversations transcend dimensions and communities flourish like galaxies
+    </p>
+
+    <!-- Feature Showcase with Hover Effects -->
+   <div class="cosmic-features">
+  <div class="col-md-4">
+    <div class="cosmic-card">
+      <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600" alt="Galactic Speed" class="cosmic-hover-img-enhanced">
+      <h3>Galactic Speed</h3>
+      <p>Experience blazing-fast performance that’s light-years ahead of the competition, with seamless navigation across the universe.</p>
     </div>
   </div>
 
-  <p class="mt-5 animate-pop-in">
-    Ready to chat? <a href="{{ path('app_register') }}" class="btn btn-success btn-lg">Create an Account</a>
-  </p>
+  <div class="col-md-4">
+    <div class="cosmic-card">
+      <img src="https://images.unsplash.com/photo-1525186402429-b4ff38bedbec?w=600" alt="Interstellar Design" class="cosmic-hover-img-enhanced">
+      <h3>Interstellar Design</h3>
+      <p>Our interface is sleek, futuristic, and simply cosmic, designed to delight users from every corner of the galaxy.</p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="cosmic-card">
+      <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600" alt="Quantum Security" class="cosmic-hover-img-enhanced">
+      <h3>Quantum Security</h3>
+      <p>Protected with encryption so strong it could survive a supernova, keeping your data safe in all dimensions.</p>
+    </div>
+  </div>
 </div>
 
-<!-- Styling -->
+    <!-- Animated Divider -->
+    <div class="cosmic-divider my-5">
+      <div class="divider-spark"></div>
+      <div class="divider-core"></div>
+      <div class="divider-spark reverse"></div>
+    </div>
+
+    <!-- Interactive Testimonials Carousel -->
+    <h2 class="cosmic-header my-5 animate-slide-in">Voices from the Cosmos</h2>
+    <div class="cosmic-testimonial-carousel">
+      <div class="testimonial-track">
+        {% for testimonial in [
+          {text: "This chat app warped my social life to light speed!", author: "Nova Q.", role: "Space Explorer"},
+          {text: "Finally a platform that understands my alien communication needs!", author: "Zyx-427", role: "Andromeda Ambassador"},
+          {text: "The nebula themes make my chats look out of this world!", author: "Stella R.", role: "Cosmic Designer"},
+          {text: "I've connected with beings from 12 different dimensions!", author: "Dr. Quantum", role: "Multiverse Physicist"}
+        ] %}
+          <div class="testimonial-slide">
+            <div class="cosmic-quote">“</div>
+            <p class="testimonial-text">{{ testimonial.text }}</p>
+            <div class="testimonial-author">
+              <span class="author-name">{{ testimonial.author }}</span>
+              <span class="author-role">{{ testimonial.role }}</span>
+            </div>
+            <div class="testimonial-constellation"></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Animated FAQ Section -->
+    <h2 class="cosmic-header my-5 animate-slide-in">Cosmic Inquiries</h2>
+    <div class="cosmic-accordion" id="cosmicFAQ">
+      {% for item in [
+        {question: "How do wormholes affect message delivery speed?", answer: "Our quantum tunneling technology ensures messages arrive before they're sent (just kidding... or are we?)"},
+        {question: "Can I chat with parallel universe versions of myself?", answer: "Our multiverse API is currently in beta - join the waitlist!"},
+        {question: "Is my data safe from black hole breaches?", answer: "We use event horizon encryption that even light can't escape from"}
+      ] %}
+        <div class="cosmic-accordion-item">
+          <button class="cosmic-accordion-button collapsed" type="button">
+            <span class="accordion-question">{{ item.question }}</span>
+            <span class="accordion-icon">+</span>
+          </button>
+          <div class="cosmic-accordion-collapse">
+            <div class="accordion-answer">{{ item.answer }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Animated CTA -->
+    <div class="cosmic-cta mt-5 animate-pop-in">
+      <p>Ready to launch your communication into hyperspace?</p>
+      <a href="{{ path('app_register') }}" class="btn btn-lg btn-cosmic-explosion">
+        <span class="explosion-particle"></span>
+        <span class="explosion-particle"></span>
+        <span class="explosion-particle"></span>
+        Create Warp Account
+      </a>
+      <div class="cta-gravity-well"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cosmic Styling -->
 <style>
+  :root {
+    --cosmic-purple: #9333ea;
+    --nebula-pink: #ec4899;
+    --quantum-blue: #00b4d8;
+    --starlight: #f8f9fa;
+    --dark-matter: #0b0b1a;
+    --event-horizon: #1a1a3a;
+  }
+
   body {
-    background-color: #0e0e1a;
-    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: white;
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
   }
 
-  .hero-banner {
-    background: url('{{ asset("image/banner-purple.jpg") }}') no-repeat center center;
-    background-size: cover;
-    border-radius: 20px;
-    box-shadow: 0 0 30px rgba(192, 132, 252, 0.3);
+    h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin: 40px 0;
+    text-shadow: 0 0 15px #9333ea;
   }
 
-  .btn-purple-glow {
-    background-color: #9333ea;
+  /* Cosmic Background Elements */
+  .cosmic-stars, .cosmic-comets {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  .cosmic-stars {
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><filter id="star-glow"><feGaussianBlur stdDeviation="2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter><circle cx="10%" cy="15%" r="1" fill="white" filter="url(%23star-glow)"/><circle cx="25%" cy="30%" r="1.5" fill="white" filter="url(%23star-glow)"/><circle cx="75%" cy="20%" r="1" fill="white" filter="url(%23star-glow)"/><circle cx="85%" cy="40%" r="2" fill="white" filter="url(%23star-glow)"/><circle cx="50%" cy="70%" r="1.2" fill="white" filter="url(%23star-glow)"/><circle cx="15%" cy="80%" r="1.7" fill="white" filter="url(%23star-glow)"/><circle cx="90%" cy="85%" r="1.3" fill="white" filter="url(%23star-glow)"/></svg>');
+    animation: twinkle 8s infinite alternate;
+  }
+
+  .cosmic-comets {
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><path d="M5% 5% L8% 8% L12% 7%" stroke="rgba(147,51,234,0.7)" stroke-width="0.5" fill="none" stroke-linecap="round"/><path d="M95% 15% L92% 18% L88% 17%" stroke="rgba(236,72,153,0.7)" stroke-width="0.5" fill="none" stroke-linecap="round"/></svg>');
+    animation: cometFly 60s linear infinite;
+  }
+
+  /* Hero Banner */
+  .cosmic-banner {
+    background: radial-gradient(ellipse at center, rgba(147,51,234,0.2) 0%, rgba(20,20,60,0.8) 70%), url('{{ asset("image/cosmic-bg.jpg") }}') center/cover;
+    border-radius: 30px;
+    box-shadow: 0 0 40px rgba(147,51,234,0.6);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(147,51,234,0.3);
+  }
+
+  .cosmic-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 30%, rgba(236,72,153,0.1) 0%, transparent 50%);
+    z-index: 1;
+  }
+
+  .cosmic-title {
+    position: relative;
+    z-index: 2;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .title-word {
+    display: inline-block;
+    margin: 0 10px;
+    background: linear-gradient(45deg, var(--cosmic-purple), var(--nebula-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 20px rgba(147,51,234,0.5);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .title-word:nth-child(2) { animation-delay: 1s; }
+  .title-word:nth-child(3) { animation-delay: 2s; }
+
+  .cosmic-subtitle {
+    position: relative;
+    z-index: 2;
+    font-size: 1.5rem;
+    background: linear-gradient(to right, #f8f9fa, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* CTA Button */
+  .btn-cosmic-pulse {
+    position: relative;
+    z-index: 3;
+    background: linear-gradient(45deg, var(--cosmic-purple), var(--quantum-blue));
     border: none;
     color: white;
-    box-shadow: 0 0 15px #a855f7;
-    transition: 0.3s ease;
-  }
-  .btn-purple-glow:hover {
-    background-color: #7e22ce;
-    box-shadow: 0 0 25px #9333ea;
-  }
-
-  .neon-purple {
-    color: #c084fc;
-    text-shadow: 0 0 5px #c084fc, 0 0 10px #a855f7, 0 0 20px #9333ea, 0 0 40px #7e22ce;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    box-shadow: 0 0 30px rgba(147,51,234,0.7);
   }
 
-  .styled-box, .extra-feature, .started {
-    transition: all 0.3s ease;
+  .btn-cosmic-pulse:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 50px rgba(147,51,234,0.9);
+  }
+
+  .btn-cosmic-pulse::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+    transform: rotate(45deg);
+    animation: shine 3s infinite;
+  }
+
+  .btn-sparkles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="10" cy="10" r="1" fill="white"/><circle cx="30" cy="25" r="0.8" fill="white"/><circle cx="70" cy="15" r="1.2" fill="white"/><circle cx="85" cy="30" r="0.7" fill="white"/><circle cx="20" cy="70" r="1" fill="white"/><circle cx="50" cy="85" r="0.9" fill="white"/></svg>');
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-cosmic-pulse:hover .btn-sparkles {
+    opacity: 0.6;
+  }
+
+  .btn-arrow {
+    margin-left: 10px;
+    display: inline-block;
+    transition: transform 0.3s;
+  }
+
+  .btn-cosmic-pulse:hover .btn-arrow {
+    transform: translateX(5px) rotate(360deg);
+  }
+
+  .cta-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 120%;
+    border: 2px dashed rgba(236,72,153,0.4);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+    animation: orbit 20s linear infinite;
+  }
+
+  /* Feature Cards */
+  .cosmic-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
     border-radius: 20px;
-    border: 2px solid #9333ea;
-    background: rgba(147, 51, 234, 0.06);
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
   }
 
-  .styled-box:hover, .extra-feature:hover, .started:hover {
-    transform: scale(1.03);
-    box-shadow: 0 0 20px #9333ea;
+
+  .cosmic-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(236,72,153,0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
   }
 
-  .feature-box i {
-    color: #c084fc;
+  .cosmic-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-5px);
+    box-shadow: 0 0 40px rgba(236, 72, 153, 0.6);
   }
 
-  .extra-feature i {
-    color: #a855f7;
+  .cosmic-card:hover::before {
+    opacity: 1;
   }
 
-  #img{
-    border-radius : 30px
+  .cosmic-icon-container {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
   }
-  .glow-divider {
-    border: none;
-    height: 2px;
-    background: linear-gradient(to right, transparent, #a855f7, transparent);
-    box-shadow: 0 0 10px #9333ea;
-    width: 80%;
+
+  .cosmic-icon-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, var(--cosmic-purple), var(--nebula-pink));
+    border-radius: 50%;
+    opacity: 0.2;
+    transform: scale(0.9);
+    transition: all 0.5s;
+  }
+
+  .cosmic-icon {
+    position: relative;
+    color: var(--starlight);
+    transition: all 0.5s;
+    filter: drop-shadow(0 0 10px rgba(147,51,234,0.7));
+  }
+
+  .cosmic-card:hover .cosmic-icon-bg {
+    opacity: 0.4;
+    transform: scale(1.1);
+  }
+
+  .cosmic-card:hover .cosmic-icon {
+    transform: scale(1.2) rotate(15deg);
+    filter: drop-shadow(0 0 15px rgba(236,72,153,0.9));
+  }
+
+  .cosmic-feature-title {
+    background: linear-gradient(to right, #f8f9fa, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 700;
+    margin-bottom: 15px;
+  }
+
+  .cosmic-feature-desc {
+    color: rgba(248,249,250,0.8);
+    font-size: 1rem;
+    min-height: 60px;
+  }
+
+  .cosmic-hover-reveal {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    margin-top: 20px;
+  }
+
+  .cosmic-hover-img {
+    transition: transform 0.5s, filter 0.5s;
+    transform-origin: center;
+  }
+
+  .cosmic-card:hover .cosmic-hover-img {
+    transform: scale(1.1);
+    filter: brightness(1.2) saturate(1.2);
+  }
+
+  .hover-dots {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="10" cy="10" r="1" fill="white" opacity="0.3"/><circle cx="30" cy="25" r="1" fill="white" opacity="0.3"/><circle cx="70" cy="15" r="1" fill="white" opacity="0.3"/><circle cx="90" cy="30" r="1" fill="white" opacity="0.3"/><circle cx="20" cy="70" r="1" fill="white" opacity="0.3"/><circle cx="50" cy="90" r="1" fill="white" opacity="0.3"/><circle cx="80" cy="80" r="1" fill="white" opacity="0.3"/></svg>');
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .cosmic-card:hover .hover-dots {
+    opacity: 1;
+  }
+
+  /* Cosmic Divider */
+  .cosmic-divider {
+    position: relative;
+    height: 4px;
+    margin: 60px 0;
+    overflow: hidden;
+  }
+
+  .divider-core {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, var(--cosmic-purple), var(--nebula-pink), transparent);
+    opacity: 0.7;
+  }
+
+  .divider-spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, white, transparent);
+    animation: sparkTravel 3s linear infinite;
+    opacity: 0;
+  }
+
+  .divider-spark.reverse {
+    animation: sparkTravelReverse 3s linear infinite;
+    animation-delay: 1.5s;
+  }
+
+  /* Testimonial Carousel */
+  .cosmic-testimonial-carousel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    margin: 40px 0;
+  }
+
+  .testimonial-track {
+    display: flex;
+    gap: 30px;
+    width: max-content;
+    animation: scrollTestimonials 30s linear infinite;
+  }
+
+  .testimonial-slide {
+    min-width: 350px;
+    background: rgba(30,30,70,0.7);
+    border: 1px solid rgba(147,51,234,0.3);
+    border-radius: 20px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .cosmic-quote {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 60px;
+    color: rgba(236,72,153,0.2);
+    line-height: 1;
+  }
+
+  .testimonial-text {
+    position: relative;
+    z-index: 2;
+    font-style: italic;
+    margin-bottom: 20px;
+    padding-top: 20px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .author-name {
+    font-weight: 700;
+    color: var(--starlight);
+  }
+
+  .author-role {
+    font-size: 0.8rem;
+    color: rgba(248,249,250,0.6);
+  }
+
+  .testimonial-constellation {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 80px;
+    height: 60px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><line x1="10" y1="20" x2="30" y2="40" stroke="rgba(147,51,234,0.3)" stroke-width="1"/><line x1="50" y1="10" x2="70" y2="30" stroke="rgba(147,51,234,0.3)" stroke-width="1"/><line x1="80" y1="50" x2="60" y2="70" stroke="rgba(147,51,234,0.3)" stroke-width="1"/><circle cx="20" cy="60" r="2" fill="rgba(236,72,153,0.5)"/><circle cx="40" cy="30" r="2" fill="rgba(236,72,153,0.5)"/><circle cx="70" cy="80" r="2" fill="rgba(236,72,153,0.5)"/></svg>');
+    opacity: 0.5;
+  }
+
+  /* FAQ Accordion */
+  .cosmic-accordion {
+    max-width: 800px;
     margin: 0 auto;
   }
 
-  .carts {
-    gap: 20px;
-    display: flex;
-    flex-wrap: wrap;
+  .cosmic-accordion-item {
+    margin-bottom: 15px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: rgba(20,20,60,0.6);
+    border: 1px solid rgba(147,51,234,0.2);
+    transition: all 0.3s;
   }
 
-  .number {
-    color: #c084fc;
-    border: 2px solid #c084fc;
+  .cosmic-accordion-item:hover {
+    border-color: rgba(236,72,153,0.4);
+  }
+
+  .cosmic-accordion-button {
+    width: 100%;
+    padding: 20px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--starlight);
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .cosmic-accordion-button:hover {
+    background: rgba(147,51,234,0.1);
+  }
+
+  .accordion-question {
+    flex: 1;
+    padding-right: 20px;
+  }
+
+  .accordion-icon {
+    font-size: 1.5rem;
+    transition: transform 0.3s;
+  }
+
+  .cosmic-accordion-button:not(.collapsed) .accordion-icon {
+    transform: rotate(45deg);
+  }
+
+  .cosmic-accordion-collapse {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+  }
+
+  .accordion-answer {
+    padding: 0 20px 20px;
+    color: rgba(248,249,250,0.8);
+    border-top: 1px solid rgba(147,51,234,0.2);
+  }
+
+  /* Final CTA */
+  .cosmic-cta {
+    position: relative;
+    text-align: center;
+    margin-top: 60px;
+    padding: 40px;
+    border-radius: 30px;
+    background: rgba(20,20,60,0.6);
+    border: 1px solid rgba(147,51,234,0.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+
+  .cosmic-cta p {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+    background: linear-gradient(to right, #f8f9fa, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-cosmic-explosion {
+    position: relative;
+    background: linear-gradient(45deg, var(--cosmic-purple), var(--quantum-blue));
+    border: none;
+    color: white;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    box-shadow: 0 0 30px rgba(147,51,234,0.7);
+    z-index: 2;
+  }
+
+  .btn-cosmic-explosion:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 0 50px rgba(147,51,234,0.9);
+  }
+
+  .explosion-particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: white;
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: inline-block;
-    line-height: 38px;
-    font-size: 18px;
-    margin-bottom: 10px;
-    font-weight: bold;
+    opacity: 0;
+  }
+
+  .btn-cosmic-explosion:hover .explosion-particle:nth-child(1) {
+    animation: particleExplode 1s ease-out forwards;
+  }
+  .btn-cosmic-explosion:hover .explosion-particle:nth-child(2) {
+    animation: particleExplode 1s 0.2s ease-out forwards;
+  }
+  .btn-cosmic-explosion:hover .explosion-particle:nth-child(3) {
+    animation: particleExplode 1s 0.4s ease-out forwards;
+  }
+
+  .cta-gravity-well {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(147,51,234,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+    animation: pulse 8s infinite ease-in-out;
+  }
+    .cosmic-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .cosmic-features .col-md-4 {
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 350px;
+  }
+
+  /* Image styling */
+  .cosmic-hover-img-enhanced {
+    border-radius: 15px;
+    border: 2px solid rgba(147, 51, 234, 0.4);
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);
+    transition: all 0.4s ease-in-out;
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .cosmic-card:hover .cosmic-hover-img-enhanced {
+    transform: scale(1.08) rotate(2deg);
+    box-shadow: 0 0 40px rgba(236, 72, 153, 0.7);
+    border-color: rgba(236, 72, 153, 0.7);
+  }
+
+  /* Text inside cards */
+  .cosmic-card h3 {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    color: #ec4899;
+  }
+
+  .cosmic-card p {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin-top: 10px;
+  }
+
+  /* Equal height for cards */
+  @media (min-width: 768px) {
+    .cosmic-features {
+      align-items: stretch;
+    }
+    .cosmic-card {
+      height: 100%;
+    }
   }
 
   /* Animations */
-  .animate-fade-in { animation: fadeIn 1.5s ease-in-out; }
-  .animate-slide-in { animation: slideIn 1.2s ease-in-out; }
-  .animate-pop-in { animation: popIn 0.8s ease-in-out; }
-  .animate-zoom-in { animation: zoomIn 1s ease-in-out; }
-  .delay-1 { animation-delay: 0.3s; }
-  .delay-2 { animation-delay: 0.6s; }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  @keyframes twinkle {
+    0% { opacity: 0.8; }
+    100% { opacity: 1; }
   }
 
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes cometFly {
+    0% { transform: translateX(-100px) translateY(-100px); }
+    100% { transform: translateX(calc(100vw + 100px)) translateY(calc(100vh + 100px)); }
   }
 
-  @keyframes popIn {
-    0% { transform: scale(0.8); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
   }
 
-  @keyframes zoomIn {
-    0% { transform: scale(0.6); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+  @keyframes shine {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) rotate(45deg); }
   }
 
-  p {
-    color: #d1aaff;
+  @keyframes orbit {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes sparkTravel {
+    0% { transform: translateX(-100%); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+
+  @keyframes sparkTravelReverse {
+    0% { transform: translateX(100%); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(-100%); opacity: 0; }
+  }
+
+  @keyframes scrollTestimonials {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-50% - 15px)); }
+  }
+
+  @keyframes particleExplode {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    100% { 
+      transform: translate(
+        calc(var(--tx) * 50px), 
+        calc(var(--ty) * 50px)
+      ); 
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.1; }
+    50% { transform: scale(1.1); opacity: 0.3; }
+    100% { transform: scale(1); opacity: 0.1; }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 992px) {
+    .cosmic-title {
+      font-size: 2.5rem;
+    }
+    
+    .cosmic-subtitle {
+      font-size: 1.2rem;
+    }
+    
+    .testimonial-slide {
+      min-width: 300px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .cosmic-banner {
+      border-radius: 20px;
+      padding: 40px 20px;
+    }
+    
+    .cosmic-title {
+      font-size: 2rem;
+    }
+    
+    .title-word {
+      display: block;
+      margin: 10px 0;
+    }
+    
+    .btn-cosmic-pulse {
+      padding: 14px 30px;
+      font-size: 0.9rem;
+    }
+    
+    .cosmic-card {
+      margin-bottom: 30px;
+    }
+    
+    .testimonial-track {
+      animation: scrollTestimonialsMobile 30s linear infinite;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .cosmic-title {
+      font-size: 1.8rem;
+    }
+    
+    .cosmic-subtitle {
+      font-size: 1rem;
+    }
+    
+    .cosmic-accordion-button {
+      padding: 15px;
+      font-size: 1rem;
+    }
+    
+    .cosmic-cta {
+      padding: 30px 20px;
+    }
+    
+    .cosmic-cta p {
+      font-size: 1.1rem;
+    }
+  }
+
+  @keyframes scrollTestimonialsMobile {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-100% - 30px)); }
   }
 </style>
+
+<!-- Cosmic JavaScript -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set random positions for explosion particles
+    const particles = document.querySelectorAll('.explosion-particle');
+    particles.forEach(particle => {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 0.5 + Math.random() * 0.5;
+      particle.style.setProperty('--tx', Math.cos(angle) * distance);
+      particle.style.setProperty('--ty', Math.sin(angle) * distance);
+    });
+
+    // Accordion functionality
+    const accordionButtons = document.querySelectorAll('.cosmic-accordion-button');
+    accordionButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const collapse = this.nextElementSibling;
+        const isOpen = collapse.style.maxHeight;
+        
+        // Close all others
+        document.querySelectorAll('.cosmic-accordion-collapse').forEach(item => {
+          if (item !== collapse) {
+            item.style.maxHeight = null;
+            item.previousElementSibling.classList.add('collapsed');
+          }
+        });
+        
+        // Toggle current
+        if (isOpen) {
+          collapse.style.maxHeight = null;
+          this.classList.add('collapsed');
+        } else {
+          collapse.style.maxHeight = collapse.scrollHeight + 'px';
+          this.classList.remove('collapsed');
+        }
+      });
+    });
+
+    // Parallax effect for cosmic banner
+    window.addEventListener('scroll', function() {
+      const scrollY = window.scrollY;
+      const banner = document.getElementById('hero-banner');
+      if (banner) {
+        banner.style.backgroundPositionY = -scrollY * 0.3 + 'px';
+      }
+      
+      // Animate cosmic elements on scroll
+      const cosmicElements = document.querySelectorAll('.cosmic-card, .cosmic-header, .cosmic-divider');
+      cosmicElements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.8) {
+          el.classList.add('animate-in');
+        }
+      });
+    });
+
+    // Initialize testimonial carousel
+    const testimonialTrack = document.querySelector('.testimonial-track');
+    if (testimonialTrack) {
+      // Duplicate testimonials for seamless looping
+      const testimonials = testimonialTrack.innerHTML;
+      testimonialTrack.innerHTML = testimonials + testimonials;
+    }
+  });
+</script>
 {% endblock %}

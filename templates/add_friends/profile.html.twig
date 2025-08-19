@@ -1,0 +1,420 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.name|default('User') }}'s Profile{% endblock %}
+
+{% block body %}
+<div class="profile-container">
+    <div class="banner-wrapper">
+        {% if user.banner %}
+            <div class="banner" style="background-image: url('{{ asset('uploads/banners/' ~ user.banner) }}');"></div>
+        {% else %}
+            <div class="banner empty-banner"><p>No Banner</p></div>
+        {% endif %}
+    </div>
+
+    <div class="profile-info">
+        <div class="image-container">
+            <img src="{{ asset('image/' ~ user.image) }}" alt="Profile" class="profile-image">
+            <span class="status-indicator"></span>
+        </div>
+        <div class="profile-details">
+            <h2 class="neon-text">{{ user.name|default('Unknown User') }}</h2>
+            <p class="info"><i class="bi bi-envelope-fill"></i> {{ user.email|default('No email') }}</p>
+            <p class="info"><i class="bi bi-telephone-fill"></i> 0{{ user.phonenumber|default('No phone number') }}</p>
+        </div>
+    </div>
+
+    <!-- Extra Info Grid -->
+    <div class="extra-info">
+        <div class="info-box"><span>🆔 User ID:</span> {{ user.id }}</div>
+        <div class="info-box"><span>🎂 Age:</span> {{ user.age|default('N/A') }}</div>
+        <div class="info-box">
+            <span>🛡️ Role:</span>
+            <span class="role-badge">{{ user.role }}</span>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+        <h3 class="section-title neon-text">📊 Activity Stats</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Servers</h4>
+                <p class="stat-value">{{ user.servers|default(0) }}</p>
+            </div>
+            <div class="stat-card">
+                <h4>Messages</h4>
+                <p class="stat-value">{{ user.messages|default(0) }}</p>
+            </div>
+            <div class="stat-card">
+                <h4>Friends</h4>
+                <p class="stat-value">{{ user.friends|default(0) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+        <form action="{{ path('friends_submit') }}" method="POST">
+            {# {{ csrf_token('friend_form') }} #}
+            <input type="hidden" name="friend" value="{{ user.id }}">
+            <button type="submit" class="action-btn add-friend-btn btn-add-friend" id="add-friend-button" aria-label="Add friend">
+                <i class="bi bi-person-plus-fill"></i> Add Friend
+            </button>
+        </form>
+    </div>
+
+    <!-- Error Container for Flash Messages -->
+    <div id="error-container"></div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    font-family: 'Inter', sans-serif;
+    color: #e0e0e0;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.profile-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* Banner */
+.banner-wrapper {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.banner {
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 12px;
+}
+
+.empty-banner {
+    height: 220px;
+    background: #2a0033;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff99;
+    font-style: italic;
+}
+
+/* Profile Info */
+.profile-info {
+    display: flex;
+    gap: 25px;
+    margin-top: -60px;
+    padding: 30px;
+    border-radius: 12px;
+    align-items: center;
+    position: relative;
+    top: 10px;
+}
+
+.image-container {
+    position: relative;
+}
+
+.profile-image {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #7f00ff;
+    box-shadow: 0 0 15px #7f00ff;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.profile-image:hover {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 0 25px #7f00ff;
+}
+
+.status-indicator {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    background: #00ff9f;
+    border-radius: 50%;
+    border: 3px solid #0f0c29;
+    box-shadow: 0 0 15px #00ff9f;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 255, 159, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0); }
+}
+
+.profile-details .neon-text {
+    font-size: 30px;
+    color: #ffffff;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    margin-bottom: 10px;
+    position: relative;
+    top: 30px;
+}
+
+.profile-details .info {
+    color: #e0e0e0;
+    margin: 8px 0;
+    font-size: 16px;
+    position: relative;
+    top: 30px;
+}
+
+.profile-details i {
+    color: #00ff9f;
+    margin-right: 8px;
+}
+
+/* Extra Info */
+.extra-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.info-box {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-left: 5px solid #7f00ff;
+    padding: 20px;
+    border-radius: 12px;
+    color: #e0e0e0;
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+.info-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.4);
+}
+
+.info-box span {
+    color: #7f00ff;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #0f0c29;
+    box-shadow: 0 0 8px rgba(127, 0, 255, 0.5);
+    text-transform: uppercase;
+}
+
+/* Stats Section */
+.stats-section {
+    margin-top: 50px;
+}
+
+.section-title {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #ffffff;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff;
+}
+
+.stats-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.stat-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    border-left: 5px solid #7f00ff;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
+}
+
+.stat-card h4 {
+    margin: 0 0 12px;
+    color: #00ff9f;
+    font-size: 18px;
+}
+
+.stat-card .stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Action Buttons */
+.actions {
+    margin-top: 40px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.4s ease;
+}
+
+.action-btn:hover {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transform: scale(1.05);
+}
+
+.action-btn.btn-add-friend {
+    max-width: 200px;
+}
+
+/* Error Container */
+#error-container {
+    margin-top: 20px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.alert-error {
+    background: rgba(255, 75, 75, 0.2);
+    color: #ff4b4b;
+    border: 1px solid #ff4b4b;
+}
+
+.alert-success {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.alert-info {
+    background: rgba(0, 123, 255, 0.2);
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 20px;
+        margin: 20px;
+    }
+
+    .profile-info {
+        flex-direction: column;
+        text-align: center;
+        margin-top: -50px;
+    }
+
+    .banner {
+        height: 180px;
+    }
+
+    .empty-banner {
+        height: 180px;
+    }
+
+    .profile-image {
+        width: 100px;
+        height: 100px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .stats-grid {
+        flex-direction: column;
+    }
+
+    .action-btn.btn-add-friend {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .extra-info {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-details .neon-text {
+        font-size: 24px;
+    }
+}
+</style>
+
+<script>
+    function showError(message) {
+        const container = document.getElementById('error-container');
+        container.innerHTML = `<div class="alert alert-error">${message}</div>`;
+    }
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            showError("{{ message | e('js') }}");
+        {% endfor %}
+    {% endfor %}
+</script>
+{% endblock %}

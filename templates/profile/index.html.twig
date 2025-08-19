@@ -14,7 +14,7 @@
 
   <div class="profile-info">
     <div class="image-container">
-      <img src="./image/{{ user.image }}" alt="Profile" class="profile-image">
+      <img src=".{{ asset('image/' ~ user.image) }}" alt="Profile" class="profile-image">
       <span class="status-indicator"></span>
     </div>
     <div class="profile-details">
@@ -443,6 +443,189 @@ a {
     font-size: 24px;
   }
 }
+.neon-text {
+    font-size: 30px;
+    color: #ffffff;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.update-label {
+    font-size: 16px;
+    color: #00ff9f;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0, 255, 159, 0.5);
+}
+
+.file-input,
+.text-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 10px;
+    color: #e0e0e0;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.file-input:focus,
+.text-input:focus {
+    outline: none;
+    border-color: #7f00ff;
+    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
+}
+
+.file-input {
+    cursor: pointer;
+    padding: 8px;
+}
+
+.file-input::-webkit-file-upload-button {
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.file-input::-webkit-file-upload-button:hover {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
+}
+
+.text-input {
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.update-btn,
+.home-btn {
+    background: linear-gradient(45deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.4s ease;
+}
+
+.update-btn:hover,
+.home-btn:hover {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transform: scale(1.05);
+}
+
+.update-btn {
+    min-width: 150px;
+}
+
+.home-btn {
+    min-width: 150px;
+}
+
+/* Error Container */
+#error-container {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.alert-error {
+    background: rgba(255, 75, 75, 0.2);
+    color: #ff4b4b;
+    border: 1px solid #ff4b4b;
+}
+
+.alert-success {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.alert-info {
+    background: rgba(0, 123, 255, 0.2);
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 20px;
+        margin: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .update-btn,
+    .home-btn {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .text-input {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .neon-text {
+        font-size: 24px;
+    }
+}
 </style>
+<script>
+    function showError(message) {
+        const container = document.getElementById('error-container');
+        container.innerHTML = `<div class="alert alert-error">${message}</div>`;
+    }
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            showError("{{ message | e('js') }}");
+        {% endfor %}
+    {% endfor %}
+</script>
 
 {% endblock %}

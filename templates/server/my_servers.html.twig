@@ -4,36 +4,34 @@
 
 {% block body %}
 <div class="servers-page">
-    <h1>Welcome, here are your servers</h1>
 
-    <a href="{{ path('app_add_server') }}" class="add-btn">➕ Add New Server</a>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1>Welcome, here are your servers</h1>
+        <p>Manage, customize, and explore your communities.</p>
+        <a href="{{ path('app_add_server') }}" class="add-btn">➕ Add New Server</a>
+    </div>
 
     {% if servers is empty %}
         <div class="no-servers">🚫 No servers found.</div>
     {% else %}
-        <div class="server-container">
+        <div class="server-grid">
             {% for server in servers %}
-                <div class="server-box" style="background-color: {{ server.color }};" data-index="{{ loop.index0 }}">
-                    <img src="{{ asset('image/' ~ server.banner) }}" class="server-banner" alt="{{ server.name }} Banner">
-                    <div class="server-content">
-                        <img src="{{ asset('image/' ~ server.image) }}" class="server-image" alt="{{ server.name }} Image">
-                        <div class="server-info">
-                            <div class="header">{{ server.name }}</div>
-                            <p class="server-status">Status: {{ server.status }}</p>
-                            <p>{{ server.description }}</p>
-                            <p class="created-at">Created at: {{ server.createdAt|date('Y-m-d H:i') }}</p>
-                            <div class="server-actions">
-                                <a href="{{ path('app_server_update', { id: server.id }) }}">
-                                    <button class="action-btn join-btn">Edit</button>
-                                </a>
-                                 <a href="{{ path('app_server_rooms', { id: server.id }) }}">
-                                    <button class="action-btn join-btn">Modifying the rooms</button>
-                                </a>
-                                <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure?');">
-                                    <input type="hidden" name="_method" value="DELETE">
-                                    <button class="action-btn delete-btn">Delete</button>
-                                </form>
-                            </div>
+                <div class="server-card" style="--delay: {{ loop.index0 }}s;">
+                    <div class="server-banner" style="background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
+                    <div class="server-info">
+                        <img src="{{ asset('uploads/servers/' ~ server.image) }}" class="server-avatar" alt="{{ server.name }} Image">
+                        <h2 style='color : {{server.color}} , text-shadow : 0 0 0 ' >{{ server.name }}</h2>
+                        <p class="status">Status: {{ server.status }}</p>
+                        <p class="desc">{{ server.description }}</p>
+                        <p class="created">Created at: {{ server.createdAt|date('Y-m-d H:i') }}</p>
+                        <div class="actions">
+                            <a href="{{ path('app_server_update', { id: server.id }) }}" class="btn edit">Edit</a>
+                            <a href="{{ path('app_server_rooms', { id: server.id }) }}" class="btn rooms">Rooms</a>
+                            <form method="post" action="{{ path('app_delete_server', { id: server.id }) }}" onsubmit="return confirm('Are you sure?');">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button class="btn delete">Delete</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -43,250 +41,190 @@
 </div>
 
 <style>
-    .servers-page {
-        padding: 20px;
-        max-width: 1200px;
-        margin: 0 auto;
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 30px;
+/* General page */
+.servers-page {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Hero section */
+.hero-section {
+    text-align: center;
+    background: linear-gradient(135deg, #2c1a4f, #1a1f3d);
+    padding: 50px 20px;
+    border-radius: 14px;
+    margin-bottom: 40px;
+    box-shadow: 0 0 40px rgba(127, 0, 255, 0.4);
+    animation: fadeIn 0.8s ease-in-out;
+}
+.hero-section h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    text-shadow: 0 0 10px #7f00ff, 0 0 20px #00ff9f;
+}
+.hero-section p {
+    font-size: 1.2rem;
+    color: #ccc;
+    margin-top: 8px;
+}
+.add-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 14px 28px;
+    background: linear-gradient(270deg, #7f00ff, #00ff9f, #7f00ff);
+    background-size: 600% 600%;
+    color: white;
+    border-radius: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+    animation: gradientMove 6s ease infinite, fadeInUp 0.8s ease;
+}
+.add-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Server Grid */
+.server-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 26px;
+}
+
+/* Server Card */
+.server-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.2);
+    transform: translateY(20px);
+    opacity: 0;
+    animation: fadeInUp 0.6s forwards;
+    animation-delay: calc(var(--delay) * 0.15s);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.server-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 0 30px rgba(127, 0, 255, 0.4);
+}
+
+/* Banner with parallax hover */
+.server-banner {
+    height: 150px;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.4s ease;
+}
+.server-card:hover .server-banner {
+    transform: scale(1.08);
+}
+
+/* Server Info */
+.server-info {
+    padding: 16px;
+    text-align: center;
+    position: relative;
+}
+.server-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    margin-top: -50px;
+    border: 4px solid white;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+    transition: transform 0.3s ease;
+}
+.server-card:hover .server-avatar {
+    transform: scale(1.1) rotate(4deg);
+}
+.server-info h2 {
+    margin: 10px 0 6px;
+    font-size: 1.4rem;
+}
+.status {
+    color: #00ff9f;
+    font-weight: bold;
+}
+.desc {
+    font-size: 0.9rem;
+    color: #ddd;
+    margin: 6px 0;
+}
+.created {
+    font-size: 0.8rem;
+    color: #bbb;
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: transform 0.2s ease;
+}
+.btn.edit, .btn.rooms {
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: white;
+}
+.btn.delete {
+    background: linear-gradient(135deg, #ff4b2b, #ff416c);
+    color: white;
+}
+.btn:hover {
+    transform: scale(1.08);
+}
+
+/* No servers message */
+.no-servers {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    color: white;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    to {
+        transform: translateY(0);
+        opacity: 1;
     }
+}
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
 
-    h1 {
-        text-align: center;
-        color: #ffffff;
-        font-size: 2.8rem;
-        margin-bottom: 20px;
-        text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-        animation: fadeIn 0.8s ease-in-out;
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2.2rem;
     }
-
-    .add-btn {
-        display: block;
-        margin: 0 auto 20px;
-        padding: 16px 32px;
-        background: linear-gradient(135deg, #7f00ff, #00ff9f);
-        color: #ffffff;
-        border: none;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 1.1rem;
-        text-align: center;
-        text-decoration: none;
-        box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-        transition: all 0.4s ease;
-        animation: pulseGlow 2s infinite;
+    .server-avatar {
+        width: 68px;
+        height: 68px;
     }
-
-    .add-btn:hover {
-        background: linear-gradient(135deg, #00ff9f, #7f00ff);
-        transform: scale(1.1);
-        box-shadow: 0 0 25px rgba(127, 0, 255, 0.7);
-    }
-
-    .server-container {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 30px;
-        padding: 0 10px;
-    }
-
-    .server-box {
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(12px);
-        border-radius: 18px;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
-        opacity: 0;
-        transform: translateY(30px);
-        animation: fadeInUp 0.8s ease forwards;
-        animation-delay: calc(var(--index) * 0.2s);
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-
-    .server-box:hover {
-        transform: scale(1.03);
-        box-shadow: 0 0 30px rgba(127, 0, 255, 0.5);
-    }
-
-    @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes pulseGlow {
-        0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-        50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
-        100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-    }
-
-    .server-banner {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-    }
-
-    .server-content {
-        display: flex;
-        gap: 25px;
-        padding: 25px;
-    }
-
-    .server-image {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 4px solid #7f00ff;
-        box-shadow: 0 0 15px #7f00ff;
-        transition: transform 0.4s ease, box-shadow 0.4s ease;
-    }
-
-    .server-image:hover {
-        transform: scale(1.15) rotate(5deg);
-        box-shadow: 0 0 25px #7f00ff;
-    }
-
-    .server-info {
-        flex: 1;
-    }
-
-    .header {
-        font-size: 1.7rem;
-        color: #ffffff;
-        font-weight: bold;
-        margin-bottom: 8px;
-        text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff;
-    }
-
-    .server-info p {
-        font-size: 1.1rem;
-        color: #e0e0e0;
-        margin: 6px 0;
-    }
-
-    .server-status {
-        font-weight: bold;
-        color: #00ff9f;
-        background: linear-gradient(45deg, #7f00ff, #00ff9f);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .created-at {
-        font-size: 0.9rem;
-        color: #e0e0e066;
-    }
-
-    .server-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-top: 15px;
-    }
-
-    .action-btn {
-        padding: 12px 24px;
-        border: none;
-        border-radius: 10px;
-        font-weight: bold;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: all 0.4s ease;
-    }
-
-    .join-btn {
-        background: linear-gradient(135deg, #7f00ff, #00ff9f);
-        color: #ffffff;
-        box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-        animation: pulseGlow 2.5s infinite;
-    }
-
-    .join-btn:hover {
-        background: linear-gradient(135deg, #00ff9f, #7f00ff);
-        transform: scale(1.1);
-        box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
-    }
-
-    .delete-btn {
-        background: linear-gradient(135deg, #ff416c, #ff4b2b);
-        color: #ffffff;
-        box-shadow: 0 0 15px rgba(255, 75, 43, 0.5);
-    }
-
-    .delete-btn:hover {
-        background: linear-gradient(135deg, #ff4b2b, #ff416c);
-        transform: scale(1.1);
-        box-shadow: 0 0 20px rgba(255, 75, 43, 0.7);
-    }
-
-    .no-servers {
-        text-align: center;
-        color: #e0e0e0;
-        font-size: 1.2rem;
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(12px);
-        border-left: 5px solid #7f00ff;
-        padding: 20px;
-        border-radius: 14px;
-        margin: 0 auto;
-        max-width: 800px;
-        box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
-        animation: fadeInUp 0.8s ease;
-    }
-
-    @media (max-width: 768px) {
-        .servers-page {
-            padding: 15px;
-        }
-
-        .server-content {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .server-image {
-            width: 64px;
-            height: 64px;
-        }
-
-        .add-btn {
-            padding: 12px 24px;
-            font-size: 1rem;
-        }
-
-        .header {
-            font-size: 1.4rem;
-        }
-
-        .server-container {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .servers-page {
-            padding: 10px;
-        }
-
-        .server-container {
-            padding: 0;
-        }
-
-        .server-box {
-            border-radius: 12px;
-        }
-
-        .no-servers {
-            font-size: 1.1rem;
-            padding: 15px;
-        }
-    }
+}
 </style>
 {% endblock %}

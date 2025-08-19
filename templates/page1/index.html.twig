@@ -5,7 +5,6 @@
 {% block body %}
 
 <div class="container py-5 animate-fade-in">
-    <!-- Header: Profile, Search, and Sidebar Toggle -->
     <div class="d-flex justify-content-between align-items-center mb-5">
         <div class="d-flex align-items-center gap-3">
             <div class="position-relative">
@@ -33,6 +32,7 @@
             <li><a href="{{path('app_my_servers')}}" class="sidebar-link"><i class="bi bi-chat-dots-fill"></i> My Servers </a></li>
             <li><a href="{{path('app_servers_list')}}" class="sidebar-link"><i class="bi bi-chat-dots-fill"></i> All Servers </a></li>
             <li><a href="{{path('app_connexion')}}" class="sidebar-link"><i class="bi bi-globe"></i> Connexion</a></li>
+            <li><a href="{{path('friends_select')}}" class="sidebar-link"><i class="bi bi-globe"></i> Add friends</a></li>
             <li><a href="{{path('app_support')}}" class="sidebar-link"><i class="bi bi-chat-dots-fill"></i> Support </a></li>
             <li><a href="#" class="sidebar-link"><i class="bi bi-globe"></i> Explore</a></li>
             <li><a href="#" class="sidebar-link"><i class="bi bi-gear-fill"></i> Settings</a></li>
@@ -61,7 +61,7 @@
                 </div>
                 <div class="col-md-6">
                     <div class="card stat-card text-center p-4 animate-slide-in">
-                        <h3 class="neon-text">🌐 Servers</h3>
+                        <h3 class="neon-text">🌐 Servers Join</h3>
                         <p class="fs-3 stat-value">23</p>
                         <small class="text-muted">2 new servers</small>
                     </div>
@@ -112,8 +112,8 @@
     <div class="mt-5 p-4 quick-actions shadow-lg rounded">
         <h3 class="neon-text mb-4">⚡ Quick Actions</h3>
         <div class="d-flex flex-wrap gap-3">
-            <a href="#" class="btn btn-action"><i class="bi bi-plus-circle"></i> Create Server</a>
-            <a href="#" class="btn btn-action"><i class="bi bi-person-plus"></i> Invite User</a>
+            <a href="{{path('app_add_server')}}" class="btn btn-action"><i class="bi bi-plus-circle"></i> Create Server</a>
+            <a href="{{path('friends_select')}}" class="btn btn-action"><i class="bi bi-person-plus"></i> Invite User</a>
             <a href="#" class="btn btn-action"><i class="bi bi-bell"></i> Send Alert</a>
             <a href="#" class="btn btn-action"><i class="bi bi-journal-text"></i> View Logs</a>
         </div>

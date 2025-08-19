@@ -54,7 +54,7 @@ class UserController extends AbstractController
                 }
 
                    $session = $request->getSession();
-         $userId = $session->get('user_id');
+                    $userId = $session->get('user_id');
         
      if($userId){
 

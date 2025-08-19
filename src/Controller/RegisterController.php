@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 class RegisterController extends AbstractController
 {
@@ -45,14 +46,30 @@ class RegisterController extends AbstractController
 
 
 
-            if ($imageFile) {
+ $imageFile = $request->files->get('image');
 
-                $newFilename = $imageFile->getClientOriginalName(); 
+if ($imageFile) {
+    $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
 
-                $user->setImage($newFilename);
-                } else {
-                $user->setImage(null);
-                }
+    // Supprimer tous les caractères non alphanumériques et mettre en minuscule
+    $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '', strtolower($originalFilename));
+
+    $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
+
+    try {
+        $imageFile->move(
+            $this->getParameter('profile_images_dir'),
+            $newFilename
+        );
+    } catch (FileException $e) {
+        $this->addFlash('error', 'Erreur lors de l\'upload de l\'image.');
+        $newFilename = 'user.jpg';
+    }
+
+    $user->setImage($newFilename);
+} else {
+    $user->setImage('user.jpg');
+}
 
 
             $hashedPassword = $passwordHasher->hashPassword($user, $password);

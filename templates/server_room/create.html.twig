@@ -47,35 +47,35 @@
 </div>
 
 <style>
-  /* Container Layout */
+  /* Container */
   .container {
     display: flex;
-    min-height: 90vh;
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #0f0c29, #302b63, #24243e);
+    font-family: 'Poppins', sans-serif;
     color: #e0e0e0;
   }
 
   /* Sidebar */
   .sidebar {
     width: 260px;
-    background-color: #1b1a2e;
-    border-right: 1px solid #302b63;
+    background: rgba(27, 26, 46, 0.95);
+    border-right: 1px solid rgba(127, 0, 255, 0.4);
     padding: 40px 25px;
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
     align-items: center;
+    backdrop-filter: blur(10px);
   }
 
   .sidebar h2 {
     color: #fff;
     margin-bottom: 35px;
     font-weight: 800;
-    font-size: 2rem;
-    letter-spacing: 1.2px;
+    font-size: 1.8rem;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
-    text-shadow: 0 0 8px #7f00ff;
+    text-shadow: 0 0 10px #7f00ff;
   }
 
   .sidebar nav ul {
@@ -86,25 +86,24 @@
   }
 
   .sidebar nav ul li {
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
 
   .sidebar nav ul li a {
     color: #b9bbbe;
     text-decoration: none;
-    font-weight: 700;
-    font-size: 1.15rem;
+    font-weight: 600;
+    font-size: 1.1rem;
     padding: 12px 20px;
     border-radius: 12px;
     display: block;
-    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
-    box-shadow: inset 0 0 10px transparent;
+    transition: all 0.35s ease;
   }
 
   .sidebar nav ul li a:hover,
   .sidebar nav ul li a.active {
-    background-color: #7f00ff;
-    color: #00ff9f;
+    background: linear-gradient(90deg, #7f00ff, #00ff9f);
+    color: #fff;
     box-shadow: 0 0 14px #7f00ff;
   }
 
@@ -112,34 +111,34 @@
   .main-content {
     flex-grow: 1;
     padding: 60px 70px;
-    color: #d0d0d0;
   }
 
   .main-content header h1 {
-    font-size: 3rem;
+    font-size: 2.8rem;
     font-weight: 900;
-    margin-bottom: 55px;
-    text-shadow: 0 0 18px #7f00ff;
+    margin-bottom: 50px;
+    text-shadow: 0 0 20px #7f00ff, 0 0 30px #00ff9f;
+    animation: glowPulse 3s infinite alternate ease-in-out;
   }
 
   .server-name {
     color: #00ff9f;
-    text-shadow: 0 0 22px #00ff9f;
   }
 
-  /* Form Styling */
+  @keyframes glowPulse {
+    0% { text-shadow: 0 0 18px #7f00ff, 0 0 28px #00ff9f; }
+    100% { text-shadow: 0 0 30px #00ff9f, 0 0 40px #7f00ff; }
+  }
+
+  /* Form */
   .room-form {
-    background-color: #1b1a2e;
+    background: rgba(27, 26, 46, 0.85);
+    backdrop-filter: blur(8px);
     padding: 40px 45px;
     border-radius: 20px;
     box-shadow: 0 0 40px rgba(127, 0, 255, 0.85);
     max-width: 650px;
     margin: 0 auto;
-    transition: box-shadow 0.4s ease;
-  }
-
-  .room-form:hover {
-    box-shadow: 0 0 55px rgba(127, 0, 255, 1);
   }
 
   .form-group {
@@ -148,9 +147,9 @@
 
   label {
     display: block;
-    margin-bottom: 14px;
-    font-weight: 700;
-    font-size: 1.25rem;
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
     color: #00ff9f;
     text-shadow: 0 0 6px rgba(0, 255, 159, 0.7);
   }
@@ -160,15 +159,14 @@
   input[type="number"],
   textarea {
     width: 100%;
-    padding: 16px 22px;
-    font-size: 1.1rem;
-    color: #d0d0d0;
+    padding: 15px 20px;
+    font-size: 1rem;
+    color: #fff;
     background-color: #302b63;
     border: none;
     border-radius: 14px;
     box-shadow: inset 0 0 10px #000;
-    transition: box-shadow 0.4s ease, background-color 0.4s ease;
-    font-family: inherit;
+    transition: all 0.4s ease;
   }
 
   input::placeholder,
@@ -181,7 +179,6 @@
     outline: none;
     background-color: #3a317a;
     box-shadow: 0 0 16px #7f00ff;
-    color: #fff;
     transform: scale(1.02);
   }
 
@@ -190,24 +187,27 @@
     min-height: 120px;
   }
 
-  /* Submit Button */
+  /* Button */
   .btn-submit {
     width: 100%;
-    padding: 18px 0;
+    padding: 18px;
     background: linear-gradient(135deg, #00ff9f, #7f00ff);
     border: none;
     border-radius: 16px;
-    font-size: 1.35rem;
-    font-weight: 900;
+    font-size: 1.3rem;
+    font-weight: 800;
     color: #1b1a2e;
     cursor: pointer;
-    box-shadow: 0 0 30px #00ff9f;
-    transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.25s ease;
+    animation: buttonGlow 2.5s infinite alternate;
+    transition: transform 0.25s ease;
+  }
+
+  @keyframes buttonGlow {
+    0% { box-shadow: 0 0 20px #00ff9f; }
+    100% { box-shadow: 0 0 40px #7f00ff; }
   }
 
   .btn-submit:hover {
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    box-shadow: 0 0 40px #7f00ff;
     transform: scale(1.07);
   }
 
@@ -223,7 +223,6 @@
     .sidebar {
       width: 100%;
       padding: 25px 15px;
-      box-shadow: none;
       border-right: none;
       border-bottom: 1px solid #302b63;
     }

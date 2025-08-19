@@ -1,0 +1,340 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add Friends{% endblock %}
+
+{% block body %}
+{{ parent() }}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div class="add-friends-page">
+    <h1>Add Friends</h1>
+
+    {% for flash_message in app.flashes('success') %}
+        <div class="flash-message-success">{{ flash_message }}</div>
+    {% endfor %}
+    {% for flash_message in app.flashes('error') %}
+        <div class="flash-message-error">{{ flash_message }}</div>
+    {% endfor %}
+    {% for flash_message in app.flashes('info') %}
+        <div class="flash-message-info">{{ flash_message }}</div>
+    {% endfor %}
+
+    <!-- ✅ fixed: name="friend" not friends[] -->
+    <form action="{{ path('friends_submit') }}" method="POST">
+        <label for="friend">Select Friend</label>
+        <select id="friend" name="friend" style="width: 100%"></select>
+
+        <div class="button-group">
+            <button type="submit" class="btn-add-friend" id="add-friend-button">Add Friend</button>
+            <button type="button" id="view-profile">View Profile</button>
+        </div>
+    </form>
+
+    {# <h2>My Friends</h2>
+    <table class="friends-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>My</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for friendship in friends %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+<td>{{ friendship.friend.name }}</td>
+<td>{{ friendship.friend.email }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3">No friends added yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table> #}
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#friend').select2({
+        placeholder: 'Type to search friends...',
+        ajax: {
+            url: '{{ path('friends_search') }}',
+            dataType: 'json',
+            delay: 250,
+            data: function(params) {
+                return { q: params.term };
+            },
+            processResults: function(data) {
+                return { results: data.results };
+            },
+            cache: true
+        },
+        minimumInputLength: 1
+    });
+
+    $('#view-profile').on('click', function() {
+        let userId = $('#friend').val(); // ✅ now single value
+
+        if (!userId) {
+            alert('Please select a user first!');
+            return;
+        }
+
+        window.location.href = '/user/profile/' + encodeURIComponent(userId);
+    });
+});
+</script>
+
+<style>
+.add-friends-page {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #ffffff;
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+.select2-container {
+    width: 100% !important;
+    margin-bottom: 20px;
+}
+
+/* Single select style */
+.select2-container--default .select2-selection--single {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #e0e0e0;
+    font-size: 1rem;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 0 8px rgba(127, 0, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.select2-container--default .select2-selection--single:hover,
+.select2-container--default .select2-selection--single:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #7f00ff;
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #e0e0e0;
+    line-height: 42px;
+    padding-left: 12px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 42px;
+    right: 10px;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #e0e0e0;
+    padding: 6px;
+}
+
+.select2-container--default .select2-results > .select2-results__options {
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
+}
+
+.select2-container--default .select2-results__option {
+    padding: 10px 12px;
+    color: #e0e0e0;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: white;
+}
+
+h2 {
+    color: #ffffff;
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    text-shadow: 0 0 5px #7f00ff;
+}
+
+form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #00ff9f;
+    font-size: 1.1rem;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+button {
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    padding: 16px 28px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transition: all 0.4s ease;
+    flex: 1;
+    animation: pulseGlow 2s infinite;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 30px rgba(127, 0, 255, 0.7);
+    transform: scale(1.05);
+}
+
+.friends-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+.friends-table th,
+.friends-table td {
+    padding: 15px;
+    text-align: left;
+    color: #e0e0e0;
+    font-size: 1rem;
+}
+
+.friends-table th {
+    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.friends-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.friends-table tr:hover {
+    background: rgba(127, 0, 255, 0.1);
+}
+
+.flash-message-success {
+    color: #00ff9f;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    background: rgba(0, 255, 159, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 255, 159, 0.3);
+}
+
+.flash-message-error {
+    color: #ff4b2b;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    background: rgba(255, 75, 43, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(255, 75, 43, 0.3);
+}
+
+.flash-message-info {
+    color: #ffcc00;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    background: rgba(255, 204, 0, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+    50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
+    100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+}
+
+@media (max-width: 576px) {
+    .add-friends-page {
+        padding: 15px;
+    }
+
+    form {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 2.2rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    button {
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .friends-table th,
+    .friends-table td {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}
