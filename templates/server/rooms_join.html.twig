@@ -31,22 +31,58 @@
     <div class="chat-container">
         <h3 class="neon-subtext">Conversation</h3>
         <div class="messages" id="messages">
-            <!-- Messages will be populated dynamically -->
+            {% if messages is not empty %}
+                {% for message in messages %}
+                    <div class="message-wrapper {% if message.user.id == app.session.get('user_id') %}own{% endif %}">
+                        <img src="{{ asset('image/' ~ message.user.image) }}" class="profile-pic" alt="Profile">
+                        <div class="message-bubble">
+                            <div class="message-header">
+                                <span class="username">{{ message.user.name }}</span>
+                                <span class="timestamp">{{ message.createdAt|date('H:i') }}</span>
+                            </div>
+                            <div class="message-content">{{ message.content }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-messages">No messages yet.</p>
+            {% endif %}
         </div>
-        <form method="POST" action="{{ path('app_send_message', {'serverId': server.id}) }}" class="chat-input">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('send_message_' ~ server.id) }}">
-            <input type="hidden" name="room_id" id="room_id">
-            <input type="text" name="message" placeholder="Write a message..." required class="form-input">
-            <button type="submit" class="action-btn">
-                <i class="bi bi-send"></i> Send
-            </button>
-        </form>
+
+       <form method="POST" action="{{ path('app_send_message_user', {'serverId': server.id }) }}" 
+      class="chat-input" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('send_message_' ~ server.id) }}">
+    <input type="hidden" name="room_id" id="room_id">
+
+    <input type="text" name="message" placeholder="Write a message..." class="form-input">
+
+    <!-- Media select button -->
+    <div class="media-select-container">
+        <button type="button" class="media-btn">
+            <i class="bi bi-paperclip"></i>
+        </button>
+        <div class="media-options">
+            <label>
+                <i class="bi bi-image"></i> Image
+                <input type="file" name="image" accept="image/*" hidden>
+            </label>
+            <label>
+                <i class="bi bi-camera-video"></i> Video
+                <input type="file" name="video" accept="video/*" hidden>
+            </label>
+        </div>
+    </div>
+
+    <button type="submit" class="action-btn">
+        <i class="bi bi-send"></i>
+    </button>
+</form>
     </div>
 </div>
 
 <style>
 body {
-    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    background: #121212;
     font-family: 'Inter', sans-serif;
     color: #e0e0e0;
     margin: 0;
@@ -55,27 +91,26 @@ body {
 
 .server-header {
     text-align: center;
-    margin: 40px 0;
+    margin: 30px 0;
 }
 
 .neon-text {
     font-size: 36px;
     color: #ffffff;
-    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-    animation: glow 1.5s ease-in-out infinite alternate;
+    text-shadow: 0 0 5px #ff007f, 0 0 10px #ff007f, 0 0 20px #ff007f;
 }
 
 .neon-subtext {
-    font-size: 24px;
-    color: #00ff9f;
-    text-shadow: 0 0 5px rgba(0, 255, 159, 0.5);
+    font-size: 20px;
+    color: #ff69b4;
+    text-shadow: 0 0 5px rgba(255,105,180,0.5);
     margin-bottom: 15px;
 }
 
 .rooms-container {
     display: flex;
     gap: 20px;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 0 auto;
     height: 600px;
     padding: 0 20px;
@@ -83,191 +118,230 @@ body {
 
 .room-list {
     flex: 1;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    padding: 20px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    background: #1e1e1e;
+    padding: 15px;
+    border-radius: 12px;
     overflow-y: auto;
 }
 
-.room-item {
-    padding: 15px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+.media-select-container {
+    position: relative;
+}
+
+.media-btn {
+    background: #2a2a2a;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: background 0.3s ease, transform 0.2s ease;
+    margin-right: 5px;
+    transition: 0.3s;
+}
+
+.media-btn:hover {
+    background: #ff69b4;
+}
+
+.media-options {
+    position: absolute;
+    bottom: 45px;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: #1e1e1e;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(255,105,180,0.5);
+    z-index: 100;
+}
+
+.media-options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: #fff;
+    font-size: 14px;
+}
+
+.media-options label:hover {
+    color: #ff69b4;
+}
+
+/* Show options when active */
+.media-select-container.active .media-options {
+    display: flex;
+}
+
+.room-item {
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
 }
 
 .room-item:hover {
-    background: rgba(127, 0, 255, 0.1);
-    transform: translateX(5px);
+    background: #2a2a2a;
 }
 
 .room-item.active {
-    background: linear-gradient(90deg, rgba(127, 0, 255, 0.2), rgba(0, 255, 159, 0.2));
-    border-left: 4px solid #7f00ff;
-}
-
-.room-item strong {
-    color: #ffffff;
-    font-size: 18px;
-}
-
-.purpose {
-    font-size: 14px;
-    color: #aaa;
-    margin-top: 5px;
-}
-
-.no-rooms {
-    color: #ff4b4b;
-    text-align: center;
-    font-size: 16px;
+    background: #ff69b4;
+    color: #fff;
 }
 
 .chat-container {
     flex: 2;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    padding: 20px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
+    background: #1e1e1e;
+    border-radius: 12px;
+    padding: 15px;
+    overflow: hidden;
 }
 
 .messages {
     flex: 1;
     overflow-y: auto;
-    margin-bottom: 15px;
-    padding: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.message {
-    margin-bottom: 10px;
+.message-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.message-wrapper.own {
+    flex-direction: row-reverse;
+}
+
+.profile-pic {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.message-bubble {
+    max-width: 70%;
+    background: #2a2a2a;
     padding: 10px 15px;
-    background: rgba(127, 0, 255, 0.1);
-    border-radius: 10px;
-    max-width: 80%;
+    border-radius: 18px;
+    position: relative;
+    color: #fff;
     word-wrap: break-word;
 }
 
-.message.own {
-    background: rgba(0, 255, 159, 0.1);
-    margin-left: auto;
-    border-right: 3px solid #00ff9f;
+.message-wrapper.own .message-bubble {
+    background: #ff69b4;
+    color: #fff;
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+    opacity: 0.7;
+}
+
+.username {
+    font-weight: bold;
+}
+
+.timestamp {
+    font-style: italic;
+}
+
+.message-content {
+    font-size: 0.95rem;
+    line-height: 1.4;
 }
 
 .chat-input {
     display: flex;
     gap: 10px;
-    align-items: center;
+    margin-top: 10px;
 }
 
 .form-input {
     flex: 1;
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
-    color: #e0e0e0;
-    font-size: 16px;
-    transition: border-color 0.3s ease;
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    background: #2a2a2a;
+    color: #fff;
 }
 
 .form-input:focus {
     outline: none;
-    border-color: #7f00ff;
-    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
+    box-shadow: 0 0 10px #ff69b4;
 }
 
 .action-btn {
-    background: linear-gradient(45deg, #7f00ff, #00ff9f);
-    color: #ffffff;
+    background: #ff69b4;
     border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-weight: bold;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    color: #fff;
     display: flex;
     align-items: center;
-    gap: 8px;
-    transition: all 0.4s ease;
+    justify-content: center;
+    transition: 0.3s;
 }
 
 .action-btn:hover {
-    background: linear-gradient(45deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
-    transform: scale(1.05);
+    background: #ff1493;
+    transform: scale(1.1);
 }
 
-.alert {
-    padding: 12px;
-    border-radius: 8px;
-    margin: 10px 0;
-}
-
-.alert-error {
-    background: rgba(255, 75, 75, 0.2);
-    color: #ff4b4b;
-    border: 1px solid #ff4b4b;
-}
-
-.alert-success {
-    background: rgba(40, 167, 69, 0.2);
-    color: #28a745;
-    border: 1px solid #28a745;
-}
-
-.alert-info {
-    background: rgba(0, 123, 255, 0.2);
-    color: #007bff;
-    border: 1px solid #007bff;
-}
-
-@keyframes glow {
-    from { text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff; }
-    to { text-shadow: 0 0 10px #7f00ff, 0 0 20px #7f00ff, 0 0 30px #7f00ff; }
-}
-
-@media (max-width: 768px) {
-    .rooms-container {
-        flex-direction: column;
-        height: auto;
-    }
-    .room-list, .chat-container {
-        flex: none;
-        max-height: 400px;
-    }
-    .server-header {
-        margin: 20px;
-    }
+.no-messages, .no-rooms {
+    color: #888;
+    font-style: italic;
+    text-align: center;
 }
 </style>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
 <script>
-    const roomItems = document.querySelectorAll('.room-item');
-    const roomIdInput = document.getElementById('room_id');
-    const messagesContainer = document.getElementById('messages');
+const roomItems = document.querySelectorAll('.room-item');
+const roomIdInput = document.getElementById('room_id');
+const messagesContainer = document.getElementById('messages');
 
-    roomItems.forEach(item => {
-        item.addEventListener('click', () => {
-            roomIdInput.value = item.dataset.roomId;
-            roomItems.forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
+roomItems.forEach(item => {
+    item.addEventListener('click', () => {
+        roomIdInput.value = item.dataset.roomId;
+        roomItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
 
-            // Placeholder for fetching messages
-            messagesContainer.innerHTML = '<div class="message">Loading messages...</div>';
-        });
+        // Placeholder: fetch messages for selected room via AJAX
+        messagesContainer.innerHTML = '<p style="color:#888;">Loading messages...</p>';
     });
+});
 
-    if (roomItems.length > 0) {
-        roomItems[0].classList.add('active');
-        roomIdInput.value = roomItems[0].dataset.roomId;
-    }
+if(roomItems.length > 0){
+    roomItems[0].classList.add('active');
+    roomIdInput.value = roomItems[0].dataset.roomId;
+
+    
+}
+
+const mediaBtn = document.querySelector('.media-btn');
+const mediaContainer = document.querySelector('.media-select-container');
+
+mediaBtn.addEventListener('click', () => {
+    mediaContainer.classList.toggle('active');
+});
 </script>
+
 {% endblock %}

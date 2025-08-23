@@ -16,18 +16,18 @@ class Message
     private ?int $id = null;
 
     #[ORM\Column(type: 'text')]
-    private string $content;
+    private ?string $content = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private User $user;
+    private ?User $user = null;
 
     #[ORM\ManyToOne(targetEntity: ServerRoom::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ServerRoom $room;
+    private ?ServerRoom $room = null;
 
     #[ORM\Column(type: 'datetime_immutable')]
-    private \DateTimeImmutable $createdAt;
+    private ?\DateTimeImmutable $createdAt = null;
 
     public function __construct()
     {
@@ -39,7 +39,7 @@ class Message
         return $this->id;
     }
 
-    public function getContent(): string
+    public function getContent(): ?string
     {
         return $this->content;
     }
@@ -50,7 +50,7 @@ class Message
         return $this;
     }
 
-    public function getUser(): User
+    public function getUser(): ?User
     {
         return $this->user;
     }
@@ -61,7 +61,7 @@ class Message
         return $this;
     }
 
-    public function getRoom(): ServerRoom
+    public function getRoom(): ?ServerRoom
     {
         return $this->room;
     }
@@ -72,7 +72,7 @@ class Message
         return $this;
     }
 
-    public function getCreatedAt(): \DateTimeImmutable
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
