@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\Routing\Annotation\Route;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 
@@ -329,130 +329,158 @@ public function showAll(ServerRepository $serverRepository, EntityManagerInterfa
         $this->addFlash('success', 'Server deleted successfully!');
         return $this->redirectToRoute('app_my_servers');
     }
- #[Route('/server/{serverId}/rooms', name: 'app_server_rooms_users')]
-public function roomsJoin(int $serverId, EntityManagerInterface $em): Response
+  #[Route('/server/{serverId}/rooms/{roomId?}', name: 'app_server_rooms_users', methods: ['GET'])]
+public function serverRooms(Request $request, int $serverId, ?int $roomId = null, EntityManagerInterface $em): Response
 {
-    // Get the server
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
+
+    if (!$userId) {
+        return $this->redirectToRoute('app_user');
+    }
+
+    $user = $em->getRepository(User::class)->find($userId);
     $server = $em->getRepository(Server::class)->find($serverId);
+
     if (!$server) {
         throw $this->createNotFoundException('Server not found');
     }
 
-    // Get rooms of this server
+    // Get all rooms for this server
     $rooms = $em->getRepository(ServerRoom::class)->findBy(['server' => $server]);
 
-    // Select the first room by default
-    $selectedRoom = $rooms[0] ?? null;
-
-    // Fetch messages for the selected room
+    $selectedRoom = null;
     $messages = [];
-    if ($selectedRoom) {
-        $messages = $em->getRepository(Message::class)->findBy(
-            ['room' => $selectedRoom],
-            ['createdAt' => 'ASC']
-        );
+
+    // If a room is selected, get its messages
+    if ($roomId) {
+        $selectedRoom = $em->getRepository(ServerRoom::class)->find($roomId);
+        
+        if ($selectedRoom && $selectedRoom->getServer()->getId() === $serverId) {
+            $messages = $em->getRepository(Message::class)->findBy(
+                ['room' => $selectedRoom],
+                ['createdAt' => 'ASC']
+            );
+        }
     }
 
-    // Render Twig template
     return $this->render('server/rooms_join.html.twig', [
         'server' => $server,
         'rooms' => $rooms,
-        'selectedRoom' => $selectedRoom,
-        'messages' => $messages, // Pass messages to Twig
+        'selectedRoom' => $selectedRoom ?? null,
+        'messages' => $messages ?? [],
     ]);
 }
 
-
-    #[Route('/server/{serverId}/send-message', name: 'app_send_message_user', methods: ['POST' , 'GET'])]
-    public function sendMessage(Request $request, int $serverId, EntityManagerInterface $em, LoggerInterface $logger): Response
+ #[Route('/server/{serverId}/send-message', name: 'app_send_message_user', methods: ['POST'])]
+    public function sendMessage(Request $request, int $serverId, EntityManagerInterface $em): Response
     {
         $session = $request->getSession();
         $userId = $session->get('user_id');
-        $logger->debug('Send message attempt', ['user_id' => $userId, 'server_id' => $serverId]);
 
         if (!$userId) {
             $this->addFlash('error', 'You must be logged in to send a message.');
-            $logger->warning('Unauthenticated user attempted to send message', ['server_id' => $serverId]);
-            return $this->redirectToRoute('app_user');
+            return $this->redirectToRoute('app_home');
         }
 
-        try {
-            $user = $em->getRepository(User::class)->find($userId);
-            if (!$user) {
-                $this->addFlash('error', 'Invalid user session.');
-                $logger->warning('User not found for session ID: ' . $userId);
-                throw $this->createNotFoundException('User not found.');
-            }
-        } catch (\Exception $e) {
-            $this->addFlash('error', 'Failed to retrieve user: ' . $e->getMessage());
-            $logger->error('User retrieval failed', ['user_id' => $userId, 'error' => $e->getMessage()]);
-            return $this->redirectToRoute('app_user');
+        $user = $em->getRepository(User::class)->find($userId);
+        if (!$user) {
+            $this->addFlash('error', 'User not found.');
+            return $this->redirectToRoute('app_home');
         }
 
         $server = $em->getRepository(Server::class)->find($serverId);
         if (!$server) {
             $this->addFlash('error', 'Server not found.');
-            $logger->warning('Server not found for ID: ' . $serverId);
-            throw $this->createNotFoundException('Server not found.');
-        }
-
-        // Verify user is a member of the server
-        $userServer = $em->getRepository(UserServer::class)->findOneBy(['user' => $user, 'server' => $server]);
-        if (!$userServer) {
-            $this->addFlash('error', 'You are not a member of this server.');
-            $logger->warning('User not a member of server', ['user_id' => $userId, 'server_id' => $serverId]);
-            return $this->redirectToRoute('app_join_server', ['id' => $serverId]);
-        }
-
-        if (!$this->isCsrfTokenValid('send_message_' . $server->getId(), $request->request->get('_csrf_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token.');
-            $logger->warning('Invalid CSRF token in send message submission', [
-                'server_id' => $serverId,
-                'submitted_token' => $request->request->get('_csrf_token'),
-                'session_id' => session_id(),
-            ]);
-            return $this->redirectToRoute('app_server_rooms', ['id' => $serverId]);
+            return $this->redirectToRoute('app_home');
         }
 
         $roomId = $request->request->get('room_id');
         $room = $em->getRepository(ServerRoom::class)->find($roomId);
+
         if (!$room || $room->getServer()->getId() !== $serverId) {
             $this->addFlash('error', 'Invalid room.');
-            $logger->warning('Invalid room in send message submission', ['room_id' => $roomId, 'server_id' => $serverId]);
-            return $this->redirectToRoute('app_server_rooms', ['serverId' => $serverId]);
+            return $this->redirectToRoute('app_home');
         }
 
-        $content = $request->request->get('message');
-        if (!$content) {
-            $this->addFlash('error', 'Message content is required.');
-            $logger->warning('Message content missing', ['user_id' => $userId, 'server_id' => $serverId]);
-            return $this->redirectToRoute('app_server_rooms_users', ['serverId' => $serverId]);
-        }
-
-        try {
-            $message = new Message();
-            $message->setContent($content);
-            $message->setUser($user);
-            $message->setRoom($room);
-            $em->persist($message);
-            $em->flush();
-            $this->addFlash('success', 'Message sent successfully.');
-            $logger->info('Message sent', ['user_id' => $userId, 'server_id' => $serverId, 'room_id' => $roomId]);
-        } catch (\Exception $e) {
-            $this->addFlash('error', 'Failed to send message: ' . $e->getMessage());
-            $logger->error('Message sending failed', [
-                'error' => $e->getMessage(),
-                'user_id' => $userId,
-                'server_id' => $serverId,
-                'room_id' => $roomId,
+        $content = trim((string)$request->request->get('message', ''));
+        if (empty($content) && !$request->files->get('image') && !$request->files->get('video')) {
+            $this->addFlash('error', 'Message content or file is required.');
+            return $this->redirectToRoute('app_room_messages_page', [
+                'serverId' => $serverId,
+                'roomId'   => $roomId
             ]);
         }
 
-        return $this->redirectToRoute('app_server_rooms_users', ['serverId' => $serverId]);
+        // Handle file uploads
+        $mediaPath = null;
+        $mediaType = null;
 
-        
-    } 
+        if ($imageFile = $request->files->get('image')) {
+            $mediaPath = $this->handleFileUpload($imageFile, 'images');
+            $mediaType = 'image';
+        }
 
+        if ($videoFile = $request->files->get('video')) {
+            $mediaPath = $this->handleFileUpload($videoFile, 'videos');
+            $mediaType = 'video';
+        }
 
+        // Save message
+        $message = new Message();
+        $message->setContent($content);
+        $message->setUser($user);
+        $message->setRoom($room);
 
+        if ($mediaPath) {
+            $message->setMediaPath($mediaPath);
+            $message->setMediaType($mediaType);
+        }
+
+        $em->persist($message);
+        $em->flush();
+
+        // Redirect to conversation page
+        return $this->redirectToRoute('app_room_messages_page', [
+            'serverId' => $serverId,
+            'roomId'   => $roomId
+        ]);
+    }
+
+    private function handleFileUpload($file, string $directory): string
+    {
+        $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/' . $directory;
+
+        if (!file_exists($uploadsDir)) {
+            mkdir($uploadsDir, 0777, true);
+        }
+
+        $fileName = uniqid() . '.' . $file->guessExtension();
+        $file->move($uploadsDir, $fileName);
+
+        return '/uploads/' . $directory . '/' . $fileName;
+    }
+
+    #[Route('/server/{serverId}/room/{roomId}/messages', name: 'app_room_messages_page', methods: ['GET'])]
+    public function roomMessagesPage(int $serverId, int $roomId, EntityManagerInterface $em): Response
+    {
+        $room = $em->getRepository(ServerRoom::class)->find($roomId);
+
+        if (!$room || $room->getServer()->getId() !== $serverId) {
+            $this->addFlash('error', 'Room not found or does not belong to this server');
+            return $this->redirectToRoute('app_home');
+        }
+
+        $messages = $em->getRepository(Message::class)->findBy(
+            ['room' => $room],
+            ['createdAt' => 'ASC']
+        );
+
+        return $this->render('server/rooms_join.html.twig', [
+            'server'   => $room->getServer(),
+            'room'     => $room,
+            'messages' => $messages,
+             'selectedRoom' => $selectedRoom ?? null,
+        ]);
+    }
 } 

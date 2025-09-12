@@ -1,67 +1,215 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Add Friends{% endblock %}
+{% block title %}Add Friends - Connect & Grow Your Network{% endblock %}
 
 {% block body %}
 {{ parent() }}
 
+<!-- Select2 CSS & JS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 <div class="add-friends-page">
-    <h1>Add Friends</h1>
 
-    {% for flash_message in app.flashes('success') %}
-        <div class="flash-message-success">{{ flash_message }}</div>
-    {% endfor %}
-    {% for flash_message in app.flashes('error') %}
-        <div class="flash-message-error">{{ flash_message }}</div>
-    {% endfor %}
-    {% for flash_message in app.flashes('info') %}
-        <div class="flash-message-info">{{ flash_message }}</div>
-    {% endfor %}
-
-    <!-- ✅ fixed: name="friend" not friends[] -->
-    <form action="{{ path('friends_submit') }}" method="POST">
-        <label for="friend">Select Friend</label>
-        <select id="friend" name="friend" style="width: 100%"></select>
-
-        <div class="button-group">
-            <button type="submit" class="btn-add-friend" id="add-friend-button">Add Friend</button>
-            <button type="button" id="view-profile">View Profile</button>
+    <!-- Navigation Tabs -->
+    <div class="friends-nav-tabs">
+        <div class="tabs-container">
+            <a href="#" class="tab active">
+                <i class="fas fa-user-plus"></i>
+                <span>Add Friends</span>
+            </a>
+            <a href="#" class="tab">
+                <i class="fas fa-users"></i>
+                <span>My Friends</span>
+            </a>
+            <a href="#" class="tab">
+                <i class="fas fa-user-clock"></i>
+                <span>Friend Requests</span>
+            </a>
+            <a href="#" class="tab">
+                <i class="fas fa-search"></i>
+                <span>Discover</span>
+            </a>
         </div>
-    </form>
+    </div>
 
-    {# <h2>My Friends</h2>
-    <table class="friends-table">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>My</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for friendship in friends %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-<td>{{ friendship.friend.name }}</td>
-<td>{{ friendship.friend.email }}</td>
-                </tr>
-            {% else %}
-                <tr>
-                    <td colspan="3">No friends added yet.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table> #}
+    <!-- Main Content -->
+    <div class="friends-content-container">
+        <!-- Left Sidebar -->
+        <div class="friends-sidebar">
+            <div class="sidebar-card">
+                <h3><i class="fas fa-chart-line"></i> Friends Stats</h3>
+                <div class="stat-item">
+                    <span class="stat-value">127</span>
+                    <span class="stat-label">Total Friends</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">12</span>
+                    <span class="stat-label">Requests Pending</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">5</span>
+                    <span class="stat-label">New This Week</span>
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <button class="quick-action-btn">
+                    <i class="fas fa-link"></i>
+                    <span>Invite via Link</span>
+                </button>
+                <button class="quick-action-btn">
+                    <i class="fas fa-envelope"></i>
+                    <span>Invite via Email</span>
+                </button>
+                <button class="quick-action-btn">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Suggest Friends</span>
+                </button>
+            </div>
+
+            <div class="sidebar-card">
+                <h3><i class="fas fa-user-friends"></i> Recently Added</h3>
+                <div class="recent-friend">
+                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Friend">
+                    <div class="friend-info">
+                        <span class="friend-name">Sarah Johnson</span>
+                        <span class="friend-mutual">15 mutual friends</span>
+                    </div>
+                </div>
+                <div class="recent-friend">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Friend">
+                    <div class="friend-info">
+                        <span class="friend-name">Michael Chen</span>
+                        <span class="friend-mutual">8 mutual friends</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="friends-main-content">
+            <!-- Banner -->
+            <div class="friends-banner">
+                <div class="banner-content">
+                    <div class="banner-text">
+                        <h1>Expand Your Network</h1>
+                        <p>Connect with amazing people and grow your social circle. Every friend brings new opportunities!</p>
+                        <div class="banner-stats">
+                            <div class="stat">
+                                <span class="number">2.4M+</span>
+                                <span class="label">Active Users</span>
+                            </div>
+                            <div class="stat">
+                                <span class="number">98%</span>
+                                <span class="label">Satisfaction Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="banner-image">
+                        <img src="https://cdn-icons-png.flaticon.com/512/456/456212.png" alt="Friends Icon">
+                        <div class="floating-icons">
+                            <i class="fas fa-comment"></i>
+                            <i class="fas fa-heart"></i>
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash messages -->
+            <div class="flash-messages-container">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="flash-message flash-{{ type }}">
+                            <i class="fas fa-{{ type == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+                            <span>{{ message }}</span>
+                            <button class="flash-close"><i class="fas fa-times"></i></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="form-header">
+                    <h2><i class="fas fa-user-plus"></i> Add New Friend</h2>
+                    <p>Search for users by name, email, or username</p>
+                </div>
+
+                <form action="{{ path('friends_submit') }}" method="POST">
+                    <div class="form-group">
+                        <label for="friend">
+                            <i class="fas fa-search"></i>
+                            Select a Friend
+                        </label>
+                        
+                        <div class="friend-select-box">
+                            <div class="avatar-container">
+                                <img id="friend-avatar" src="{{ asset('image/af97fb10fd6a7e7479d2a3a9ee5713b7.jpg') }}" alt="Friend Avatar" class="friend-avatar">
+                                <div class="avatar-status"></div>
+                            </div>
+                            <select id="friend" name="friend" style="width: 100%"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-tips">
+                        <h4><i class="fas fa-lightbulb"></i> Tips for finding friends:</h4>
+                        <ul>
+                            <li>Search by full name, username, or email address</li>
+                            <li>Check out the "Discover" tab to find people with similar interests</li>
+                            <li>Import contacts from your email or social media accounts</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-add-friend">
+                            <i class="fas fa-user-plus"></i>
+                            Send Friend Request
+                        </button>
+                        <button type="button" id="view-profile" class="btn btn-view-profile">
+                            <i class="fas fa-user-circle"></i>
+                            View Profile
+                        </button>
+                        <button type="button" id="send-message" class="btn btn-send-message">
+                            <i class="fas fa-comment"></i>
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Suggested Friends Section -->
+            <div class="suggested-friends">
+                            <h2><i class="fas fa-user-friends"></i>Last 3 Registered Users</h2>
+
+<div class="last-users">
+    <div class="user-list">
+        {% for u in suggestedUsers %}
+            <div class="user-card">
+                <img src="{{ u.image ? '/image/' ~ u.image : asset('image/af97fb10fd6a7e7479d2a3a9ee5713b7.jpg') }}" 
+                     alt="{{ u.name }}" class="user-avatar">
+                <p>{{ u.name }}</p>
+            </div>
+        {% else %}
+            <p>No users found ????.</p>
+        {% endfor %}
+    </div>
 </div>
 
+
+
+
+<!-- JavaScript -->
 <script>
 $(document).ready(function() {
     $('#friend').select2({
-        placeholder: 'Type to search friends...',
+        placeholder: 'Type to search for friends...',
         ajax: {
             url: '{{ path('friends_search') }}',
             dataType: 'json',
@@ -74,267 +222,977 @@ $(document).ready(function() {
             },
             cache: true
         },
-        minimumInputLength: 1
+        minimumInputLength: 1,
+        templateResult: formatUser,
+        templateSelection: formatUserSelection
     });
 
-    $('#view-profile').on('click', function() {
-        let userId = $('#friend').val(); // ✅ now single value
+    function formatUser(user) {
+        if (!user.id) return user.text;
+        return $(`
+            <div class="user-option">
+                <img src="${user.image || 'https://via.placeholder.com/40'}" class="user-option-img" />
+                <div class="user-option-info">
+                    <span class="user-option-name">${user.text}</span>
+                    <span class="user-option-details">${user.details || 'Active recently'}</span>
+                </div>
+            </div>
+        `);
+    }
 
+    function formatUserSelection(user) {
+        if (!user.id) return user.text;
+        $("#friend-avatar").attr("src", user.image || "https://via.placeholder.com/60");
+        $("#friend-avatar").addClass("selected");
+        return user.text;
+    }
+
+    $('#view-profile').on('click', function() {
+        let userId = $('#friend').val();
         if (!userId) {
             alert('Please select a user first!');
             return;
         }
-
         window.location.href = '/user/profile/' + encodeURIComponent(userId);
     });
+
+    $('#send-message').on('click', function() {
+        let userId = $('#friend').val();
+        if (!userId) {
+            alert('Please select a user first!');
+            return;
+        }
+        alert('Message feature would open for user: ' + userId);
+        // Implementation for messaging would go here
+    });
+
+    // Close flash messages
+    $('.flash-close').on('click', function() {
+        $(this).closest('.flash-message').fadeOut(300, function() {
+            $(this).remove();
+        });
+    });
+
+    // Auto-hide success messages after 5 seconds
+    setTimeout(function() {
+        $('.flash-success').fadeOut(1000, function() {
+            $(this).remove();
+        });
+    }, 5000);
+
+    // Handle adding friends from suggestions
+    document.querySelectorAll('.add-friend-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const button = this;
+            
+            // Show loading state
+            button.classList.add('loading');
+            button.innerHTML = '<i class="fas fa-spinner"></i>';
+            
+            // Send AJAX request to add friend
+            fetch('{{ path('friends_ajax_add', {'id': 'USER_ID'}) }}'.replace('USER_ID', userId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showFlashMessage(data.message, 'success');
+                    // Update button state
+                    button.classList.remove('loading');
+                    button.innerHTML = '<i class="fas fa-check"></i>';
+                    button.disabled = true;
+                } else {
+                    showFlashMessage(data.message, 'error');
+                    // Reset button
+                    button.classList.remove('loading');
+                    button.innerHTML = '<i class="fas fa-user-plus"></i>';
+                }
+            })
+            .catch(error => {
+                showFlashMessage('Error sending friend request', 'error');
+                // Reset button
+                button.classList.remove('loading');
+                button.innerHTML = '<i class="fas fa-user-plus"></i>';
+            });
+        });
+    });
+
+    // Handle removing suggestions
+    document.querySelectorAll('.remove-suggestion-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const card = this.closest('.suggested-card');
+            
+            // Send AJAX request to hide this suggestion
+            fetch('{{ path('friends_hide_suggestion', {'id': 'USER_ID'}) }}'.replace('USER_ID', userId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the card with animation
+                    card.style.transition = 'all 0.3s ease';
+                    card.style.opacity = '0';
+                    card.style.height = '0';
+                    setTimeout(() => {
+                        card.remove();
+                    }, 300);
+                }
+            });
+        });
+    });
+
+    // Function to show flash messages
+    function showFlashMessage(message, type) {
+        const flashContainer = document.querySelector('.flash-messages-container');
+        const flashMessage = document.createElement('div');
+        flashMessage.className = `flash-message flash-${type}`;
+        flashMessage.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+            <button class="flash-close"><i class="fas fa-times"></i></button>
+        `;
+        flashContainer.appendChild(flashMessage);
+        
+        // Add close functionality
+        flashMessage.querySelector('.flash-close').addEventListener('click', function() {
+            flashMessage.remove();
+        });
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (flashMessage.parentNode) {
+                flashMessage.remove();
+            }
+        }, 5000);
+    }
 });
 </script>
 
+<!-- CSS -->
 <style>
+/* Base Body */
+body {
+    background-color: #0d0d12;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(31, 6, 60, 0.4) 0%, transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(41, 16, 76, 0.4) 0%, transparent 25%);
+}
+
+/* Page Container */
 .add-friends-page {
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    flex-grow: 1;
+    padding: 20px 30px;
+    max-width: 1400px;
+    margin: 30px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* Navigation Tabs */
+.friends-nav-tabs {
+    background: rgba(30, 30, 40, 0.8);
+    border-radius: 12px;
+    padding: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.tabs-container {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: #b0b0b0;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.tab:hover {
+    background: rgba(127, 0, 255, 0.1);
+    color: #d0d0d0;
+}
+
+.tab.active {
+    background: linear-gradient(45deg, #7f00ff, #5d00c7);
+    color: white;
+    box-shadow: 0 4px 10px rgba(127, 0, 255, 0.3);
+}
+
+/* Content Layout */
+.friends-content-container {
+    display: flex;
+    gap: 25px;
+}
+
+.friends-sidebar {
+    flex: 0 0 300px;
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-h1 {
-    text-align: center;
-    color: #ffffff;
-    font-size: 2.8rem;
-    margin-bottom: 20px;
-    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-    animation: fadeIn 0.8s ease-in-out;
+.friends-main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
 }
 
-.select2-container {
-    width: 100% !important;
-    margin-bottom: 20px;
+/* Sidebar Cards */
+.sidebar-card {
+    background: #1a1a24;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Single select style */
-.select2-container--default .select2-selection--single {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    color: #e0e0e0;
-    font-size: 1rem;
-    height: 44px;
+.sidebar-card h3 {
     display: flex;
     align-items: center;
-    box-shadow: 0 0 8px rgba(127, 0, 255, 0.2);
+    gap: 10px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #00ff9f;
+    font-size: 1.1rem;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-value {
+    font-weight: bold;
+    font-size: 1.3rem;
+    color: #7f00ff;
+}
+
+.stat-label {
+    color: #a0a0a0;
+    font-size: 0.9rem;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: rgba(127, 0, 255, 0.1);
+    border: 1px solid rgba(127, 0, 255, 0.2);
+    border-radius: 8px;
+    color: #d0d0d0;
+    cursor: pointer;
     transition: all 0.3s ease;
 }
 
-.select2-container--default .select2-selection--single:hover,
-.select2-container--default .select2-selection--single:focus {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: #7f00ff;
-    box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
+.quick-action-btn:hover {
+    background: rgba(127, 0, 255, 0.2);
+    transform: translateY(-2px);
 }
 
-.select2-container--default .select2-selection--single .select2-selection__rendered {
+.quick-action-btn:last-child {
+    margin-bottom: 0;
+}
+
+.recent-friend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.recent-friend:last-child {
+    border-bottom: none;
+}
+
+.recent-friend img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #00ff9f;
+}
+
+.friend-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.friend-name {
+    font-weight: 500;
     color: #e0e0e0;
-    line-height: 42px;
-    padding-left: 12px;
 }
 
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-    height: 42px;
+.friend-mutual {
+    font-size: 0.8rem;
+    color: #a0a0a0;
+}
+
+/* Banner */
+.friends-banner {
+    background: linear-gradient(135deg, #1a0933 0%, #2d1b4e 100%);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(127, 0, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.friends-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(127, 0, 255, 0.1) 0%, transparent 70%);
+}
+
+.banner-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.banner-text h1 {
+    font-size: 2.5rem;
+    margin: 0 0 15px 0;
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+}
+
+.banner-text p {
+    font-size: 1.1rem;
+    color: #c0c0c0;
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.banner-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.banner-stats .stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.banner-stats .number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #00ff9f;
+}
+
+.banner-stats .label {
+    font-size: 0.9rem;
+    color: #a0a0a0;
+}
+
+.banner-image {
+    position: relative;
+}
+
+.banner-image img {
+    width: 150px;
+    filter: drop-shadow(0 0 20px rgba(127, 0, 255, 0.5));
+    animation: float 4s ease-in-out infinite;
+}
+
+.floating-icons {
+    position: absolute;
+}
+
+.floating-icons i {
+    position: absolute;
+    color: #7f00ff;
+    font-size: 1.2rem;
+    animation: floatAround 6s infinite linear;
+}
+
+.floating-icons i:nth-child(1) {
+    top: -20px;
+    left: -10px;
+    animation-delay: 0s;
+}
+
+.floating-icons i:nth-child(2) {
+    top: 10px;
+    right: -15px;
+    animation-delay: 2s;
+}
+
+.floating-icons i:nth-child(3) {
+    bottom: -10px;
+    left: 0;
+    animation-delay: 4s;
+}
+
+/* Form Container */
+.form-container {
+    background: #1a1a24;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.form-header {
+    margin-bottom: 25px;
+}
+
+.form-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px 0;
+    color: #ffffff;
+    font-size: 1.5rem;
+}
+
+.form-header p {
+    color: #a0a0a0;
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-weight: 500;
+    color: #00ff9f;
+    font-size: 1rem;
+}
+
+/* Avatar & Select2 Box */
+.friend-select-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.avatar-container {
+    position: relative;
+}
+
+.friend-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 3px solid #7f00ff;
+    object-fit: cover;
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transition: all 0.3s ease;
+}
+
+.friend-avatar:hover, .friend-avatar.selected {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px #00ff9f, 0 0 40px #7f00ff;
+}
+
+.avatar-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #00ff9f;
+    border: 2px solid #1a1a24;
+    box-shadow: 0 0 5px rgba(0, 255, 159, 0.8);
+}
+
+/* Select2 Custom Styles */
+.select2-container .select2-selection--single {
+    height: 50px;
+    border-radius: 10px;
+    background-color: #232330;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 1rem;
+    color: #e0e0e0;
+    padding: 10px;
+    transition: all 0.3s ease;
+}
+
+.select2-container--open .select2-selection--single {
+    border-color: #00ff9f;
+    box-shadow: 0 0 15px rgba(0, 255, 159, 0.3);
+}
+
+.select2-container .select2-selection__rendered { 
+    line-height: 30px; 
+    padding-left: 15px;
+}
+
+.select2-container .select2-selection__arrow { 
+    height: 48px; 
     right: 10px;
 }
 
-.select2-container--default .select2-search--dropdown .select2-search__field {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
-    color: #e0e0e0;
-    padding: 6px;
-}
-
-.select2-container--default .select2-results > .select2-results__options {
-    background: rgba(0, 0, 0, 0.8);
-    border-radius: 8px;
-    box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
-}
-
-.select2-container--default .select2-results__option {
-    padding: 10px 12px;
-    color: #e0e0e0;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.select2-container--default .select2-results__option--highlighted[aria-selected] {
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    color: white;
-}
-
-h2 {
-    color: #ffffff;
-    font-size: 1.8rem;
-    margin-bottom: 15px;
-    text-shadow: 0 0 5px #7f00ff;
-}
-
-form {
-    max-width: 600px;
-    margin: 0 auto;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    padding: 40px;
-    border-radius: 16px;
+.select2-container .select2-dropdown {
+    background-color: #232330;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
-    animation: fadeIn 0.8s ease-in-out;
+    border-radius: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
 }
 
-label {
-    display: block;
-    margin-bottom: 10px;
-    font-weight: 700;
+.select2-results__option {
+    padding: 12px 15px;
+    font-size: 1rem;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.select2-results__option:last-child {
+    border-bottom: none;
+}
+
+.select2-results__option--highlighted {
+    background-color: rgba(127, 0, 255, 0.2);
     color: #00ff9f;
-    font-size: 1.1rem;
 }
 
-.button-group {
+.select2-results__option--selected {
+    background-color: rgba(0, 255, 159, 0.1);
+    color: #00ff9f;
+}
+
+/* Option with avatar */
+.user-option { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+}
+
+.user-option-img { 
+    width: 40px; 
+    height: 40px; 
+    border-radius: 50%; 
+    object-fit: cover; 
+    border: 2px solid #00ff9f; 
+}
+
+.user-option-info {
     display: flex;
-    gap: 10px;
-    margin-top: 20px;
+    flex-direction: column;
 }
 
-button {
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    color: #ffffff;
-    padding: 16px 28px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1.1rem;
-    cursor: pointer;
-    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
-    transition: all 0.4s ease;
-    flex: 1;
-    animation: pulseGlow 2s infinite;
-}
-
-button:hover {
-    background: linear-gradient(135deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 30px rgba(127, 0, 255, 0.7);
-    transform: scale(1.05);
-}
-
-.friends-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 25px rgba(127, 0, 255, 0.3);
-    animation: fadeIn 0.8s ease-in-out;
-}
-
-.friends-table th,
-.friends-table td {
-    padding: 15px;
-    text-align: left;
+.user-option-name {
+    font-weight: 500;
     color: #e0e0e0;
+}
+
+.user-option-details {
+    font-size: 0.8rem;
+    color: #a0a0a0;
+}
+
+/* Form Tips */
+.form-tips {
+    background: rgba(0, 255, 159, 0.05);
+    border-left: 4px solid #00ff9f;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 25px 0;
+}
+
+.form-tips h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px 0;
+    color: #00ff9f;
     font-size: 1rem;
 }
 
-.friends-table th {
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
+.form-tips ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #b0b0b0;
+}
+
+.form-tips li {
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.form-tips li:last-child {
+    margin-bottom: 0;
+}
+
+/* Buttons */
+.button-group { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+    margin-top: 25px; 
+}
+
+.btn { 
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px; 
+    border: none; 
+    border-radius: 10px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    font-size: 0.95rem;
+}
+
+.btn-add-friend { 
+    background: linear-gradient(45deg,#00ff9f,#00cc7a); 
+    color: #121212; 
+    box-shadow: 0 5px 15px rgba(0,255,159,0.3); 
+}
+
+.btn-add-friend:hover { 
+    background: linear-gradient(45deg,#00cc7a,#00ff9f); 
+    box-shadow:0 7px 20px rgba(0,255,159,0.5); 
+    transform: translateY(-2px); 
+}
+
+.btn-view-profile { 
+    background: linear-gradient(45deg,#7f00ff,#5d00c7); 
+    color: white; 
+    box-shadow:0 5px 15px rgba(127,0,255,0.3); 
+}
+
+.btn-view-profile:hover { 
+    background: linear-gradient(45deg,#5d00c7,#7f00ff); 
+    box-shadow:0 7px 20px rgba(127,0,255,0.5); 
+    transform: translateY(-2px); 
+}
+
+.btn-send-message {
+    background: linear-gradient(45deg,#ff6b6b,#ff8e8e); 
+    color: white; 
+    box-shadow:0 5px 15px rgba(255,107,107,0.3); 
+}
+
+.btn-send-message:hover { 
+    background: linear-gradient(45deg,#ff8e8e,#ff6b6b); 
+    box-shadow:0 7px 20px rgba(255,107,107,0.5); 
+    transform: translateY(-2px); 
+}
+
+/* Flash Messages */
+.flash-messages-container { 
+    position: fixed; 
+    top: 20px; 
+    right: 20px; 
+    z-index: 1000; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+}
+
+.flash-message { 
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px; 
+    border-radius: 10px; 
+    font-weight: 500; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+    border-left: 4px solid;
+    animation: slideInRight 0.5s ease-out;
+    min-width: 300px;
+}
+
+.flash-success { 
+    background-color:#1a2f26;
+    color:#00ff9f;
+    border-left-color:#00ff9f; 
+}
+
+.flash-error { 
+    background-color:#3b1c1c;
+    color:#ff5757;
+    border-left-color:#ff5757; 
+}
+
+.flash-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+}
+
+.flash-close:hover {
+    opacity: 1;
+}
+
+/* Suggested Friends */
+.suggested-friends {
+    background: #1a1a24;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.suggested-friends h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 25px 0;
     color: #ffffff;
-    font-weight: 700;
+    font-size: 1.5rem;
 }
 
-.friends-table td {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+.suggested-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
 }
 
-.friends-table tr:hover {
-    background: rgba(127, 0, 255, 0.1);
+.suggested-card {
+    background: #232330;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.flash-message-success {
-    color: #00ff9f;
-    text-align: center;
-    margin-bottom: 20px;
+.suggested-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+}
+
+.suggested-header {
+    position: relative;
+    height: 100px;
+    background: linear-gradient(45deg, #7f00ff, #5d00c7);
+}
+
+.suggested-header img {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #232330;
+    bottom: -35px;
+    left: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.suggested-actions {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.suggested-body {
+    padding: 50px 20px 20px 20px;
+}
+
+.suggested-body h4 {
+    margin: 0 0 5px 0;
+    color: #e0e0e0;
     font-size: 1.1rem;
-    background: rgba(0, 255, 159, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 255, 159, 0.3);
 }
 
-.flash-message-error {
-    color: #ff4b2b;
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.1rem;
-    background: rgba(255, 75, 43, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(255, 75, 43, 0.3);
+.suggested-body p {
+    margin: 0 0 15px 0;
+    color: #a0a0a0;
+    font-size: 0.9rem;
 }
 
-.flash-message-info {
-    color: #ffcc00;
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.1rem;
-    background: rgba(255, 204, 0, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+.mutual-friends {
+    display: flex;
+    align-items: center;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+.mutual-friends img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #232330;
+    margin-right: -10px;
 }
 
-@keyframes pulseGlow {
-    0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-    50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
-    100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
+.mutual-friends span {
+    margin-left: 15px;
+    font-size: 0.8rem;
+    color: #a0a0a0;
 }
 
-@media (max-width: 576px) {
+/* Animations */
+@keyframes fadeIn { 
+    from{opacity:0; transform:translateY(-20px);} 
+    to{opacity:1; transform:translateY(0);} 
+}
+
+@keyframes slideIn { 
+    from{opacity:0; transform:translateY(20px);} 
+    to{opacity:1; transform:translateY(0);} 
+}
+
+@keyframes slideInRight { 
+    from{opacity:0; transform:translateX(100%);} 
+    to{opacity:1; transform:translateX(0);} 
+}
+
+@keyframes float { 
+    0%,100%{transform:translateY(0);} 
+    50%{transform:translateY(-8px);} 
+}
+
+@keyframes floatAround {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(5px, -5px) rotate(5deg); }
+    50% { transform: translate(0, -10px) rotate(0deg); }
+    75% { transform: translate(-5px, -5px) rotate(-5deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .friends-content-container {
+        flex-direction: column;
+    }
+    
+    .friends-sidebar {
+        flex: 1;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .friends-sidebar > * {
+        flex: 1;
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 768px) {
     .add-friends-page {
         padding: 15px;
     }
-
-    form {
-        padding: 20px;
+    
+    .tabs-container {
+        flex-wrap: wrap;
     }
-
-    h1 {
-        font-size: 2.2rem;
+    
+    .banner-content {
+        flex-direction: column;
+        text-align: center;
     }
-
-    h2 {
-        font-size: 1.5rem;
+    
+    .banner-text {
+        margin-bottom: 30px;
     }
-
-    button {
-        padding: 12px 20px;
-        font-size: 1rem;
+    
+    .banner-stats {
+        justify-content: center;
     }
-
+    
+    .friend-select-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
     .button-group {
         flex-direction: column;
     }
+    
+    .suggested-grid {
+        grid-template-columns: 1fr;
+    }
+}
 
-    .friends-table th,
-    .friends-table td {
-        padding: 10px;
-        font-size: 0.9rem;
+@media (max-width: 480px) {
+    .friends-banner {
+        padding: 20px;
+    }
+    
+    .banner-text h1 {
+        font-size: 2rem;
+    }
+    
+    .form-container, .suggested-friends {
+        padding: 20px;
+    }
+    
+    .flash-messages-container {
+        left: 20px;
+        right: 20px;
+    }
+    
+    .flash-message {
+        min-width: auto;
+        width: 100%;
     }
 }
 </style>
+
 {% endblock %}

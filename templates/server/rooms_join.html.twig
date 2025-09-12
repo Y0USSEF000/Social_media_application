@@ -1,347 +1,453 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Rooms - {{ server.name }}{% endblock %}
-
 {% block body %}
-<div class="server-header">
-    <h1 class="neon-text">Server: {{ server.name }}</h1>
-</div>
-
-{% for label, messages in app.flashes %}
-    {% for message in messages %}
-        <div class="alert alert-{{ label }}">{{ message }}</div>
-    {% endfor %}
-{% endfor %}
-
-<div class="rooms-container">
-    <div class="room-list">
-        <h3 class="neon-subtext">Rooms</h3>
-        {% for room in rooms %}
-            <div class="room-item" data-room-id="{{ room.id }}">
-                <strong>{{ room.name }}</strong>
-                {% if room.purpose %}
-                    <div class="purpose">{{ room.purpose }}</div>
-                {% endif %}
+<!-- Navbar -->
+<nav class="top-navbar">
+    <div class="navbar-left">
+        <span class="brand">{{ server.name }}</span>
+    </div>
+    <div class="navbar-right">
+        <div class="nav-item dropdown">
+            <button class="dropdown-btn">
+                Pages <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu">
+                <div class="page-circle" title="Dashboard" href="{{ path('app_page1') }}">D</div>
+                <div class="page-circle" title="All Servers">A</div>
+                <div class="page-circle" title="Profile">P</div>
+                <div class="page-circle" title="Support">S</div>
+                <div class="page-circle" title="Your Servers">Y</div>
             </div>
-        {% else %}
-            <p class="no-rooms">No rooms available.</p>
+        </div>
+    </div>
+</nav>
+
+<!-- Chat & Rooms -->
+<div class="chat-page">
+    <!-- Rooms Sidebar -->
+    <div class="rooms-sidebar">
+        {% for room in rooms %}
+            <a href="{{ path('app_server_rooms_users', {'serverId': server.id, 'roomId': room.id}) }}"
+               class="room-circle {% if selectedRoom and selectedRoom.id == room.id %}active{% endif %}"
+               title="{{ room.name }}">
+            </a>
         {% endfor %}
+        {% if rooms is empty %}
+            <p class="no-rooms">No rooms available</p>
+        {% endif %}
     </div>
 
-    <div class="chat-container">
-        <h3 class="neon-subtext">Conversation</h3>
-        <div class="messages" id="messages">
+    <!-- Chat Main Area -->
+    <div class="chat-main">
+        {% if selectedRoom %}
+        <div class="chat-header">
+            <span class="room-title"># {{ selectedRoom.name }}</span>
+        </div>
+
+        <div class="messages-container" id="messages">
             {% if messages is not empty %}
                 {% for message in messages %}
-                    <div class="message-wrapper {% if message.user.id == app.session.get('user_id') %}own{% endif %}">
-                        <img src="{{ asset('image/' ~ message.user.image) }}" class="profile-pic" alt="Profile">
-                        <div class="message-bubble">
-                            <div class="message-header">
-                                <span class="username">{{ message.user.name }}</span>
-                                <span class="timestamp">{{ message.createdAt|date('H:i') }}</span>
+                    <div class="message-wrapper {% if app.session.get('user_id') == message.user.id %}own{% endif %}">
+                        <div class="message-avatar">
+                            <img src="{{ asset(message.user.image ? 'image/' ~ message.user.image : 'images/default-avatar.png') }}" alt="Profile">
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <span class="message-text">{{ message.content }}</span>
                             </div>
-                            <div class="message-content">{{ message.content }}</div>
+                            <span class="message-time">{{ message.createdAt|date('H:i') }}</span>
                         </div>
                     </div>
                 {% endfor %}
             {% else %}
-                <p class="no-messages">No messages yet.</p>
+                <div class="empty-state">
+                    <p>No messages yet. Start chatting!</p>
+                </div>
             {% endif %}
         </div>
 
-       <form method="POST" action="{{ path('app_send_message_user', {'serverId': server.id }) }}" 
-      class="chat-input" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf_token" value="{{ csrf_token('send_message_' ~ server.id) }}">
-    <input type="hidden" name="room_id" id="room_id">
-
-    <input type="text" name="message" placeholder="Write a message..." class="form-input">
-
-    <!-- Media select button -->
-    <div class="media-select-container">
-        <button type="button" class="media-btn">
-            <i class="bi bi-paperclip"></i>
-        </button>
-        <div class="media-options">
-            <label>
-                <i class="bi bi-image"></i> Image
-                <input type="file" name="image" accept="image/*" hidden>
-            </label>
-            <label>
-                <i class="bi bi-camera-video"></i> Video
-                <input type="file" name="video" accept="video/*" hidden>
-            </label>
+        <div class="message-input-container">
+            <form method="POST" action="{{ path('app_send_message_user', {'serverId': server.id}) }}" class="message-input-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('send_message_' ~ server.id) }}">
+                <input type="hidden" name="room_id" value="{{ selectedRoom.id }}">
+                <input type="text" name="message" placeholder="Type a message..." class="message-input" required>
+                <button type="submit" class="send-btn">Send</button>
+            </form>
         </div>
-    </div>
-
-    <button type="submit" class="action-btn">
-        <i class="bi bi-send"></i>
-    </button>
-</form>
+        {% else %}
+        <div class="welcome-state">
+            <p>Select a room to start chatting</p>
+        </div>
+        {% endif %}
     </div>
 </div>
 
 <style>
+:root {
+    --server-color: {{ server.color ?? '#0095f6' }};
+    --bg-dark: #1a1a1a;
+    --bg-darker: #121212;
+    --text-light: #f0f0f0;
+    --text-muted: #aaa;
+    --border-light: rgba(255,255,255,0.1);
+}
+
+/* General */
 body {
-    background: #121212;
-    font-family: 'Inter', sans-serif;
-    color: #e0e0e0;
+    background: var(--bg-dark);
+    color: var(--text-light);
     margin: 0;
-    overflow-x: hidden;
+    font-family: Arial, sans-serif;
 }
 
-.server-header {
-    text-align: center;
-    margin: 30px 0;
-}
-
-.neon-text {
-    font-size: 36px;
-    color: #ffffff;
-    text-shadow: 0 0 5px #ff007f, 0 0 10px #ff007f, 0 0 20px #ff007f;
-}
-
-.neon-subtext {
-    font-size: 20px;
-    color: #ff69b4;
-    text-shadow: 0 0 5px rgba(255,105,180,0.5);
-    margin-bottom: 15px;
-}
-
-.rooms-container {
-    display: flex;
-    gap: 20px;
-    max-width: 1100px;
-    margin: 0 auto;
-    height: 600px;
-    padding: 0 20px;
-}
-
-.room-list {
-    flex: 1;
-    background: #1e1e1e;
-    padding: 15px;
-    border-radius: 12px;
-    overflow-y: auto;
-}
-
-.media-select-container {
-    position: relative;
-}
-
-.media-btn {
-    background: #2a2a2a;
-    border: none;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    margin-right: 5px;
-    transition: 0.3s;
-}
-
-.media-btn:hover {
-    background: #ff69b4;
-}
-
-.media-options {
-    position: absolute;
-    bottom: 45px;
-    left: 0;
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    background: #1e1e1e;
-    padding: 10px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(255,105,180,0.5);
-    z-index: 100;
-}
-
-.media-options label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    color: #fff;
-    font-size: 14px;
-}
-
-.media-options label:hover {
-    color: #ff69b4;
-}
-
-/* Show options when active */
-.media-select-container.active .media-options {
-    display: flex;
-}
-
-.room-item {
-    padding: 12px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.room-item:hover {
-    background: #2a2a2a;
-}
-
-.room-item.active {
-    background: #ff69b4;
-    color: #fff;
-}
-
-.chat-container {
-    flex: 2;
-    display: flex;
-    flex-direction: column;
-    background: #1e1e1e;
-    border-radius: 12px;
-    padding: 15px;
-    overflow: hidden;
-}
-
-.messages {
-    flex: 1;
-    overflow-y: auto;
-    padding-right: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.message-wrapper {
-    display: flex;
-    gap: 10px;
-    align-items: flex-end;
-}
-
-.message-wrapper.own {
-    flex-direction: row-reverse;
-}
-
-.profile-pic {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.message-bubble {
-    max-width: 70%;
-    background: #2a2a2a;
-    padding: 10px 15px;
-    border-radius: 18px;
-    position: relative;
-    color: #fff;
-    word-wrap: break-word;
-}
-
-.message-wrapper.own .message-bubble {
-    background: #ff69b4;
-    color: #fff;
-}
-
-.message-header {
+/* Navbar */
+.top-navbar {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
-    margin-bottom: 4px;
-    opacity: 0.7;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--border-light);
 }
-
-.username {
+.brand {
     font-weight: bold;
+    font-size: 18px;
+    color: var(--server-color);
+    text-shadow: 0 0 8px var(--server-color);
 }
 
-.timestamp {
-    font-style: italic;
-}
-
-.message-content {
-    font-size: 0.95rem;
-    line-height: 1.4;
-}
-
-.chat-input {
+/* Chat Layout */
+.chat-page {
     display: flex;
-    gap: 10px;
-    margin-top: 10px;
+    height: calc(100vh - 50px);
 }
 
-.form-input {
-    flex: 1;
-    padding: 10px 15px;
-    border-radius: 20px;
-    border: none;
-    background: #2a2a2a;
-    color: #fff;
+/* Sidebar */
+.rooms-sidebar {
+    width: 80px;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--border-light);
+    background: var(--bg-dark);
 }
-
-.form-input:focus {
-    outline: none;
-    box-shadow: 0 0 10px #ff69b4;
-}
-
-.action-btn {
-    background: #ff69b4;
-    border: none;
+.room-circle {
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: 0.3s;
+}
+.room-circle.active,
+.room-circle:hover {
+    background: var(--server-color);
+    box-shadow: 0 0 10px var(--server-color);
+}
+
+/* Chat Main */
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-darker);
+}
+.chat-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: bold;
+    font-size: 16px;
+    color: var(--server-color);
+}
+
+/* Messages */
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.message-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 70%;
+}
+.message-wrapper.own {
+    margin-left: auto;
+    flex-direction: row-reverse;
+}
+.message-avatar img {
     width: 40px;
     height: 40px;
+    border-radius: 50%;
+}
+.message-content {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+}
+.message-bubble {
+    padding: 10px 15px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-light);
+    word-break: break-word;
+}
+.message-wrapper.own .message-bubble {
+    background: var(--server-color);
     color: #fff;
+}
+.message-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    align-self: flex-end;
+}
+
+/* Input */
+.message-input-container {
+    padding: 15px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+}
+.message-input-form {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+}
+.message-input {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-light);
+}
+.send-btn {
+    padding: 12px 20px;
+    border-radius: 20px;
+    border: none;
+    background: var(--server-color);
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.send-btn:hover {
+    box-shadow: 0 0 12px var(--server-color);
+}
+
+/* States */
+.empty-state, .welcome-state {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: 0.3s;
+    flex: 1;
+    color: var(--text-muted);
+    font-style: italic;
+}
+.top-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--border-light);
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
-.action-btn:hover {
-    background: #ff1493;
+.brand {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--server-color);
+    text-shadow: 0 0 8px var(--server-color);
+}
+
+/* Dropdown Button */
+.dropdown-btn {
+    background: rgba(255,255,255,0.05);
+    border: none;
+    color: var(--text-light);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s ease;
+}
+.dropdown-btn:hover {
+    background: var(--server-color);
+    color: #fff;
+    box-shadow: 0 0 10px var(--server-color);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    background: var(--bg-darker);
+    border: 1px solid var(--border-light);
+    padding: 12px;
+    border-radius: 12px;
+    display: none;
+    flex-direction: row;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* Dropdown hover effect */
+.nav-item:hover .dropdown-menu {
+    display: flex;
+}
+
+/* Page buttons */
+.page-circle {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    font-weight: bold;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.page-circle:hover {
+    background: var(--server-color);
+    color: #fff;
+    box-shadow: 0 0 15px var(--server-color), inset 0 0 8px rgba(255,255,255,0.2);
     transform: scale(1.1);
 }
 
-.no-messages, .no-rooms {
-    color: #888;
+/* Chat Layout */
+.chat-page {
+    display: flex;
+    height: calc(100vh - 50px);
+    width: 100%;
+}
+
+/* Sidebar */
+.rooms-sidebar {
+    width: 80px;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--border-light);
+    background: var(--bg-dark);
+    overflow-y: auto;
+}
+
+/* Scrollbar Styling */
+.rooms-sidebar::-webkit-scrollbar,
+.messages-container::-webkit-scrollbar {
+    width: 8px;
+}
+.rooms-sidebar::-webkit-scrollbar-track,
+.messages-container::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+.rooms-sidebar::-webkit-scrollbar-thumb,
+.messages-container::-webkit-scrollbar-thumb {
+    background: var(--server-color);
+    border-radius: 10px;
+}
+.rooms-sidebar::-webkit-scrollbar-thumb:hover,
+.messages-container::-webkit-scrollbar-thumb:hover {
+    background: #fff;
+    box-shadow: 0 0 8px var(--server-color);
+}
+
+/* Room Circles */
+.room-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: 0.3s;
+}
+.room-circle:hover,
+.room-circle.active {
+    background: var(--server-color);
+    box-shadow: 0 0 12px var(--server-color);
+}
+
+/* Chat Main */
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-darker);
+}
+
+/* Messages */
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+}
+.message-bubble {
+    padding: 10px 15px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-light);
+}
+.message-wrapper.own .message-bubble {
+    background: var(--server-color);
+    color: #fff;
+}
+
+/* Input */
+.message-input-form {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid var(--border-light);
+    background: var(--bg-dark);
+}
+.message-input {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-light);
+    outline: none;
+}
+.send-btn {
+    margin-left: 10px;
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    background: var(--server-color);
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.send-btn:hover {
+    box-shadow: 0 0 12px var(--server-color);
+}
+
+/* Empty States */
+.empty-state, .welcome-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    color: #aaa;
     font-style: italic;
-    text-align: center;
 }
 </style>
-
-<script>
-const roomItems = document.querySelectorAll('.room-item');
-const roomIdInput = document.getElementById('room_id');
-const messagesContainer = document.getElementById('messages');
-
-roomItems.forEach(item => {
-    item.addEventListener('click', () => {
-        roomIdInput.value = item.dataset.roomId;
-        roomItems.forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-
-        // Placeholder: fetch messages for selected room via AJAX
-        messagesContainer.innerHTML = '<p style="color:#888;">Loading messages...</p>';
-    });
-});
-
-if(roomItems.length > 0){
-    roomItems[0].classList.add('active');
-    roomIdInput.value = roomItems[0].dataset.roomId;
-
-    
-}
-
-const mediaBtn = document.querySelector('.media-btn');
-const mediaContainer = document.querySelector('.media-select-container');
-
-mediaBtn.addEventListener('click', () => {
-    mediaContainer.classList.toggle('active');
-});
-</script>
-
 {% endblock %}

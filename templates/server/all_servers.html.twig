@@ -3,374 +3,234 @@
 {% block title %}All Servers{% endblock %}
 
 {% block body %}
-    <div class='divnav'>
-        <h1 class='title'>𝙁𝙄𝙉𝘿 𝙔𝙊𝙐𝙍 𝘾𝙊𝙈𝙈𝙐𝙉𝙄𝙏𝙔</h1>
-        <h1 class='title3'>𝙊𝙉 𝙏𝙝𝙚 𝘿𝙖𝙩𝙞𝙣𝙜 𝙍𝙤𝙤𝙢𝙨</h1>
-        <h2 class='title2'>From gaming, to music, to learning, there's a place for you.</h2>
-    </div>
-    <div class="all-servers-page">
-        <div class="servers-grid">
-            {% for server in servers %}
-                <div class="server-card" data-index="{{ loop.index0 }}">
-                    {% if server.banner %}
-                        <div style="height: 140px; background-size: cover; background-position: center; background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
-                    {% else %}
-                        <div style="height: 140px; background: #ccc;"></div>
-                    {% endif %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
 
-                    <div class="server-content" style="background-color: {{ server.color }}">
-                        <div class="server-header">
-                            {% if server.image %}
-                                <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="Server Logo" class="server-image">
-                            {% else %}
-                                <div class="server-image-placeholder"></div>
-                            {% endif %}
-                            <h1 class="server-name">{{ server.name }}</h1>
-                        </div>
+<!-- Hero Section -->
+<div class="divnav">
+  <div class="hero-overlay"></div>
+  <div class="hero-text">
+      <h1 class="title">𝙁𝙄𝙉𝘿 𝙔𝙊𝙐𝙍 𝘾𝙊𝙈𝙈𝙐𝙉𝙄𝙏𝙔</h1>
+      <h1 class="title3">𝙊𝙉 𝙏𝙝𝙚 𝘿𝙖𝙩𝙞𝙣𝙜 𝙍𝙤𝙤𝙢𝙨</h1>
+      <h2 class="title2">From gaming, to music, to learning, there's a place for you.</h2>
+  </div>
+</div>
 
-                        <!-- Description -->
-                        <p class="server-description">{{ server.description ?: 'No description available' }}</p>
+<!-- Server List -->
+<div class="all-servers-page">
+  <div class="servers-grid">
+      {% for server in servers %}
+          <div class="server-card" style="--server-color: {{ server.color|default('#7f00ff') }};" data-index="{{ loop.index0 }}">
+              {% if server.banner %}
+                  <div class="server-banner" style="background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
+              {% else %}
+                  <div class="server-banner empty"></div>
+              {% endif %}
 
-                        <div class='status' >
-                            <span class="status-badge {{ server.status == 'online' ? 'status-online' : 'status-offline' }}">
-                                {{ server.status|capitalize }}
-                            </span>
-                        </div>
+              <div class="server-content">
+                  <div class="server-header">
+                      {% if server.image %}
+                          <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="Server Logo" class="server-image">
+                      {% else %}
+                          <div class="server-image-placeholder"></div>
+                      {% endif %}
+                      <h1 class="server-name">{{ server.name }}</h1>
+                  </div>
 
-                        <!-- Owner -->
-                        <p class="server-meta">👤 Owner: {{ server.owner.name ?? 'Unknown' }}</p>
+                  <p class="server-description">{{ server.description ?: 'No description available' }}</p>
 
-                        <!-- Created At -->
-                        <p class="server-meta">📅 Created: {{ server.createdAt ? server.createdAt|date('Y-m-d H:i') : 'N/A' }}</p>
+                  <div class="status">
+                      <span class="status-badge {{ server.status == 'online' ? 'status-online' : 'status-offline' }}">
+                          {{ server.status|capitalize }}
+                      </span>
+                  </div>
 
-                        <!-- Join Button -->
-                        {% if server.status != 'offline' and server.status != 'maintenance' %}
-                          {% if server.id in joinedServerIds %}
-    <a href="{{ path('app_server_rooms_users', {serverId: server.id}) }}" class="btn btn-success">Go to Chat</a>
-{% else %}
-    <a href="{{ path('app_join_server', {id: server.id}) }}" class="btn btn-primary">Join Server</a>
-{% endif %}
+                  <p class="server-meta">👤 Owner: {{ server.owner.name ?? 'Unknown' }}</p>
+                  <p class="server-meta">📅 Created: {{ server.createdAt ? server.createdAt|date('Y-m-d H:i') : 'N/A' }}</p>
 
-                        {% endif %}
-                    </div>
-                </div>
-            {% else %}
-                <p class="no-servers">No servers found.</p>
-            {% endfor %}
-        </div>
-    </div>
+                  {% if server.status != 'offline' and server.status != 'maintenance' %}
+                      {% if server.id in joinedServerIds %}
+                          <a href="{{ path('app_server_rooms_users', {serverId: server.id}) }}" class="join-btn">Go to Chat</a>
+                      {% else %}
+                          <a href="{{ path('app_join_server', {id: server.id}) }}" class="join-btn">Join Server</a>
+                      {% endif %}
+                  {% endif %}
+              </div>
+          </div>
+      {% else %}
+          <p class="no-servers">No servers found.</p>
+      {% endfor %}
+  </div>
+</div>
 
-    <style>
-        .all-servers-page {
-            padding: 20px;
-            max-width: 1600px;
-            margin: 0 auto;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            justify-content: center;
-            align-items: center;
-        }
+<style>
+/* ---------- HERO ---------- */
+.divnav {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  background: linear-gradient(135deg, #0f2027, #103494, #000126);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.hero-overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: url('https://www.transparenttextures.com/patterns/stardust.png');
+  opacity: 0.25;
+  animation: moveStars 25s linear infinite;
+}
+@keyframes moveStars {
+  from {background-position: 0 0;}
+  to {background-position: 1200px 1200px;}
+}
+.hero-text {
+  position: relative;
+  text-align: center;
+  color: white;
+  z-index: 2;
+}
+.title, .title3 {
+  font-size: 3.5rem;
+  margin: 10px 0;
+  text-shadow: 0 0 15px #7f00ff, 0 0 30px #00ff9f;
+}
+.title2 {
+  font-size: 1.2rem;
+  color: #bbb;
+  text-shadow: 0 0 10px #000;
+}
 
-        h1 {
-            text-align: center;
-            color: #ffffff;
-            font-size: 2.8rem;
-            margin-bottom: 20px;
-            text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-            animation: fadeIn 0.8s ease-in-out;
-        }
+/* ---------- SERVERS ---------- */
+.servers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 35px;
+  padding: 40px;
+  justify-content: center;
+}
+.server-card {
+  background: rgba(44, 47, 51, 0.95);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--server-color, #7f00ff);
+  box-shadow: 0 0 20px var(--server-color, #7f00ff);
+  transition: transform .35s ease, box-shadow .35s ease;
+  animation: fadeInUp .8s ease forwards;
+  animation-delay: calc(var(--index) * 0.15s);
+  opacity: 0;
+  transform: translateY(40px);
+}
+.server-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 0 35px var(--server-color, #7f00ff);
+}
+.server-banner {
+  height: 140px;
+  background-size: cover;
+  background-position: center;
+}
+.server-banner.empty {
+  background: #2c2c2c;
+}
+.server-content {
+  padding: 20px;
+}
+.server-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+.server-image {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  border: 3px solid var(--server-color, #7f00ff);
+  object-fit: cover;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.server-image:hover {
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 0 0 20px var(--server-color, #7f00ff);
+}
+.server-name {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 10px #000;
+}
+.server-description {
+  font-size: .95rem;
+  color: #ddd;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: .9rem;
+  font-weight: bold;
+  color: #fff;
+}
+.status-online {
+  background: linear-gradient(135deg, #00ff9f, #7f00ff);
+  box-shadow: 0 0 12px #00ff9f;
+}
+.status-offline {
+  background: linear-gradient(135deg, #ff4b2b, #ff416c);
+  box-shadow: 0 0 12px #ff4b2b;
+}
+.server-meta {
+  font-size: .85rem;
+  color: #aaa;
+  margin: 6px 0;
+}
 
-        .catimg {
-            width: 60px;
-            vertical-align: middle;
-            margin-right: 10px;
-            animation: bouncePulse 1.5s infinite;
-        }
+/* ---------- BUTTON ---------- */
+.join-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: .95rem;
+  font-weight: bold;
+  background: var(--server-color, #7f00ff);
+  color: white;
+  text-decoration: none;
+  transition: all .3s ease;
+  box-shadow: 0 0 15px var(--server-color, #7f00ff);
+}
+.join-btn:hover {
+  background: #fff;
+  color: var(--server-color, #7f00ff);
+  transform: scale(1.08);
+  box-shadow: 0 0 25px var(--server-color, #7f00ff);
+}
 
-        .divnav {
-            max-width: 100%;
-            height: 460px;
-            background: linear-gradient(135deg, #103494ff, #000126ff);
-            position: relative;
-            top: -110px;
-        }
+/* ---------- ANIMATIONS ---------- */
+@keyframes fadeInUp {
+  from {opacity: 0; transform: translateY(40px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+.no-servers {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 1.2rem;
+  color: #ccc;
+  padding: 20px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+}
 
-        .servers-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 30px;
-            padding: 20px;
-            justify-content: center;
-            max-width: 1200px;
-        }
-
-        .server-card {
-            backdrop-filter: blur(12px);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 20px rgba(127, 0, 255, 0.3), 0 0 10px rgba(0, 255, 159, 0.2);
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
-            animation: fadeInUp 0.8s ease forwards;
-            animation-delay: calc(var(--index) * 0.2s);
-            opacity: 0;
-            transform: translateY(30px);
-            width: 370px;
-            background: linear-gradient(135deg, rgba(44, 47, 51, 0.8), rgba(54, 57, 63, 0.8));
-        }
-
-        .server-content {
-            padding: 20px;
-            height: 330px;
-        }
-
-        .server-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .server-image {
-            width: 80px;
-            height: 80px;
-            border-radius: 40%;
-            object-fit: cover;
-            border: 4px solid #707070ff;
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
-            position : relative;
-            top : -50px
-        }
-
-        .server-image:hover {
-            transform: scale(1.15) rotate(5deg);
-            box-shadow: 0 0 25px #000000ff;
-        }
-
-        .server-image-placeholder {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: 4px solid #7f00ff;
-            box-shadow: 0 0 10px rgba(127, 0, 255, 0.3);
-        }
-
-        .server-name {
-            margin: 0;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #ffffff;
-            text-shadow: 0 0 5px #3e3e3eff;
-            position : relative ;
-            top : 12px;
-            right : 90px;
-            white-space: nowrap; 
-        }
-
-        .server-description {
-            font-size: 0.95rem;
-            color: #e0e0e0;
-            line-height: 1.5;
-            min-height: 48px;
-            margin-bottom: 12px;
-            position : relative ;
-            left : 5px ;
-            top : -20px
-
-        }
-
-        .color-badge {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            
-        }
-
-        .status {
-            position: relative ;
-            top: -20px
-        }
-
-        .color-dot {
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 0 8px rgba(127, 0, 255, 0.3);
-        }
-
-        .color-badge small {
-            color: #e0e0e099;
-            font-size: 0.9rem;
-        }
-
-        .status-badge {
-            padding: 6px 12px;
-            border-radius: 16px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            color: #ffffff;
-        }
-
-        .status-online {
-            background: linear-gradient(135deg, #00ff9f, #7f00ff);
-            box-shadow: 0 0 10px rgba(0, 255, 159, 0.5);
-        }
-
-        .status-offline {
-            background: linear-gradient(135deg, #ff4b2b, #ff416c);
-            box-shadow: 0 0 10px rgba(255, 75, 43, 0.5);
-        }
-
-        .server-meta {
-            font-size: 0.9rem;
-            color: #e0e0e099;
-            margin: 8px 0;
-            position:relative;
-            top:-10px;
-            text-shadow : 0 0 10px black;
-        }
-
-        .join-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: linear-gradient(135deg, #7f00ff, #00ff9f);
-            color: #ffffff;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: bold;
-            box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-            transition: all 0.4s ease;
-            animation: pulseGlow 2s infinite;
-            position : relative ;
-            top: -20px
-        }
-
-        .join-btn:hover {
-            background: linear-gradient(135deg, #00ff9f, #7f00ff);
-            box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
-            transform: scale(1.05);
-        }
-
-        .no-servers {
-            grid-column: 1 / -1;
-            text-align: center;
-            color: #e0e0e0;
-            font-size: 1.2rem;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(12px);
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
-            animation: fadeInUp 0.8s ease;
-        }
-
-        .title {
-            position: relative;
-            top: 90px;
-            right: 600px;
-            font-size: 60px;
-            text-shadow: 0 0 0;
-        }
-
-        .title3 {
-            position: relative;
-            top: 90px;
-            right: 640px;
-            font-size: 60px;
-            text-shadow: 0 0 0;
-        }
-
-        .title2 {
-            color: gray;
-            text-shadow: 0 0 0;
-            position: relative;
-            top: 90px;
-            left: 70px;
-            font-size : 20px
-            
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes bouncePulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-            50% { box-shadow: 0 0 20px rgba(127, 0, 255, 0.7); }
-            100% { box-shadow: 0 0 10px rgba(127, 0, 255, 0.5); }
-        }
-
-        @media (max-width: 768px) {
-            .servers-grid {
-                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-                gap: 20px;
-                padding: 15px;
-            }
-
-            .server-name {
-                font-size: 1.4rem;
-            }
-
-            .server-image {
-                width: 50px;
-                height: 50px;
-            }
-
-            .server-image-placeholder {
-                width: 50px;
-                height: 50px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .all-servers-page {
-                padding: 15px;
-            }
-
-            h1 {
-                font-size: 2.2rem;
-            }
-
-            .server-card {
-                border-radius: 12px;
-            }
-
-            .join-btn {
-                padding: 8px 16px;
-                font-size: 0.9rem;
-            }
-        }
-    </style>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            document.querySelectorAll(".server-card").forEach(card => {
-                const statusText = card.querySelector(".status-badge")?.textContent.trim().toLowerCase();
-                if (statusText === "offline" && statusText === "maintenance") {
-                    const joinBtn = card.querySelector(".join-btn");
-                    if (joinBtn) joinBtn.style.display = "none";
-                }
-            });
-        });
-    </script>
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+  .title, .title3 {font-size: 2.4rem;}
+  .title2 {font-size: 1rem;}
+  .server-image {width: 60px; height: 60px;}
+}
+</style>
 {% endblock %}

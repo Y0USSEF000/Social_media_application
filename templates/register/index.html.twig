@@ -1,16 +1,16 @@
-{% block title %}Register | Stock Management{% endblock %}
+{% block title %}Register | Cosmic Stock Management{% endblock %}
 
 {% block body %}
-<div class="register-container">
-  <!-- Left image -->
-  <div class="register-left">
+<div class="cosmic-register-container">
+  <!-- Left Image -->
+  <div class="cosmic-register-left">
     <img src="{{ asset('image/image2.gif') }}" alt="register image" />
   </div>
 
-  <!-- Right form -->
-  <div class="register-right">
+  <!-- Right Form -->
+  <div class="cosmic-register-right">
     <div class="form-header">
-      <h2>Create an account!</h2>
+      <h2>Create your Cosmic Account!</h2>
     </div>
 
     <form action="{{ path('app_register') }}" method="post" enctype="multipart/form-data" autocomplete="off">
@@ -31,14 +31,7 @@
       <div class="form-row">
         <div class="form-group">
           <label for="phonenumber">Your Phone Number</label>
-          <input
-            type="tel"
-            id="phonenumber"
-            name="phonenumber"
-            pattern="[0-9]{10}"
-            placeholder="Enter your phone number"
-            required
-          />
+          <input type="tel" id="phonenumber" name="phonenumber" pattern="[0-9]{10}" placeholder="Enter your phone number" required />
         </div>
 
         <div class="form-group">
@@ -55,194 +48,208 @@
 
         <div class="form-group">
           <label for="image">Your Profile Image</label>
-          <input type="file" id="image" name="image"  />
+          <input type="file" id="image" name="image" />
         </div>
       </div>
 
-      <button type="submit" class="btn-submit">Create Account</button>
-      <a href="{{ path('app_user') }}" class="btn-back">Back to Login</a>
+      <button type="submit" class="btn-cosmic-submit">Create Account</button>
+      <a href="{{ path('app_user') }}" class="btn-cosmic-back">Back to Login</a>
     </form>
   </div>
 </div>
 
 <style>
-  /* Reset and base */
-  body {
-    background: linear-gradient(135deg, #0e0e1a, #1a1a2f);
-    color: #e0e0e0;
-    font-family: 'Poppins', sans-serif;
-    margin: 0;
-    padding: 0;
-  }
+:root {
+  --cosmic-cyan: #00eaff;      
+  --cosmic-pink: #ff4ecd;      
+  --cosmic-violet: #7d2cff;    
+  --cosmic-green: #00ff9d;     
+  --starlight: #f8f9fa;        
+  --dark-matter: #0b0b1a;      
+  --event-horizon: #1a1a3a;    
+}
+body {
+  background: radial-gradient(circle at 20% 20%, #0f0f2d, var(--dark-matter));
+  color: var(--starlight);
+  font-family: 'Orbitron', sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  position: relative;
+}
 
-  /* Container setup */
-  .register-container {
-    display: flex;
-    min-height: 100vh;
-    align-items: stretch;
-    justify-content: center;
-    gap: 2rem;
-    padding: 2rem;
-    box-sizing: border-box;
-    flex-wrap: wrap;
-  }
+/* Container */
+.cosmic-register-container {
+  display: flex;
+  min-height: 100vh;
+  justify-content: center;
+  align-items: stretch;
+  gap: 2rem;
+  background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+  padding: 2rem;
+  flex-wrap: wrap;
+  position: relative;
+    color: var(--starlight);
+      font-family: 'Orbitron', sans-serif;
+        margin: 0;
+        padding: 0;
+  overflow-x: hidden;
+  position: relative;
+    animation: twinkle 20s linear infinite;
+  z-index: 0;
 
-  /* Left image panel */
-  .register-left {
-    flex: 1;
-    max-width: 450px;
-    overflow: hidden;
-    border-radius: 15px;
-    box-shadow: 0 0 20px #9333ea66;
-  }
 
-  .register-left img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(0.9) contrast(1.1);
-    transition: transform 0.5s ease;
-    border-radius: 15px;
-  }
 
-  .register-left img:hover {
-    transform: scale(1.05);
-  }
+}
+@keyframes twinkle {
+  from { background-position: 0 0; }
+  to { background-position: 1000px 1000px; }
+}
 
-  /* Right form panel */
-  .register-right {
-    flex: 1;
-    max-width: 450px;
-    background: rgba(26, 26, 47, 0.95);
-    padding: 3rem 2rem;
-    border-radius: 15px;
-    box-shadow: 0 0 25px #9333ea88;
-    display: flex;
+/* Left Image Panel */
+.cosmic-register-left {
+  flex: 1;
+  max-width: 450px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 25px var(--cosmic-violet88), 0 0 50px var(--cosmic-cyan55) inset;
+}
+
+.cosmic-register-left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.cosmic-register-left img:hover {
+  transform: scale(1.05) rotate(-1deg);
+}
+
+/* Right Form Panel */
+.cosmic-register-right {
+  flex: 1;
+  max-width: 500px;
+  background: rgba(26, 26, 47, 0.95);
+  padding: 3rem 2.5rem;
+  border-radius: 20px;
+  box-shadow: 0 0 35px var(--cosmic-violet88), 0 0 50px var(--cosmic-green55) inset;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Form Header */
+.form-header h2 {
+  text-align: center;
+  color: var(--cosmic-cyan);
+  text-shadow: 0 0 15px var(--cosmic-cyan), 0 0 30px var(--cosmic-pink);
+  margin-bottom: 2rem;
+  font-weight: 800;
+}
+
+/* Form Rows */
+.form-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.2rem;
+}
+
+/* Labels */
+label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--starlight);
+  text-shadow: 0 0 5px var(--cosmic-cyan);
+}
+
+/* Inputs */
+input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--cosmic-cyan);
+  border-radius: 12px;
+  padding: 0.75rem;
+  color: var(--starlight);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--cosmic-pink);
+  box-shadow: 0 0 15px var(--cosmic-cyan), 0 0 30px var(--cosmic-pink);
+}
+
+/* File input */
+input::file-selector-button {
+  background: var(--cosmic-violet);
+  color: var(--starlight);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+input::file-selector-button:hover {
+  background: var(--cosmic-pink);
+}
+
+/* Submit Button */
+.btn-cosmic-submit {
+  background: linear-gradient(135deg, var(--cosmic-cyan), var(--cosmic-green));
+  border: none;
+  padding: 1rem;
+  width: 100%;
+  border-radius: 15px;
+  font-size: 1.15rem;
+  color: var(--dark-matter);
+  font-weight: bold;
+  margin-top: 1.5rem;
+  box-shadow: 0 0 25px var(--cosmic-cyan), 0 0 50px var(--cosmic-green);
+  transition: all 0.3s ease;
+}
+.btn-cosmic-submit:hover {
+  transform: scale(1.05) rotate(-1deg);
+  box-shadow: 0 0 40px var(--cosmic-pink), 0 0 60px var(--cosmic-green);
+}
+
+/* Back Button */
+.btn-cosmic-back {
+  display: inline-block;
+  margin-top: 1rem;
+  width: 470px;
+  text-align: center;
+  border: 2px solid var(--cosmic-cyan);
+  border-radius: 15px;
+  padding: 0.9rem;
+  color: var(--starlight);
+  text-decoration: none;
+  transition: all 0.3s;
+}
+.btn-cosmic-back:hover {
+  background: rgba(0, 255, 157, 0.2);
+  color: var(--cosmic-green);
+  transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .cosmic-register-container {
     flex-direction: column;
-    justify-content: center;
+    padding: 1rem;
   }
-
-  /* Form header */
-  .form-header h2 {
-    text-align: center;
-    color: #c084fc;
-    text-shadow: 0 0 10px #9333ea, 0 0 20px #7e22ce;
+  .cosmic-register-left, .cosmic-register-right {
+    max-width: 100%;
     margin-bottom: 2rem;
-    font-weight: 700;
   }
-
-  /* Form rows & groups */
-  .form-row {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .form-group {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 1.2rem;
-  }
-
-  /* Labels */
-  label {
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: #e0e0e0;
-    text-shadow: 0 0 5px #9333ea;
-  }
-
-  /* Inputs */
-  input {
-    background: rgba(255, 255, 255, 0.08);
-    border: 2px solid #9333ea;
-    border-radius: 10px;
-    padding: 0.75rem;
-    color: #fff;
-    font-size: 1rem;
-    transition: 0.3s ease;
-  }
-
-  input:focus {
-    outline: none;
-    background: rgba(255, 255, 255, 0.15);
-    border-color: #c084fc;
-    box-shadow: 0 0 15px #9333ea;
-    transform: scale(1.02);
-  }
-
-  /* File input button */
-  input::file-selector-button {
-    background: #9333ea;
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s;
-  }
-
-  input::file-selector-button:hover {
-    background: #c084fc;
-  }
-
-  /* Submit button */
-  .btn-submit {
-    background: linear-gradient(135deg, #9333ea, #c084fc);
-    border: none;
-    padding: 0.9rem;
-    width: 100%;
-    border-radius: 12px;
-    font-size: 1.1rem;
-    color: white;
-    margin-top: 1rem;
-    box-shadow: 0 0 15px rgba(147, 51, 234, 0.5);
-    transition: all 0.3s;
-    cursor: pointer;
-  }
-
-  .btn-submit:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(147, 51, 234, 0.8);
-  }
-
-  /* Back link */
-  .btn-back {
-    display: inline-block;
-    margin-top: 1rem;
-    width: 100%;
-    text-align: center;
-    border: 2px solid #9333ea;
-    border-radius: 12px;
-    padding: 0.9rem;
-    color: #e0e0e0;
-    text-decoration: none;
-    transition: all 0.3s;
-  }
-
-  .btn-back:hover {
-    background: rgba(147, 51, 234, 0.2);
-    color: white;
-    transform: scale(1.05);
-  }
-
-  /* Responsive */
-  @media (max-width: 900px) {
-    .register-container {
-      flex-direction: column;
-      padding: 1rem;
-    }
-    .register-left,
-    .register-right {
-      max-width: 100%;
-      border-radius: 15px;
-      box-shadow: 0 0 15px #9333ea55;
-      margin-bottom: 2rem;
-    }
-    .register-left img {
-      border-radius: 15px;
-    }
-  }
+}
 </style>
+
 {% endblock %}
