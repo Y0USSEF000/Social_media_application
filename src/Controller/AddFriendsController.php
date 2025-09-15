@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use App\Repository\ServerRepository;
+use App\Entity\Server;
 use Psr\Log\LoggerInterface;
 
 class AddFriendsController extends AbstractController
@@ -225,17 +227,23 @@ if ($currentUser) {
     }
 
     // Profile page
-    #[Route('/user/profile/{id}', name: 'user_profile')]
-    public function userProfile(int $id, EntityManagerInterface $entityManager): Response
-    {
-        $user = $entityManager->getRepository(User::class)->find($id);
+   #[Route('/user/profile/{id}', name: 'user_profile')]
+public function userProfile(int $id, EntityManagerInterface $entityManager , ServerRepository $serverRepo): Response
+{
+    $user = $entityManager->getRepository(User::class)->find($id);
 
-        if (!$user) {
-            throw $this->createNotFoundException('User not found.');
-        }
-
-        return $this->render('add_friends/profile.html.twig', [
-            'user' => $user
-        ]);
+    if (!$user) {
+        throw $this->createNotFoundException('User not found.');
     }
+
+    // Fetch servers owned by this user
+       $servers = $serverRepo->findBy(['owner' => $user]);
+
+
+    return $this->render('add_friends/profile.html.twig', [
+        'user' => $user,
+        'servers' => $servers,   // ✅ add servers here
+    ]);
+}
+
 }

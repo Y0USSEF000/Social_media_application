@@ -4,581 +4,619 @@
 
 {% block body %}
 <div class="profile-container">
- <div class="banner-wrapper">
-    {% if user.banner %}
-      <div class="banner" style="background-image: url('{{ asset('uploads/banners/' ~ user.banner) }}');"></div>
-    {% else %}
-      <div class="banner empty-banner"><p>No Banner</p></div>
-    {% endif %}
-  </div>
-
-  <div class="profile-info">
-    <div class="image-container">
-      <img src=".{{ asset('image/' ~ user.image) }}" alt="Profile" class="profile-image">
-      <span class="status-indicator"></span>
+    <!-- Flash Messages -->
+    <div class="flash-container" id="error-container">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash-message {{ label == 'success' ? 'success' : 'error' }}">
+                    <i class="bi bi-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
     </div>
-    <div class="profile-details">
-      <h2 class="neon-text">{{ user.name|default('Unknown User') }}</h2>
-      <p class="info"><i class="bi bi-envelope-fill"></i> {{ user.email|default('No email') }}</p>
-      <p class="info"><i class="bi bi-telephone-fill"></i> 0{{ user.phonenumber|default('No phone number') }}</p>
+
+    <!-- Banner Section -->
+    <div class="banner-wrapper">
+        {% if user.banner %}
+            <div class="banner" style="background-image: url('{{ asset('uploads/banners/' ~ user.banner) }}');"></div>
+        {% else %}
+            <div class="banner empty-banner">
+                <p>No Banner</p>
+            </div>
+        {% endif %}
     </div>
-  </div>
 
-  <!-- Extra Info Grid -->
-  <div class="extra-info">
-    <div class="info-box"><span>🆔 User ID:</span> {{ user.id }}</div>
-    <div class="info-box"><span>🎂 Age:</span> {{ user.age|default('N/A') }}</div>
-    <div class="info-box">
-      <span>🛡️ Role:</span>
-      <span class="role-badge">{{ user.role }}</span>
+    <!-- Profile Info -->
+    <div class="profile-info">
+        <div class="image-container">
+            <img src="{{ asset('image/' ~ user.image) }}" alt="Profile" class="profile-image">
+            <span class="status-indicator {{ user.isActive|default(true) ? 'active' : 'inactive' }}"></span>
+        </div>
+        <div class="profile-details">
+            <h2 class="header-title">{{ user.name|default('Unknown User') }}</h2>
+            <p class="info"><i class="bi bi-envelope-fill"></i> {{ user.email|default('No email') }}</p>
+            <p class="info"><i class="bi bi-telephone-fill"></i> {{ user.phonenumber|default('No phone number') }}</p>
+        </div>
     </div>
-  </div>
 
-  <!-- Stats Section -->
-  <div class="stats-section">
-    <h3 class="section-title neon-text">📊 Activity Stats</h3>
-    <div class="stats-grid">
-      <div class="stat-card">
-        <h4>Servers</h4>
-        <p class="stat-value">4</p>
-      </div>
-      <div class="stat-card">
-        <h4>Messages</h4>
-        <p class="stat-value">1,230</p>
-      </div>
-      <div class="stat-card">
-        <h4>Friends</h4>
-        <p class="stat-value">67</p>
-      </div>
+    <!-- Extra Info Grid -->
+    <div class="extra-info">
+        <div class="info-box"><span>🆔 User ID:</span> {{ user.id }}</div>
+        <div class="info-box"><span>🎂 Age:</span> {{ user.age|default('N/A') }}</div>
+        <div class="info-box">
+            <span>🛡️ Role:</span>
+            <span class="role-badge">{{ user.role }}</span>
+        </div>
     </div>
-  </div>
 
-  <!-- Action Buttons -->
-  <div class="actions">
-    <a href="#" class="action-btn"><i class="bi bi-gear-fill"></i> Edit Profile</a>
-    <a href="#" class="action-btn"><i class="bi bi-lock-fill"></i> Change Password</a>
-    <a href="{{path('app_page1')}}" class="action-btn"><i class="bi bi-box-arrow-right"></i> Logout</a>
-  </div>
+    <!-- Stats Section -->
+    <div class="stats-section">
+        <h3 class="section-title">📊 Activity Stats</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="stat-icon bi bi-server"></i>
+                <div class="stat-info">
+                    <h4>Servers</h4>
+                    <p class="stat-value">{{ servers|length }}</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="stat-icon bi bi-chat-dots"></i>
+                <div class="stat-info">
+                    <h4>Messages</h4>
+                    <p class="stat-value">1,230</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="stat-icon bi bi-people"></i>
+                <div class="stat-info">
+                    <h4>Friends</h4>
+                    <p class="stat-value">67</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-  <!-- Update Controls -->
-  <div class="update-controls mt-4">
-    <form method="post" enctype="multipart/form-data">
-      <label class="update-label" for="profile_image">Update Profile Image:</label>
-      <input type="file" name="profile_image" id="profile_image" class="file-input">
+    <!-- Action Buttons -->
+    <div class="form-actions">
+        <a href="#" class="btn btn-primary"><i class="bi bi-gear-fill"></i> Edit Profile</a>
+        <a href="#" class="btn btn-primary"><i class="bi bi-lock-fill"></i> Change Password</a>
+        <a href="{{ path('app_page1') }}" class="btn btn-secondary"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
 
-      <label class="update-label" for="banner_image">Update Banner:</label>
-      <input type="file" name="banner_image" id="banner_image" class="file-input">
+    <!-- Update Controls -->
+    <div class="creation-form-container">
+        <h3 class="section-title"><i class="section-icon bi bi-pencil-square"></i> Update Profile</h3>
+        <form method="post" enctype="multipart/form-data" class="server-form">
+            <div class="form-section">
+                <div class="form-group">
+                    <label class="form-label" for="profile_image">
+                        <i class="label-icon bi bi-image"></i> Update Profile Image
+                    </label>
+                    <div class="file-upload-group">
+                        <div class="upload-column">
+                            <label class="file-upload-label">
+                                <i class="upload-icon bi bi-upload"></i>
+                                <span class="upload-text">Choose Profile Image</span>
+                                <input type="file" name="profile_image" id="profile_image" accept="image/*">
+                            </label>
+                            <div class="file-preview">
+                                <div class="preview-placeholder">
+                                    <i class="preview-icon bi bi-image"></i>
+                                    <span>Preview</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-      <label class="update-label" for="user_name">Update Name:</label>
-      <input type="text" name="user_name" id="user_name" class="text-input" value="{{ user.name|default('') }}">
+                <div class="form-group">
+                    <label class="form-label" for="banner_image">
+                        <i class="label-icon bi bi-image-alt"></i> Update Banner
+                    </label>
+                    <div class="file-upload-group">
+                        <div class="upload-column">
+                            <label class="file-upload-label">
+                                <i class="upload-icon bi bi-upload"></i>
+                                <span class="upload-text">Choose Banner</span>
+                                <input type="file" name="banner_image" id="banner_image" accept="image/*">
+                            </label>
+                            <div class="file-preview">
+                                <div class="preview-placeholder">
+                                    <i class="preview-icon bi bi-image"></i>
+                                    <span>Preview</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-      <button type="submit" class="update-btn">💾 Save Changes</button>
-      <a href="{{path('app_page1')}}" class="btn home-btn">🏠 Home page</a>
-    </form>
-  </div>
+                <div class="form-group">
+                    <label class="form-label" for="user_name">
+                        <i class="label-icon bi bi-person-fill"></i> Update Name
+                    </label>
+                    <input type="text" name="user_name" id="user_name" class="form-input" value="{{ user.name|default('') }}">
+                    <div class="input-hint">Enter your display name</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Changes</button>
+                <a href="{{ path('app_page1') }}" class="btn btn-secondary"><i class="bi bi-house-door"></i> Home Page</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 <style>
+:root {
+    --primary: #7f00ff;
+    --primary-gradient: linear-gradient(135deg, #7f00ff, #00ff9f);
+    --secondary: #00ff9f;
+    --dark-bg: #0f0c29;
+    --darker-bg: #070518;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --text: #e0e0e0;
+    --text-muted: #a0a0a0;
+    --success: #00c853;
+    --error: #ff5252;
+    --warning: #ffab00;
+    --border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-  font-family: 'Inter', sans-serif;
-  color: #e0e0e0;
-  margin: 0;
-  overflow-x: hidden;
+    background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 50%, #24243e 100%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
 }
 
 .profile-container {
-  max-width: 1000px;
-  margin: 40px auto;
-  padding: 30px;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  animation: fadeIn 0.8s ease-in-out;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 30px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    animation: fadeIn 0.8s ease-in-out;
 }
 
-/* Banner (Unchanged) */
+/* Flash Messages */
+.flash-container {
+    margin-bottom: 30px;
+}
+
+.flash-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+}
+
+.flash-message.success {
+    background: rgba(0, 200, 83, 0.1);
+    color: var(--success);
+    border: 1px solid var(--success);
+}
+
+.flash-message.error {
+    background: rgba(255, 82, 82, 0.1);
+    color: var(--error);
+    border: 1px solid var(--error);
+}
+
+/* Banner Section */
 .banner-wrapper {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
 }
 
 .banner {
-  height: 220px;
-  background-size: cover;
-  background-position: center;
-  border-radius: 12px;
+    height: 220px;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
+}
+
+.banner:hover {
+    transform: scale(1.05);
 }
 
 .empty-banner {
-  height: 220px;
-  background: #2a0033;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: #ffffff99;
-  font-style: italic;
+    height: 220px;
+    background: rgba(15, 12, 41, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-muted);
+    font-style: italic;
+    border: 1px solid var(--border);
 }
 
 /* Profile Info */
 .profile-info {
-  display: flex;
-  gap: 25px;
-  margin-top: -60px;
-  padding: 30px;
-  border-radius: 12px;
-  align-items: center;
-  position : relative ;
-  top : 10px
+    display: flex;
+    gap: 25px;
+    margin-top: -60px;
+    padding: 30px;
+    background: rgba(15, 12, 41, 0.3);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    align-items: center;
 }
 
 .image-container {
-  position: relative;
+    position: relative;
 }
 
 .profile-image {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 4px solid #7f00ff;
-  box-shadow: 0 0 15px #7f00ff;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--primary);
+    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
+    transition: all 0.3s ease;
 }
 
 .profile-image:hover {
-  transform: scale(1.15) rotate(5deg);
-  box-shadow: 0 0 25px #7f00ff;
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 0 30px rgba(127, 0, 255, 0.7);
 }
 
 .status-indicator {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  width: 18px;
-  height: 18px;
-  background: #00ff9f;
-  border-radius: 50%;
-  border: 3px solid #0f0c29;
-  box-shadow: 0 0 15px #00ff9f;
-  animation: pulse 2s infinite;
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid var(--dark-bg);
+}
+
+.status-indicator.active {
+    background: var(--success);
+    box-shadow: 0 0 15px var(--success);
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.inactive {
+    background: var(--error);
+    box-shadow: 0 0 15px var(--error);
 }
 
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(0, 255, 159, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 255, 159, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 200, 83, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); }
 }
 
-.profile-details .neon-text {
-  font-size: 30px;
-  color: #ffffff;
-  text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-  margin-bottom: 10px;
-  position: static;
-  position : relative ;
-  top : 30px
+.header-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
 }
 
 .profile-details .info {
-  color: #e0e0e0;
-  margin: 8px 0;
-  font-size: 16px;
-  position: static;
-   position : relative ;
-  top : 30px
+    color: var(--text-muted);
+    margin: 8px 0;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .profile-details i {
-  color: #00ff9f;
-  margin-right: 8px;
+    color: var(--secondary);
 }
 
 /* Extra Info */
 .extra-info {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  margin-top: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
 }
 
 .info-box {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border-left: 5px solid #7f00ff;
-  padding: 20px;
-  border-radius: 12px;
-  color: #e0e0e0;
-  font-size: 16px;
-  transition: transform 0.3s ease;
+    background: rgba(15, 12, 41, 0.3);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
 }
 
 .info-box:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 15px rgba(127, 0, 255, 0.4);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(127, 0, 255, 0.3);
 }
 
 .info-box span {
-  color: #7f00ff;
-  font-weight: bold;
-  display: block;
-  margin-bottom: 6px;
+    color: var(--primary);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
 }
 
 .role-badge {
-  display: inline-block;
-  padding: 6px 14px;
-  background: linear-gradient(135deg, #7f00ff, #00ff9f);
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #0f0c29;
-  box-shadow: 0 0 8px rgba(127, 0, 255, 0.5);
-  text-transform: uppercase;
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--primary-gradient);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--dark-bg);
+    text-transform: uppercase;
 }
 
 /* Stats Section */
 .stats-section {
-  margin-top: 50px;
+    margin: 40px 0;
 }
 
 .section-title {
-  font-size: 24px;
-  margin-bottom: 20px;
-  color: #ffffff;
-  text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    margin-bottom: 25px;
+    color: var(--text);
+    font-weight: 600;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.section-icon {
+    font-size: 1.5rem;
 }
 
 .stats-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.stat-card {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  padding: 25px;
-  border-radius: 12px;
-  text-align: center;
-  border-left: 5px solid #7f00ff;
-  box-shadow: 0 0 15px rgba(127, 0, 255, 0.2);
-  transition: transform 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
-}
-
-.stat-card h4 {
-  margin: 0 0 12px;
-  color: #00ff9f;
-  font-size: 18px;
-}
-
-.stat-card .stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  background: linear-gradient(45deg, #7f00ff, #00ff9f);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Action Buttons */
-.actions {
-  margin-top: 40px;
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.action-btn {
-  flex: 1;
-  background: linear-gradient(45deg, #7f00ff, #00ff9f);
-  color: #ffffff;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 10px;
-  text-align: center;
-  text-decoration: none;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.4s ease;
-}
-
-.action-btn:hover {
-  background: linear-gradient(45deg, #00ff9f, #7f00ff);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
-  transform: scale(1.05);
-}
-
-/* Update Controls */
-.update-controls {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border-radius: 12px;
-  padding: 30px;
-  margin-top: 30px;
-  border-left: 5px solid #7f00ff;
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.2);
-}
-
-.update-label {
-  display: block;
-  margin-bottom: 10px;
-  color: #00ff9f;
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.file-input,
-.text-input {
-  display: block;
-  margin-bottom: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 10px;
-  border-radius: 8px;
-  color: #e0e0e0;
-  width: 100%;
-  font-size: 15px;
-  transition: all 0.3s ease;
-}
-
-.file-input:focus,
-.text-input:focus {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: #7f00ff;
-  box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
-  outline: none;
-}
-
-.update-btn,
-.home-btn {
-  background: linear-gradient(45deg, #7f00ff, #00ff9f);
-  color: #ffffff;
-  border: none;
-  padding: 12px 24px;
-  font-weight: bold;
-  border-radius: 10px;
-  box-shadow: 0 0 15px rgba(127, 0, 255, 0.5);
-  transition: all 0.4s ease;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.update-btn:hover,
-.home-btn:hover {
-  background: linear-gradient(45deg, #00ff9f, #7f00ff);
-  box-shadow: 0 0 20px rgba(127, 0, 255, 0.7);
-  transform: scale(1.05);
-}
-
-a {
-  color: #ffffff;
-  text-decoration: none;
-}
-
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideIn {
-  from { transform: translateX(-100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .profile-container {
-    padding: 20px;
-    margin: 20px;
-  }
-
-  .profile-info {
-    flex-direction: column;
-    text-align: center;
-    margin-top: -50px;
-  }
-
-  .banner {
-    height: 180px;
-  }
-
-  .empty-banner {
-    height: 180px;
-  }
-
-  .profile-image {
-    width: 100px;
-    height: 100px;
-  }
-
-  .actions {
-    flex-direction: column;
-  }
-
-  .stats-grid {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 576px) {
-  .extra-info {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-details .neon-text {
-    font-size: 24px;
-  }
-}
-.neon-text {
-    font-size: 30px;
-    color: #ffffff;
-    text-shadow: 0 0 5px #7f00ff, 0 0 10px #7f00ff, 0 0 20px #7f00ff;
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.profile-form {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
 }
 
-.form-group {
+.stat-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(127, 0, 255, 0.3);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(127, 0, 255, 0.2);
+    border-radius: 12px;
+}
+
+.stat-info {
     display: flex;
     flex-direction: column;
+}
+
+.stat-info h4 {
+    color: var(--secondary);
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Form Container */
+.creation-form-container {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    border: 1px solid var(--border);
+}
+
+.server-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.form-section {
+    background: rgba(15, 12, 41, 0.3);
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
     gap: 10px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 1rem;
 }
 
-.update-label {
-    font-size: 16px;
-    color: #00ff9f;
-    font-weight: bold;
-    text-shadow: 0 0 5px rgba(0, 255, 159, 0.5);
+.label-icon {
+    font-size: 1.2rem;
 }
 
-.file-input,
-.text-input {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 10px;
-    color: #e0e0e0;
-    font-size: 16px;
-    transition: all 0.3s ease;
-}
-
-.file-input:focus,
-.text-input:focus {
-    outline: none;
-    border-color: #7f00ff;
-    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
-}
-
-.file-input {
-    cursor: pointer;
-    padding: 8px;
-}
-
-.file-input::-webkit-file-upload-button {
-    background: linear-gradient(45deg, #7f00ff, #00ff9f);
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    color: #ffffff;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.file-input::-webkit-file-upload-button:hover {
-    background: linear-gradient(45deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 10px rgba(127, 0, 255, 0.5);
-}
-
-.text-input {
+.form-input {
     width: 100%;
-    max-width: 400px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 1rem;
+    transition: all 0.3s ease;
 }
 
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(127, 0, 255, 0.2);
+}
+
+.input-hint {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 8px;
+}
+
+.file-upload-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.upload-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.file-upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    background: rgba(127, 0, 255, 0.1);
+    border: 2px dashed var(--primary);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.file-upload-label:hover {
+    background: rgba(127, 0, 255, 0.2);
+    border-color: var(--secondary);
+}
+
+.file-upload-label input {
+    display: none;
+}
+
+.upload-icon {
+    font-size: 2rem;
+}
+
+.upload-text {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.file-preview {
+    width: 100%;
+    height: 150px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+}
+
+.preview-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.preview-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+/* Form Actions */
 .form-actions {
     display: flex;
     gap: 15px;
+    justify-content: flex-end;
     flex-wrap: wrap;
     margin-top: 20px;
 }
 
-.update-btn,
-.home-btn {
-    background: linear-gradient(45deg, #7f00ff, #00ff9f);
-    color: #ffffff;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 10px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    display: inline-flex;
+.btn {
+    display: flex;
     align-items: center;
     gap: 8px;
-    transition: all 0.4s ease;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
 }
 
-.update-btn:hover,
-.home-btn:hover {
-    background: linear-gradient(45deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 20px rgba(127, 0, 255, 0.5);
-    transform: scale(1.05);
+.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
 }
 
-.update-btn {
-    min-width: 150px;
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(127, 0, 255, 0.4);
 }
 
-.home-btn {
-    min-width: 150px;
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    border: 1px solid var(--border);
 }
 
-/* Error Container */
-#error-container {
-    margin-bottom: 20px;
-}
-
-.alert {
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-}
-
-.alert-error {
-    background: rgba(255, 75, 75, 0.2);
-    color: #ff4b4b;
-    border: 1px solid #ff4b4b;
-}
-
-.alert-success {
-    background: rgba(40, 167, 69, 0.2);
-    color: #28a745;
-    border: 1px solid #28a745;
-}
-
-.alert-info {
-    background: rgba(0, 123, 255, 0.2);
-    color: #007bff;
-    border: 1px solid #007bff;
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
 }
 
 /* Animations */
@@ -587,45 +625,86 @@ a {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Responsive */
+/* Responsive Design */
 @media (max-width: 768px) {
     .profile-container {
         padding: 20px;
         margin: 20px;
     }
 
+    .profile-info {
+        flex-direction: column;
+        text-align: center;
+        margin-top: -40px;
+    }
+
+    .banner {
+        height: 180px;
+    }
+
+    .empty-banner {
+        height: 180px;
+    }
+
+    .profile-image {
+        width: 100px;
+        height: 100px;
+    }
+
+    .header-title {
+        font-size: 2rem;
+    }
+
     .form-actions {
         flex-direction: column;
+        align-items: stretch;
     }
 
-    .update-btn,
-    .home-btn {
-        width: 100%;
-        max-width: 100%;
+    .btn {
+        justify-content: center;
     }
 
-    .text-input {
-        max-width: 100%;
+    .stats-grid {
+        grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 576px) {
-    .neon-text {
-        font-size: 24px;
+@media (max-width: 480px) {
+    .profile-container {
+        padding: 15px;
+        margin: 15px;
+    }
+
+    .header-title {
+        font-size: 1.8rem;
+    }
+
+    .extra-info {
+        grid-template-columns: 1fr;
     }
 }
 </style>
+
 <script>
-    function showError(message) {
-        const container = document.getElementById('error-container');
-        container.innerHTML = `<div class="alert alert-error">${message}</div>`;
-    }
-
-    {% for label, messages in app.flashes %}
-        {% for message in messages %}
-            showError("{{ message | e('js') }}");
-        {% endfor %}
-    {% endfor %}
+    // JavaScript for file preview (optional enhancement)
+    document.querySelectorAll('.file-upload-label input').forEach(input => {
+        input.addEventListener('change', function(e) {
+            const preview = this.closest('.upload-column').querySelector('.file-preview');
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = `
+                    <div class="preview-placeholder">
+                        <i class="preview-icon bi bi-image"></i>
+                        <span>Preview</span>
+                    </div>`;
+            }
+        });
+    });
 </script>
-
 {% endblock %}

@@ -3,234 +3,844 @@
 {% block title %}All Servers{% endblock %}
 
 {% block body %}
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
+<div class="servers-discovery-page">
+    <!-- Hero Section -->
+    <div class="discovery-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Find Your Community</h1>
+            <h2 class="hero-subtitle">From gaming, to music, to learning, there's a place for you.</h2>
+            
+            <!-- Search and Filter Bar -->
+            <div class="discovery-controls">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Search servers..." class="search-input" id="serverSearch">
+                </div>
+                <div class="filter-container">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                    <select class="filter-select" id="sortFilter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<!-- Hero Section -->
-<div class="divnav">
-  <div class="hero-overlay"></div>
-  <div class="hero-text">
-      <h1 class="title">𝙁𝙄𝙉𝘿 𝙔𝙊𝙐𝙍 𝘾𝙊𝙈𝙈𝙐𝙉𝙄𝙏𝙔</h1>
-      <h1 class="title3">𝙊𝙉 𝙏𝙝𝙚 𝘿𝙖𝙩𝙞𝙣𝙜 𝙍𝙤𝙤𝙢𝙨</h1>
-      <h2 class="title2">From gaming, to music, to learning, there's a place for you.</h2>
-  </div>
+    <!-- Server List -->
+    <div class="servers-container">
+        <div class="servers-header">
+            <h2>Available Servers <span class="server-count">({{ servers|length }} total)</span></h2>
+            <div class="view-toggle">
+                <button class="view-btn active" data-view="grid">Grid</button>
+                <button class="view-btn" data-view="list">List</button>
+            </div>
+        </div>
+
+        {% if servers is empty %}
+            <div class="no-servers">
+                <div class="no-servers-icon">🏰</div>
+                <h3>No servers found</h3>
+                <p>Be the first to create a server and start building your community!</p>
+                <a href="{{ path('app_add_server') }}" class="create-server-btn">Create Server</a>
+            </div>
+        {% else %}
+            <div class="servers-grid" id="serversView">
+                {% for server in servers %}
+                    <div class="server-card" 
+                         data-status="{{ server.status|lower }}" 
+                         data-created="{{ server.createdAt|date('U') }}"
+                         data-name="{{ server.name|lower }}"
+                         style="--server-color: {{ server.color|default('#7f00ff') }};">
+                        
+                        <div class="server-banner-container">
+                            {% if server.banner %}
+                                <div class="server-banner" style="background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
+                            {% else %}
+                                <div class="server-banner default-banner">
+                                    <div class="banner-placeholder">{{ server.name|first|upper }}</div>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="server-status {{ server.status|lower }}">
+                                <span class="status-dot"></span>
+                                {{ server.status|capitalize }}
+                            </div>
+                            
+                            {% if server.id in joinedServerIds %}
+                                <div class="joined-badge">Joined</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="server-content">
+                            <div class="server-header">
+                                {% if server.image %}
+                                    <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="{{ server.name }}" class="server-avatar">
+                                {% else %}
+                                    <div class="server-avatar placeholder">
+                                        {{ server.name|first|upper }}
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="server-info">
+                                    <h3 class="server-name">{{ server.name }}</h3>
+                                    <p class="server-owner">By {{ server.owner.name ?? 'Unknown' }}</p>
+                                </div>
+                            </div>
+
+                            <p class="server-description">{{ server.description ?: 'No description available' }}</p>
+
+                            <div class="server-meta">
+                                <div class="meta-item">
+                                    <span class="meta-icon">📅</span>
+                                    <span class="meta-text">{{ server.createdAt ? server.createdAt|date('M d, Y') : 'N/A' }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">👥</span>
+                                    <span class="meta-text">42 members</span>
+                                </div>
+                            </div>
+
+                            <div class="server-actions">
+                                {% if server.status != 'offline' and server.status != 'maintenance' %}
+                                    {% if server.id in joinedServerIds %}
+                                        <a href="{{ path('app_server_rooms_users', {serverId: server.id}) }}" class="action-btn primary">
+                                            <span class="btn-icon">💬</span>
+                                            Enter Server
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ path('app_join_server', {id: server.id}) }}" class="action-btn primary">
+                                            <span class="btn-icon">🚀</span>
+                                            Join Server
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <button class="action-btn disabled" disabled>
+                                        <span class="btn-icon">🔒</span>
+                                        Currently Unavailable
+                                    </button>
+                                {% endif %}
+                                
+                                <button class="action-btn secondary server-info-btn" data-server-id="{{ server.id }}">
+                                    <span class="btn-icon">ℹ️</span>
+                                    Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Server Info Modal -->
+    <div class="modal" id="serverInfoModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body" id="modalServerInfo">
+                <!-- Content will be loaded via JavaScript -->
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Server List -->
-<div class="all-servers-page">
-  <div class="servers-grid">
-      {% for server in servers %}
-          <div class="server-card" style="--server-color: {{ server.color|default('#7f00ff') }};" data-index="{{ loop.index0 }}">
-              {% if server.banner %}
-                  <div class="server-banner" style="background-image: url('{{ asset('uploads/servers/' ~ server.banner) }}');"></div>
-              {% else %}
-                  <div class="server-banner empty"></div>
-              {% endif %}
-
-              <div class="server-content">
-                  <div class="server-header">
-                      {% if server.image %}
-                          <img src="{{ asset('uploads/servers/' ~ server.image) }}" alt="Server Logo" class="server-image">
-                      {% else %}
-                          <div class="server-image-placeholder"></div>
-                      {% endif %}
-                      <h1 class="server-name">{{ server.name }}</h1>
-                  </div>
-
-                  <p class="server-description">{{ server.description ?: 'No description available' }}</p>
-
-                  <div class="status">
-                      <span class="status-badge {{ server.status == 'online' ? 'status-online' : 'status-offline' }}">
-                          {{ server.status|capitalize }}
-                      </span>
-                  </div>
-
-                  <p class="server-meta">👤 Owner: {{ server.owner.name ?? 'Unknown' }}</p>
-                  <p class="server-meta">📅 Created: {{ server.createdAt ? server.createdAt|date('Y-m-d H:i') : 'N/A' }}</p>
-
-                  {% if server.status != 'offline' and server.status != 'maintenance' %}
-                      {% if server.id in joinedServerIds %}
-                          <a href="{{ path('app_server_rooms_users', {serverId: server.id}) }}" class="join-btn">Go to Chat</a>
-                      {% else %}
-                          <a href="{{ path('app_join_server', {id: server.id}) }}" class="join-btn">Join Server</a>
-                      {% endif %}
-                  {% endif %}
-              </div>
-          </div>
-      {% else %}
-          <p class="no-servers">No servers found.</p>
-      {% endfor %}
-  </div>
-</div>
-
-<style>
-/* ---------- HERO ---------- */
-.divnav {
-  position: relative;
-  width: 100%;
-  height: 460px;
-  background: linear-gradient(135deg, #0f2027, #103494, #000126);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
+    <style>
+:root {
+    --primary: #7f00ff;
+    --secondary: #00ff9f;
+    --dark-bg: #0f0c29;
+    --darker-bg: #070518;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --text: #e0e0e0;
+    --text-muted: #a0a0a0;
+    --success: #00c853;
+    --error: #ff5252;
+    --warning: #ffab00;
+    --border: rgba(255, 255, 255, 0.1);
 }
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 50%, #24243e 100%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+.servers-discovery-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Hero Section */
+.discovery-hero {
+    position: relative;
+    height: 400px;
+    background: linear-gradient(135deg, #0f2027, #103494, #000126);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
 .hero-overlay {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: url('https://www.transparenttextures.com/patterns/stardust.png');
-  opacity: 0.25;
-  animation: moveStars 25s linear infinite;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: url('https://www.transparenttextures.com/patterns/stardust.png');
+    opacity: 0.25;
+    animation: moveStars 25s linear infinite;
 }
+
 @keyframes moveStars {
-  from {background-position: 0 0;}
-  to {background-position: 1200px 1200px;}
-}
-.hero-text {
-  position: relative;
-  text-align: center;
-  color: white;
-  z-index: 2;
-}
-.title, .title3 {
-  font-size: 3.5rem;
-  margin: 10px 0;
-  text-shadow: 0 0 15px #7f00ff, 0 0 30px #00ff9f;
-}
-.title2 {
-  font-size: 1.2rem;
-  color: #bbb;
-  text-shadow: 0 0 10px #000;
+    from { background-position: 0 0; }
+    to { background-position: 1200px 1200px; }
 }
 
-/* ---------- SERVERS ---------- */
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 15px;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-weight: 300;
+}
+
+/* Discovery Controls */
+.discovery-controls {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+.search-input {
+    padding: 12px 20px 12px 45px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    width: 300px;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+}
+
+.filter-container {
+    display: flex;
+    gap: 10px;
+}
+
+.filter-select {
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Servers Container */
+.servers-container {
+    padding: 40px 20px;
+}
+
+.servers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.servers-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.server-count {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.view-toggle {
+    display: flex;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 4px;
+    backdrop-filter: blur(10px);
+}
+
+.view-btn {
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.view-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* Servers Grid */
 .servers-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 35px;
-  padding: 40px;
-  justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
 }
+
 .server-card {
-  background: rgba(44, 47, 51, 0.95);
-  border-radius: 18px;
-  overflow: hidden;
-  border: 2px solid var(--server-color, #7f00ff);
-  box-shadow: 0 0 20px var(--server-color, #7f00ff);
-  transition: transform .35s ease, box-shadow .35s ease;
-  animation: fadeInUp .8s ease forwards;
-  animation-delay: calc(var(--index) * 0.15s);
-  opacity: 0;
-  transform: translateY(40px);
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.6s forwards;
+    opacity: 0;
+    transform: translateY(20px);
 }
+
 .server-card:hover {
-  transform: translateY(-10px) scale(1.03);
-  box-shadow: 0 0 35px var(--server-color, #7f00ff);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(127, 0, 255, 0.2);
+    border-color: var(--primary);
 }
+
+/* Server Banner */
+.server-banner-container {
+    position: relative;
+    height: 160px;
+    overflow: hidden;
+}
+
 .server-banner {
-  height: 140px;
-  background-size: cover;
-  background-position: center;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
 }
-.server-banner.empty {
-  background: #2c2c2c;
+
+.server-card:hover .server-banner {
+    transform: scale(1.05);
 }
+
+.default-banner {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-placeholder {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.server-status {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.server-status.online {
+    background: rgba(0, 200, 83, 0.2);
+    color: var(--success);
+    border: 1px solid var(--success);
+}
+
+.server-status.offline {
+    background: rgba(255, 82, 82, 0.2);
+    color: var(--error);
+    border: 1px solid var(--error);
+}
+
+.server-status.maintenance {
+    background: rgba(255, 171, 0, 0.2);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.server-status.online .status-dot {
+    background: var(--success);
+}
+
+.server-status.offline .status-dot {
+    background: var(--error);
+}
+
+.server-status.maintenance .status-dot {
+    background: var(--warning);
+}
+
+.joined-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 6px 12px;
+    background: rgba(127, 0, 255, 0.2);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+/* Server Content */
 .server-content {
-  padding: 20px;
+    padding: 20px;
 }
+
 .server-header {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
 }
-.server-image {
-  width: 75px;
-  height: 75px;
-  border-radius: 50%;
-  border: 3px solid var(--server-color, #7f00ff);
-  object-fit: cover;
-  transition: transform .3s ease, box-shadow .3s ease;
+
+.server-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
 }
-.server-image:hover {
-  transform: scale(1.15) rotate(5deg);
-  box-shadow: 0 0 20px var(--server-color, #7f00ff);
+
+.server-avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-weight: 700;
+    font-size: 1.5rem;
 }
+
+.server-info {
+    flex: 1;
+}
+
 .server-name {
-  font-size: 1.3rem;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 0 10px #000;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
 }
+
+.server-owner {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
 .server-description {
-  font-size: .95rem;
-  color: #ddd;
-  margin-bottom: 14px;
-  line-height: 1.5;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 15px;
 }
-.status-badge {
-  padding: 6px 14px;
-  border-radius: 14px;
-  font-size: .9rem;
-  font-weight: bold;
-  color: #fff;
-}
-.status-online {
-  background: linear-gradient(135deg, #00ff9f, #7f00ff);
-  box-shadow: 0 0 12px #00ff9f;
-}
-.status-offline {
-  background: linear-gradient(135deg, #ff4b2b, #ff416c);
-  box-shadow: 0 0 12px #ff4b2b;
-}
+
 .server-meta {
-  font-size: .85rem;
-  color: #aaa;
-  margin: 6px 0;
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-/* ---------- BUTTON ---------- */
-.join-btn {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 10px 20px;
-  border-radius: 10px;
-  font-size: .95rem;
-  font-weight: bold;
-  background: var(--server-color, #7f00ff);
-  color: white;
-  text-decoration: none;
-  transition: all .3s ease;
-  box-shadow: 0 0 15px var(--server-color, #7f00ff);
-}
-.join-btn:hover {
-  background: #fff;
-  color: var(--server-color, #7f00ff);
-  transform: scale(1.08);
-  box-shadow: 0 0 25px var(--server-color, #7f00ff);
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
-/* ---------- ANIMATIONS ---------- */
-@keyframes fadeInUp {
-  from {opacity: 0; transform: translateY(40px);}
-  to {opacity: 1; transform: translateY(0);}
+.meta-icon {
+    font-size: 0.9rem;
 }
+
+.server-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.action-btn.primary {
+    background: var(--primary);
+    color: white;
+    flex: 1;
+}
+
+.action-btn.primary:hover {
+    background: var(--secondary);
+    transform: translateY(-2px);
+}
+
+.action-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.disabled {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    flex: 1;
+}
+
+/* No Servers */
 .no-servers {
-  grid-column: 1 / -1;
-  text-align: center;
-  font-size: 1.2rem;
-  color: #ccc;
-  padding: 20px;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.05);
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid var(--border);
 }
 
-/* ---------- RESPONSIVE ---------- */
+.no-servers-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.no-servers h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.no-servers p {
+    color: var(--text-muted);
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+.create-server-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.create-server-btn:hover {
+    background: var(--secondary);
+    transform: translateY(-2px);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: var(--dark-bg);
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    border: 1px solid var(--border);
+    animation: slideIn 0.3s ease;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: var(--text-muted);
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.close-modal:hover {
+    color: var(--text);
+}
+
+.modal-body {
+    padding: 30px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .servers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
-  .title, .title3 {font-size: 2.4rem;}
-  .title2 {font-size: 1rem;}
-  .server-image {width: 60px; height: 60px;}
+    .discovery-hero {
+        height: 350px;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .discovery-controls {
+        flex-direction: column;
+    }
+    
+    .search-input {
+        width: 100%;
+    }
+    
+    .filter-container {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .servers-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .view-toggle {
+        align-self: stretch;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .servers-container {
+        padding: 20px 15px;
+    }
+    
+    .servers-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .server-card {
+        margin-bottom: 20px;
+    }
+    
+    .server-actions {
+        flex-direction: column;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .modal-content {
+        margin: 10% auto;
+        width: 95%;
+    }
 }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', function() { 
+    const searchInput = document.getElementById('serverSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const serverCards = document.querySelectorAll('.server-card');
+
+    function filterServers() {
+    
+            const searchTerm = searchInput.value.toLowerCase(); 
+            const statusValue = statusFilter.value;
+            const sortValue = sortFilter.value; let visibleServers = [];
+
+            serverCards.forEach(card => { const serverName = card.querySelector('.server-name').textContent.toLowerCase();
+         
+            const serverStatus = card.getAttribute('data-status');
+            const serverCreated = card.getAttribute('data-created');
+            const serverNameAttr = card.getAttribute('data-name');
+            const matchesSearch = serverName.includes(searchTerm) || card.querySelector('.server-description').textContent.toLowerCase().includes(searchTerm); 
+            const matchesStatus = statusValue === 'all' || serverStatus === statusValue;
+          
+                if (matchesSearch && matchesStatus) { 
+                    card.style.display = 'block';
+                    visibleServers.push({ element: card, created: parseInt(serverCreated), name: serverNameAttr }); }
+                else { card.style.display = 'none'; } });
+                if (sortValue === 'newest') 
+                {
+                    visibleServers.sort((a, b) => b.created - a.created); 
+                } 
+                else if (sortValue === 'oldest') 
+                {
+                    visibleServers.sort((a, b) => a.created - b.created);
+                } 
+                else if (sortValue === 'name') 
+                {
+                    visibleServers.sort((a, b) => a.name.localeCompare(b.name)); 
+                }
+            
+            const serversContainer = document.getElementById('serversView');
+            
+            visibleServers.forEach(server => { serversContainer.appendChild(server.element); }); }
+            searchInput.addEventListener('input', filterServers); 
+            statusFilter.addEventListener('change', filterServers);
+            sortFilter.addEventListener('change', filterServers);
+            
+            const viewButtons = document.querySelectorAll('.view-btn');
+            const serversView = document.getElementById('serversView');
+                    
+            viewButtons.forEach(button => { button.addEventListener('click', function() {
+            viewButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active'); const viewType = this.getAttribute('data-view');
+            serversView.className = viewType === 'grid' ? 'servers-grid' : 'servers-list'; }); });
+                        
+            const modal = document.getElementById('serverInfoModal');
+            const closeModal = document.querySelector('.close-modal');
+            const serverInfoButtons = document.querySelectorAll('.server-info-btn'); 
+                        
+            serverInfoButtons.forEach(button => { button.addEventListener('click', function() { 
+                            
+            const serverId = this.getAttribute('data-server-id');
+                            
+            document.getElementById('modalServerInfo').innerHTML = ` <h3>Server Information</h3> <p>Detailed information for server ID: ${serverId}</p> <p>This would include full description, member count, rules, etc.</p> `;
+            modal.style.display = 'block'; }); });
+            closeModal.addEventListener('click', function() { 
+            modal.style.display = 'none';
+                                }); 
+            window.addEventListener('click', function(event) {
+            
+            if (event.target === modal) { 
+                modal.style.display = 'none'; 
+            }
+            });
+                                        
+            serverCards.forEach((card, index) => { card.style.animationDelay = `${index * 0.1}s`; });
+            filterServers(); });
+        </script>
+
 {% endblock %}
+

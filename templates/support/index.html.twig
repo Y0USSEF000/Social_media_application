@@ -1,140 +1,724 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Support{% endblock %}
 
 {% block body %}
-<div class="support-page">
-  <div class="support-container">
-    <h1>Support Request</h1>
+    <style>
+        :root {
+            --primary: #7f00ff;
+            --secondary: #00ff9f;
+            --dark-bg: #0f0c29;
+            --darker-bg: #070518;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --success: #00c853;
+            --error: #ff5252;
+            --warning: #ffab00;
+            --border: rgba(255, 255, 255, 0.1);
+        }
 
-    <form method="post">
-      <div class="form-group">
-        <label for="email">Email Address</label>
-        <input type="email" id="email" name="email" required>
-      </div>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-      <div class="form-group">
-        <label for="name">Full Name</label>
-        <input type="text" id="name" name="name" required>
-      </div>
+        body {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 50%, #24243e 100%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
 
-      <div class="form-group">
-        <label for="subject">Subject</label>
-        <input type="text" id="subject" name="subject" required>
-      </div>
+        .support-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
 
-      <div class="form-group">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" required></textarea>
-      </div>
+        /* Header Section */
+        .support-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 12, 41, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+        }
 
-      <button type="submit" class="submit-btn">Submit Request</button>
-    </form>
-  </div>
-</div>
+        .header-content {
+            flex: 1;
+        }
 
-<style>
-  /* Wrap only the page content, not the whole body */
-  .support-page {
-    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-    padding: 60px 20px;
-    min-height: calc(100vh - var(--header-height) - var(--footer-height));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+        .header-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
+        }
 
-  .support-container {
-    max-width: 800px;
-    width: 100%;
-    padding: 50px;
-    background: rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(14px);
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 0 30px rgba(127, 0, 255, 0.4);
-    animation: fadeIn 0.8s ease-in-out;
-  }
+        .header-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
 
-  h1 {
-    text-align: center;
-    color: #ffffff;
-    font-size: 3rem;
-    margin-bottom: 50px;
-    text-shadow: 0 0 6px #7f00ff, 0 0 12px #7f00ff, 0 0 24px #7f00ff;
-  }
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
 
-  form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-  }
+        .stat-item {
+            text-align: center;
+        }
 
-  .form-group {
-    margin-bottom: 20px;
-  }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
 
-  label {
-    display: block;
-    margin-bottom: 12px;
-    font-weight: 700;
-    color: #00ff9f;
-    font-size: 1.2rem;
-    text-shadow: 0 0 4px rgba(0, 255, 159, 0.5);
-  }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
 
-  input[type="text"],
-  input[type="email"],
-  textarea {
-    width: 100%;
-    padding: 16px 18px;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #e0e0e0;
-    font-size: 1rem;
-    box-shadow: 0 0 10px rgba(127, 0, 255, 0.3);
-    transition: all 0.4s ease;
-  }
+        .header-graphic {
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            animation: float 3s ease-in-out infinite;
+        }
 
-  input:focus,
-  textarea:focus {
-    outline: none;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: #7f00ff;
-    box-shadow: 0 0 18px rgba(127, 0, 255, 0.6);
-    transform: scale(1.02);
-  }
+        .graphic-icon {
+            font-size: 3.5rem;
+        }
 
-  textarea {
-    resize: vertical;
-    min-height: 140px;
-  }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
 
-  .submit-btn {
-    grid-column: 1 / -1;
-    background: linear-gradient(135deg, #7f00ff, #00ff9f);
-    color: #ffffff;
-    padding: 18px 32px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 1.2rem;
-    cursor: pointer;
-    box-shadow: 0 0 25px rgba(127, 0, 255, 0.6);
-    transition: all 0.4s ease;
-  }
+        /* Support Content */
+        .support-content {
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
 
-  .submit-btn:hover {
-    background: linear-gradient(135deg, #00ff9f, #7f00ff);
-    box-shadow: 0 0 35px rgba(127, 0, 255, 0.8);
-    transform: scale(1.05);
-  }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+            text-align: center;
+        }
 
-  @media (max-width: 768px) {
-    form {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .faq-card {
+            background: rgba(15, 12, 41, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .faq-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(127, 0, 255, 0.2);
+        }
+
+        .faq-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .faq-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .faq-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Contact Form Section */
+        .contact-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .support-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .label-icon {
+            font-size: 1.1rem;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(127, 0, 255, 0.2);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .char-count {
+            text-align: right;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(127, 0, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Support Options */
+        .support-options {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .option-card {
+            background: rgba(15, 12, 41, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(127, 0, 255, 0.2);
+        }
+
+        .option-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .option-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .option-card p {
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .option-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .option-link:hover {
+            color: var(--secondary);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: var(--success);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .support-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+            
+            .header-title {
+                font-size: 2.2rem;
+            }
+            
+            .header-stats {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .faq-grid,
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .support-page {
+                padding: 15px;
+            }
+            
+            .support-header,
+            .faq-section,
+            .contact-section,
+            .support-options {
+                padding: 25px;
+            }
+            
+            .header-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.6rem;
+            }
+            
+            .header-graphic {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .graphic-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="support-page">
+        <!-- Header Section -->
+        <div class="support-header">
+            <div class="header-content">
+                <h1 class="header-title">How Can We Help You?</h1>
+                <p class="header-subtitle">Our support team is here to assist you with any questions or issues you may have.</p>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support Available</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">< 1h</div>
+                        <div class="stat-label">Avg. Response Time</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-graphic">
+                <div class="graphic-icon"><i class="fas fa-headset"></i></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="support-content">
+            <!-- FAQ Section -->
+            <div class="faq-section">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <div class="faq-grid">
+                    <div class="faq-card">
+                        <div class="faq-icon"><i class="fas fa-question-circle"></i></div>
+                        <h3>How do I create a server?</h3>
+                        <p>You can create a server by clicking on the "Add Server" button in your dashboard and following the setup process.</p>
+                    </div>
+                    <div class="faq-card">
+                        <div class="faq-icon"><i class="fas fa-lock"></i></div>
+                        <h3>Is my data secure?</h3>
+                        <p>Yes, we use industry-standard encryption and security measures to protect your data and privacy.</p>
+                    </div>
+                    <div class="faq-card">
+                        <div class="faq-icon"><i class="fas fa-users"></i></div>
+                        <h3>How to invite members?</h3>
+                        <p>Go to your server settings and generate an invitation link to share with your community members.</p>
+                    </div>
+                    <div class="faq-card">
+                        <div class="faq-icon"><i class="fas fa-cog"></i></div>
+                        <h3>Server customization</h3>
+                        <p>You can customize your server with banners, icons, and colors in the server settings menu.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form Section -->
+            <div class="contact-section">
+                <h2 class="section-title">Contact Our Support Team</h2>
+                <p class="section-subtitle">Can't find what you're looking for? Send us a message and we'll get back to you as soon as possible.</p>
+                
+                <form method="post" class="support-form" id="supportForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                <span class="label-icon"><i class="fas fa-user"></i></span>
+                                Full Name
+                            </label>
+                            <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <span class="label-icon"><i class="fas fa-envelope"></i></span>
+                                Email Address
+                            </label>
+                            <input type="email" id="email" name="email" class="form-input" placeholder="your.email@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject" class="form-label">
+                            <span class="label-icon"><i class="fas fa-tag"></i></span>
+                            Subject
+                        </label>
+                        <input type="text" id="subject" name="subject" class="form-input" placeholder="Brief description of your issue" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message" class="form-label">
+                            <span class="label-icon"><i class="fas fa-comment"></i></span>
+                            Message
+                        </label>
+                        <textarea id="message" name="message" class="form-textarea" placeholder="Please describe your issue in detail..." rows="6" required></textarea>
+                        <div class="char-count" id="charCount">0/1000 characters</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="urgency" class="form-label">
+                            <span class="label-icon"><i class="fas fa-bolt"></i></span>
+                            Urgency Level
+                        </label>
+                        <select id="urgency" name="urgency" class="form-select">
+                            <option value="low">Low - General question</option>
+                            <option value="medium" selected>Medium - Need help</option>
+                            <option value="high">High - Critical issue</option>
+                            <option value="urgent">Urgent - System down</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary">
+                            <span class="btn-icon"><i class="fas fa-redo"></i></span>
+                            Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon"><i class="fas fa-paper-plane"></i></span>
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Additional Support Options -->
+            <div class="support-options">
+                <h2 class="section-title">Other Ways to Get Help</h2>
+                <div class="options-grid">
+                    <div class="option-card">
+                        <div class="option-icon"><i class="fas fa-book"></i></div>
+                        <h3>Knowledge Base</h3>
+                        <p>Browse our comprehensive documentation and tutorials.</p>
+                        <a href="#" class="option-link">Visit Knowledge Base →</a>
+                    </div>
+                    <div class="option-card">
+                        <div class="option-icon"><i class="fas fa-comments"></i></div>
+                        <h3>Community Forum</h3>
+                        <p>Get help from other community members and experts.</p>
+                        <a href="#" class="option-link">Join Discussion →</a>
+                    </div>
+                    <div class="option-card">
+                        <div class="option-icon"><i class="fas fa-comment-dots"></i></div>
+                        <h3>Live Chat</h3>
+                        <p>Chat directly with our support team in real-time.</p>
+                        <a href="#" class="option-link">Start Chat →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Thank you! Your message has been sent successfully.
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Character counter for message textarea
+            const messageTextarea = document.getElementById('message');
+            const charCount = document.getElementById('charCount');
+            const notification = document.getElementById('notification');
+            const form = document.getElementById('supportForm');
+            
+            messageTextarea.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = `${length}/1000 characters`;
+                
+                if (length > 1000) {
+                    charCount.style.color = 'var(--error)';
+                    this.value = this.value.substring(0, 1000);
+                    charCount.textContent = '1000/1000 characters (max reached)';
+                } else if (length > 800) {
+                    charCount.style.color = 'var(--warning)';
+                } else {
+                    charCount.style.color = 'var(--text-muted)';
+                }
+            });
+            
+            // Form validation
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                let valid = true;
+                const inputs = form.querySelectorAll('input[required], textarea[required]');
+                
+                // Reset error styles
+                inputs.forEach(input => {
+                    input.style.borderColor = '';
+                    const errorMsg = input.parentNode.querySelector('.error-message');
+                    if (errorMsg) {
+                        errorMsg.parentNode.removeChild(errorMsg);
+                    }
+                });
+                
+                // Validate each required field
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        valid = false;
+                        input.style.borderColor = 'var(--error)';
+                        
+                        const errorMsg = document.createElement('div');
+                        errorMsg.className = 'error-message';
+                        errorMsg.textContent = 'This field is required';
+                        input.parentNode.appendChild(errorMsg);
+                    }
+                });
+                
+                // Validate email format
+                const emailInput = document.getElementById('email');
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailInput.value && !emailRegex.test(emailInput.value)) {
+                    valid = false;
+                    emailInput.style.borderColor = 'var(--error)';
+                    
+                    const errorMsg = document.createElement('div');
+                    errorMsg.className = 'error-message';
+                    errorMsg.textContent = 'Please enter a valid email address';
+                    emailInput.parentNode.appendChild(errorMsg);
+                }
+                
+                if (valid) {
+                    // Show success message
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    
+                    submitBtn.innerHTML = '<span class="btn-icon"><i class="fas fa-spinner fa-spin"></i></span> Sending...';
+                    submitBtn.disabled = true;
+                    
+                    // Simulate form submission
+                    setTimeout(() => {
+                        notification.classList.add('show');
+                        
+                        setTimeout(() => {
+                            notification.classList.remove('show');
+                        }, 3000);
+                        
+                        form.reset();
+                        charCount.textContent = '0/1000 characters';
+                        charCount.style.color = 'var(--text-muted)';
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }, 1500);
+                }
+            });
+            
+            // Clear form button functionality
+            const clearBtn = form.querySelector('button[type="reset"]');
+            clearBtn.addEventListener('click', function() {
+                // Reset character counter
+                charCount.textContent = '0/1000 characters';
+                charCount.style.color = 'var(--text-muted)';
+                
+                // Clear any error messages
+                const errorMessages = form.querySelectorAll('.error-message');
+                errorMessages.forEach(msg => msg.parentNode.removeChild(msg));
+                
+                // Reset border colors
+                const inputs = form.querySelectorAll('input, textarea, select');
+                inputs.forEach(input => {
+                    input.style.borderColor = '';
+                });
+            });
+            
+            // Add click animation to FAQ cards
+            const faqCards = document.querySelectorAll('.faq-card');
+            faqCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 15px 30px rgba(127, 0, 255, 0.25)';
+                    
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                        this.style.boxShadow = '0 10px 25px rgba(127, 0, 255, 0.2)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
 {% endblock %}
