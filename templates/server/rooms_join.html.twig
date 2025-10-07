@@ -10,11 +10,11 @@
                 Pages <i class="bi bi-chevron-down"></i>
             </button>
             <div class="dropdown-menu">
-                <div class="page-circle" title="Dashboard" href="{{ path('app_page1') }}">D</div>
-                <div class="page-circle" title="All Servers">A</div>
-                <div class="page-circle" title="Profile">P</div>
-                <div class="page-circle" title="Support">S</div>
-                <div class="page-circle" title="Your Servers">Y</div>
+                <a class="page-circle" title="Dashboard" href="{{ path('app_page1') }}">D</a>
+                <a class="page-circle" title="All Servers" href="{{ path('app_servers_list') }}">AS</a>
+                <a class="page-circle" title="Profile" href="{{ path('app_profile') }}">P</a>
+                <a class="page-circle" title="Support" href="{{ path('app_support') }}">S</a>
+                <a class="page-circle" title="Your Servers" href="{{ path('app_my_servers') }}">MS</a>
             </div>
         </div>
     </div>
@@ -24,26 +24,28 @@
 <div class="chat-page">
     <!-- Rooms Sidebar -->
     <div class="rooms-sidebar">
-        {% for room in rooms %}
-            <a href="{{ path('app_server_rooms_users', {'serverId': server.id, 'roomId': room.id}) }}"
-               class="room-circle {% if selectedRoom and selectedRoom.id == room.id %}active{% endif %}"
-               title="{{ room.name }}">
-            </a>
-        {% endfor %}
-        {% if rooms is empty %}
+        {% if rooms is defined and rooms is not empty %}
+            {% for room in rooms %}
+                <a href="{{ path('app_server_rooms_users', {'serverId': server.id, 'roomId': room.id}) }}"
+                   class="room-circle {% if selectedRoom is defined and selectedRoom and selectedRoom.id == room.id %}active{% endif %}"
+                   title="{{ room.name }}">
+                    {{ room.name|first|upper }}
+                </a>
+            {% endfor %}
+        {% else %}
             <p class="no-rooms">No rooms available</p>
         {% endif %}
     </div>
 
     <!-- Chat Main Area -->
     <div class="chat-main">
-        {% if selectedRoom %}
+        {% if selectedRoom is defined and selectedRoom %}
         <div class="chat-header">
             <span class="room-title"># {{ selectedRoom.name }}</span>
         </div>
 
         <div class="messages-container" id="messages">
-            {% if messages is not empty %}
+            {% if messages is defined and messages is not empty %}
                 {% for message in messages %}
                     <div class="message-wrapper {% if app.session.get('user_id') == message.user.id %}own{% endif %}">
                         <div class="message-avatar">
@@ -138,6 +140,12 @@ body {
     background: rgba(255,255,255,0.05);
     cursor: pointer;
     transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    text-decoration: none;
+    font-weight: bold;
 }
 .room-circle.active,
 .room-circle:hover {
@@ -226,6 +234,11 @@ body {
     outline: none;
     background: rgba(255,255,255,0.05);
     color: var(--text-light);
+    transition: all 0.3s ease;
+}
+.message-input:focus {
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 0 2px var(--server-color);
 }
 .send-btn {
     padding: 12px 20px;
@@ -235,13 +248,15 @@ body {
     color: #fff;
     cursor: pointer;
     transition: 0.3s;
+    font-weight: bold;
 }
 .send-btn:hover {
     box-shadow: 0 0 12px var(--server-color);
+    transform: translateY(-1px);
 }
 
 /* States */
-.empty-state, .welcome-state {
+.empty-state, .welcome-state, .no-rooms {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -249,6 +264,8 @@ body {
     color: var(--text-muted);
     font-style: italic;
 }
+
+/* Dropdown styles */
 .top-navbar {
     display: flex;
     justify-content: space-between;
@@ -261,14 +278,6 @@ body {
     z-index: 10;
 }
 
-.brand {
-    font-weight: bold;
-    font-size: 18px;
-    color: var(--server-color);
-    text-shadow: 0 0 8px var(--server-color);
-}
-
-/* Dropdown Button */
 .dropdown-btn {
     background: rgba(255,255,255,0.05);
     border: none;
@@ -287,7 +296,6 @@ body {
     box-shadow: 0 0 10px var(--server-color);
 }
 
-/* Dropdown Menu */
 .dropdown-menu {
     position: absolute;
     top: 45px;
@@ -302,12 +310,10 @@ body {
     box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
 
-/* Dropdown hover effect */
 .nav-item:hover .dropdown-menu {
     display: flex;
 }
 
-/* Page buttons */
 .page-circle {
     width: 55px;
     height: 55px;
@@ -330,25 +336,6 @@ body {
     transform: scale(1.1);
 }
 
-/* Chat Layout */
-.chat-page {
-    display: flex;
-    height: calc(100vh - 50px);
-    width: 100%;
-}
-
-/* Sidebar */
-.rooms-sidebar {
-    width: 80px;
-    padding: 20px 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    border-right: 1px solid var(--border-light);
-    background: var(--bg-dark);
-    overflow-y: auto;
-}
-
 /* Scrollbar Styling */
 .rooms-sidebar::-webkit-scrollbar,
 .messages-container::-webkit-scrollbar {
@@ -369,85 +356,181 @@ body {
     box-shadow: 0 0 8px var(--server-color);
 }
 
-/* Room Circles */
-.room-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    margin-bottom: 15px;
-    background: rgba(255,255,255,0.05);
-    cursor: pointer;
-    transition: 0.3s;
-}
-.room-circle:hover,
-.room-circle.active {
-    background: var(--server-color);
-    box-shadow: 0 0 12px var(--server-color);
-}
-
-/* Chat Main */
-.chat-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-darker);
-}
-
-/* Messages */
+/* Smooth scrolling for messages */
 .messages-container {
-    flex: 1;
-    overflow-y: auto;
-    padding: 15px;
-}
-.message-bubble {
-    padding: 10px 15px;
-    border-radius: 18px;
-    background: rgba(255,255,255,0.05);
-    color: var(--text-light);
-}
-.message-wrapper.own .message-bubble {
-    background: var(--server-color);
-    color: #fff;
+    scroll-behavior: smooth;
 }
 
-/* Input */
-.message-input-form {
-    display: flex;
-    padding: 10px;
-    border-top: 1px solid var(--border-light);
-    background: var(--bg-dark);
-}
-.message-input {
-    flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 20px;
-    background: rgba(255,255,255,0.05);
-    color: var(--text-light);
-    outline: none;
-}
-.send-btn {
-    margin-left: 10px;
-    padding: 10px 15px;
-    border-radius: 20px;
-    border: none;
-    background: var(--server-color);
-    color: #fff;
-    cursor: pointer;
-    transition: 0.3s;
-}
-.send-btn:hover {
-    box-shadow: 0 0 12px var(--server-color);
+/* Loading animation for new messages */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-/* Empty States */
-.empty-state, .welcome-state {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    color: #aaa;
-    font-style: italic;
+.message-wrapper:last-child {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Auto-scroll indicator */
+.auto-scroll-indicator {
+    position: absolute;
+    bottom: 80px;
+    right: 20px;
+    background: var(--server-color);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.auto-scroll-indicator.show {
+    opacity: 1;
 }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messagesContainer = document.getElementById('messages');
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    
+    // Function to scroll to bottom
+    function scrollToBottom() {
+        if (messagesContainer) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+    }
+    
+    // Scroll to bottom when page loads
+    scrollToBottom();
+    
+    // Scroll to bottom when window is resized
+    window.addEventListener('resize', scrollToBottom);
+    
+    // Auto-scroll when new content is added (MutationObserver)
+    if (messagesContainer) {
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList') {
+                    scrollToBottom();
+                }
+            });
+        });
+        
+        observer.observe(messagesContainer, {
+            childList: true,
+            subtree: true
+        });
+    }
+    
+    // Enhanced form submission with visual feedback
+    if (messageForm) {
+        messageForm.addEventListener('submit', function(e) {
+            // Store the message for optimistic UI update
+            const message = messageInput.value.trim();
+            
+            if (message) {
+                // Add visual feedback
+                const sendBtn = messageForm.querySelector('.send-btn');
+                const originalText = sendBtn.textContent;
+                
+                sendBtn.textContent = 'Sending...';
+                sendBtn.disabled = true;
+                sendBtn.style.opacity = '0.7';
+                
+                // Clear input immediately for better UX
+                messageInput.value = '';
+                
+                // Re-enable button after a short delay (in case of slow network)
+                setTimeout(() => {
+                    sendBtn.textContent = originalText;
+                    sendBtn.disabled = false;
+                    sendBtn.style.opacity = '1';
+                }, 2000);
+                
+                // Scroll to bottom immediately after sending
+                setTimeout(scrollToBottom, 100);
+            }
+        });
+    }
+    
+    // Auto-focus on message input when page loads
+    if (messageInput) {
+        setTimeout(() => {
+            messageInput.focus();
+        }, 500);
+    }
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+Enter or Cmd+Enter to send message
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && messageInput && document.activeElement === messageInput) {
+            if (messageForm) {
+                messageForm.dispatchEvent(new Event('submit'));
+            }
+        }
+        
+        // Escape to clear input
+        if (e.key === 'Escape' && messageInput && document.activeElement === messageInput) {
+            messageInput.value = '';
+            messageInput.blur();
+        }
+    });
+    
+    // Auto-resize textarea (if you change input to textarea later)
+    if (messageInput && messageInput.tagName === 'TEXTAREA') {
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    }
+    
+    // Keep scroll position at bottom when user is at bottom
+    let userScrolled = false;
+    
+    if (messagesContainer) {
+        messagesContainer.addEventListener('scroll', function() {
+            const threshold = 100; // pixels from bottom
+            const position = messagesContainer.scrollTop + messagesContainer.clientHeight;
+            const height = messagesContainer.scrollHeight;
+            
+            userScrolled = (height - position) > threshold;
+        });
+        
+        // Only auto-scroll if user is at bottom
+        const autoScrollObserver = new MutationObserver(function(mutations) {
+            if (!userScrolled) {
+                scrollToBottom();
+            }
+        });
+        
+        autoScrollObserver.observe(messagesContainer, {
+            childList: true,
+            subtree: true
+        });
+    }
+});
+
+// Function to manually scroll to bottom (can be called from anywhere)
+function scrollToBottom() {
+    const messagesContainer = document.getElementById('messages');
+    if (messagesContainer) {
+        messagesContainer.scrollTo({
+            top: messagesContainer.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+}
+
+// Expose function globally for debugging
+window.scrollToBottom = scrollToBottom;
+</script>
 {% endblock %}

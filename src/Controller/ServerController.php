@@ -329,7 +329,7 @@ public function showAll(ServerRepository $serverRepository, EntityManagerInterfa
         $this->addFlash('success', 'Server deleted successfully!');
         return $this->redirectToRoute('app_my_servers');
     }
-  #[Route('/server/{serverId}/rooms/{roomId?}', name: 'app_server_rooms_users', methods: ['GET'])]
+ #[Route('/server/{serverId}/rooms/{roomId?}', name: 'app_server_rooms_users', methods: ['GET'])]
 public function serverRooms(Request $request, int $serverId, ?int $roomId = null, EntityManagerInterface $em): Response
 {
     $session = $request->getSession();
@@ -367,8 +367,8 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
     return $this->render('server/rooms_join.html.twig', [
         'server' => $server,
         'rooms' => $rooms,
-        'selectedRoom' => $selectedRoom ?? null,
-        'messages' => $messages ?? [],
+        'selectedRoom' => $selectedRoom, // Remove the ?? null
+        'messages' => $messages,
     ]);
 }
 
@@ -462,25 +462,29 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
     }
 
     #[Route('/server/{serverId}/room/{roomId}/messages', name: 'app_room_messages_page', methods: ['GET'])]
-    public function roomMessagesPage(int $serverId, int $roomId, EntityManagerInterface $em): Response
-    {
-        $room = $em->getRepository(ServerRoom::class)->find($roomId);
+public function roomMessagesPage(int $serverId, int $roomId, EntityManagerInterface $em): Response
+{
+    $server = $em->getRepository(Server::class)->find($serverId);
+    $room = $em->getRepository(ServerRoom::class)->find($roomId);
 
-        if (!$room || $room->getServer()->getId() !== $serverId) {
-            $this->addFlash('error', 'Room not found or does not belong to this server');
-            return $this->redirectToRoute('app_home');
-        }
-
-        $messages = $em->getRepository(Message::class)->findBy(
-            ['room' => $room],
-            ['createdAt' => 'ASC']
-        );
-
-        return $this->render('server/rooms_join.html.twig', [
-            'server'   => $room->getServer(),
-            'room'     => $room,
-            'messages' => $messages,
-             'selectedRoom' => $selectedRoom ?? null,
-        ]);
+    if (!$room || !$server || $room->getServer()->getId() !== $serverId) {
+        $this->addFlash('error', 'Room not found or does not belong to this server');
+        return $this->redirectToRoute('app_home');
     }
+
+    // Get all rooms for this server
+    $rooms = $em->getRepository(ServerRoom::class)->findBy(['server' => $server]);
+    
+    $messages = $em->getRepository(Message::class)->findBy(
+        ['room' => $room],
+        ['createdAt' => 'ASC']
+    );
+
+    return $this->render('server/rooms_join.html.twig', [
+        'server' => $server,
+        'rooms' => $rooms,
+        'selectedRoom' => $room,
+        'messages' => $messages,
+    ]);
+}
 } 

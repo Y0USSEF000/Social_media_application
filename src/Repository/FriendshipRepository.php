@@ -3,12 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Friendship;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
-/**
- * @extends ServiceEntityRepository<Friendship>
- */
 class FriendshipRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -16,28 +14,45 @@ class FriendshipRepository extends ServiceEntityRepository
         parent::__construct($registry, Friendship::class);
     }
 
-    //    /**
-    //     * @return Friendship[] Returns an array of Friendship objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('f.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function findFriendshipsByUser(User $user): array
+    {
+        return $this->createQueryBuilder('f')
+            ->select('f', 'user', 'friend')
+            ->leftJoin('f.user', 'user')
+            ->leftJoin('f.friend', 'friend')
+            ->where('f.status = :status')
+            ->andWhere('f.user = :user OR f.friend = :user')
+            ->setParameter('status', 'accepted')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+    }
 
-    //    public function findOneBySomeField($value): ?Friendship
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findPendingRequests(User $user): array
+    {
+        return $this->createQueryBuilder('f')
+            ->select('f', 'user', 'friend')
+            ->leftJoin('f.user', 'user')
+            ->leftJoin('f.friend', 'friend')
+            ->where('f.status = :status')
+            ->andWhere('f.friend = :user')
+            ->setParameter('status', 'pending')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findSentRequests(User $user): array
+    {
+        return $this->createQueryBuilder('f')
+            ->select('f', 'user', 'friend')
+            ->leftJoin('f.user', 'user')
+            ->leftJoin('f.friend', 'friend')
+            ->where('f.status = :status')
+            ->andWhere('f.user = :user')
+            ->setParameter('status', 'pending')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+    }
 }
