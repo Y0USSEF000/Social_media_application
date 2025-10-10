@@ -39,17 +39,70 @@
             </div>
         </div>
 
-        <!-- ✅ Join Form with CSRF -->
-        <form action="{{ path('app_join_server', {'id': server.id}) }}" method="POST" class="join-server-form">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('join_server_' ~ server.id) }}">
-            <input type="hidden" name="server_id" value="{{ server.id }}">
+     {% if isMember %}
+    <button 
+        id="joinBtn" 
+        class="action-btn join-btn joined" 
+        onclick="window.location.href='/server/{{ server.id }}/rooms'">
+        <i class="bi bi-chat-dots"></i> Send Message
+    </button>
+{% else %}
+    <form id="joinForm" action="{{ path('app_join_server', {'id': server.id}) }}" method="POST" class="join-server-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('join_server_' ~ server.id) }}">
+        <input type="hidden" name="server_id" value="{{ server.id }}">
+        <button type="submit" id="joinBtn" class="action-btn join-btn">
+            <i class="bi bi-box-arrow-in-right"></i> Join Server
+        </button>
+    </form>
+{% endif %}
 
-            <button type="submit" class="action-btn join-btn" aria-label="Join server {{ server.name }}">
-                <i class="bi bi-box-arrow-in-right"></i> Join Server
-            </button>
-        </form>
+
     </div>
 </div>
+
+<script>
+document.getElementById('joinForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); // stop reload
+    const form = e.target;
+    const btn = document.getElementById('joinBtn');
+    const serverId = {{ server.id }};
+
+    // 🟢 If user already joined -> go to rooms
+    if (btn.classList.contains('joined')) {
+        window.location.href = `/server/${serverId}/rooms`;
+        return;
+    }
+
+    // 🟣 Otherwise: first click -> join server
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Joining...';
+
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+        });
+
+        if (response.ok) {
+            // ✅ success: change text to “Send Message”
+            btn.innerHTML = '<i class="bi bi-chat-dots"></i> Send Message';
+            btn.disabled = false;
+            btn.classList.add('joined'); // mark as joined
+        } else {
+            btn.innerHTML = '<i class="bi bi-exclamation-circle"></i> Try Again';
+            btn.disabled = false;
+        }
+    } catch (error) {
+        console.error(error);
+        btn.innerHTML = '<i class="bi bi-exclamation-circle"></i> Error';
+        btn.disabled = false;
+    }
+});
+</script>
+
+
 
 <style>
 body {
@@ -59,6 +112,12 @@ body {
     margin: 0;
     overflow-x: hidden;
 }
+.action-btn.join-btn.joined {
+    background: linear-gradient(45deg, #00ff9f, #7f00ff);
+    box-shadow: 0 0 15px #00ff9f;
+}
+
+
 
 .server-container {
     max-width: 1000px;

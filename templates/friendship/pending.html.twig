@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pending Friend Requests{% endblock %}
+
+{% block body %}
+
+<div class="friends-container">
+    <div class="header">
+        <h1 class="header-title">Pending Friend Requests</h1>
+        <div class="user-info">
+            <h2>Welcome {{ user.name }} 👋</h2>
+        </div>
+    </div>
+
+```
+{% if pendingRequests is empty %}
+    <div class="no-friends-message">You have no pending friend requests 😎</div>
+{% else %}
+    <div class="invitations-container">
+        {% for request in pendingRequests %}
+            <div class="invitation-item">
+                <div class="invitation-info">
+                    {% if request.user.image %}
+                        <img src="{{ asset('/image/' ~ request.user.image) }}" alt="{{ request.user.name }}" class="invitation-avatar">
+                    {% else %}
+                        <img src="{{ asset('/images/default-avatar.png') }}" class="invitation-avatar">
+                    {% endif %}
+                    <div class="invitation-details">
+                        <div class="invitation-name">{{ request.user.name }}</div>
+                        <div class="invitation-meta">{{ request.user.email }}</div>
+                        <span class="request-badge">Pending</span>
+                    </div>
+                </div>
+                <div class="invitation-actions">
+                    <form method="post" action="{{ path('app_accept_friend', {'id': request.id}) }}">
+                        <button type="submit" class="btn btn-accept">Accept</button>
+                    </form>
+                    <form method="post" action="{{ path('app_decline_friend', {'id': request.id}) }}">
+                        <button type="submit" class="btn btn-decline">Decline</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+```
+
+</div>
+{% endblock %}

@@ -49,85 +49,68 @@ if ($currentUser) {
     }
 
     #[Route('/friends/submit', name: 'friends_submit', methods: ['POST'])]
-    public function submit(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger, SessionInterface $session): Response
-    {
-        // Retrieve user ID from session and fetch User entity
-        $userId = $session->get('user_id');
-        if (!$userId) {
-            $this->addFlash('error', 'You must be logged in to add a friend.');
-            $logger->warning('Unauthenticated user attempted to add friend');
-            return $this->redirectToRoute('app_user');
-        }
-
-        $currentUser = $entityManager->getRepository(User::class)->find($userId);
-        if (!$currentUser) {
-            $this->addFlash('error', 'Invalid user session.');
-            $logger->warning('User not found for session ID: ' . $userId);
-            return $this->redirectToRoute('app_user');
-        }
-
-        // Log form data for debugging
-        $logger->debug('Form data received', ['form_data' => $request->request->all()]);
-
-        // Validate friend ID
-        $friendId = (int) $request->request->get('friend');
-        if ($friendId <= 0) {
-            $this->addFlash('error', 'Invalid friend selection.');
-            $logger->warning('Invalid friend ID: ' . $friendId);
-            return $this->redirectToRoute('friends_select');
-        }
-
-        // Retrieve friend entity
-        $friend = $entityManager->getRepository(User::class)->find($friendId);
-        if (!$friend) {
-            $this->addFlash('error', 'Selected user not found.');
-            $logger->warning('User not found for ID: ' . $friendId);
-            return $this->redirectToRoute('friends_select');
-        }
-
-        // Prevent self-friendship
-        if ($friend->getId() === $currentUser->getId()) {
-            $this->addFlash('error', 'You cannot add yourself as a friend.');
-            $logger->info('Attempted self-friendship', ['user_id' => $currentUser->getId()]);
-            return $this->redirectToRoute('friends_select');
-        }
-
-        // Check if friendship already exists
-        $friendshipRepository = $entityManager->getRepository(Friendship::class);
-        $existingFriendship = $friendshipRepository->findOneBy([
-            'user' => $currentUser,
-            'friend' => $friend,
-        ]);
-
-        if ($existingFriendship) {
-            $this->addFlash('info', 'You are already friends with this user.');
-            $logger->info('Friendship already exists', ['user_id' => $currentUser->getId(), 'friend_id' => $friend->getId()]);
-            return $this->redirectToRoute('friends_select', ['id' => $friend->getId()]);
-        }
-
-        // Create new friendship
-        try {
-            $friendship = new Friendship();
-            $friendship->setUser($currentUser);
-            $friendship->setFriend($friend);
-
-            $entityManager->persist($friendship);
-            $entityManager->flush();
-
-            $this->addFlash('success', 'Friend added successfully!');
-            $logger->info('Friendship added', ['user_id' => $currentUser->getId(), 'friend_id' => $friend->getId()]);
-        } catch (\Exception $e) {
-            $this->addFlash('error', 'Failed to add friend due to a server error.');
-            $logger->error('Failed to add friendship', [
-                'error' => $e->getMessage(),
-                'user_id' => $currentUser->getId(),
-                'friend_id' => $friendId,
-            ]);
-            return $this->redirectToRoute('friends_select');
-        }
-
-        return $this->redirectToRoute('friends_select', ['id' => $friend->getId()]);
+public function submit(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger, SessionInterface $session): Response
+{
+    $userId = $session->get('user_id');
+    if (!$userId) {
+        $this->addFlash('error', 'You must be logged in to send a friend request.');
+        return $this->redirectToRoute('app_user');
     }
+
+    $currentUser = $entityManager->getRepository(User::class)->find($userId);
+    if (!$currentUser) {
+        $this->addFlash('error', 'Invalid user session.');
+        return $this->redirectToRoute('app_user');
+    }
+
+    $friendId = (int) $request->request->get('friend');
+    if ($friendId <= 0) {
+        $this->addFlash('error', 'Invalid friend selection.');
+        return $this->redirectToRoute('friends_select');
+    }
+
+    $friend = $entityManager->getRepository(User::class)->find($friendId);
+    if (!$friend) {
+        $this->addFlash('error', 'User not found.');
+        return $this->redirectToRoute('friends_select');
+    }
+
+    if ($friend->getId() === $currentUser->getId()) {
+        $this->addFlash('error', 'You cannot send a request to yourself.');
+        return $this->redirectToRoute('friends_select');
+    }
+
+    // ✅ Check if a request already exists
+    $existingRequest = $entityManager->getRepository(\App\Entity\FriendRequest::class)
+        ->findOneBy(['user' => $currentUser, 'friend' => $friend]);
+
+    if ($existingRequest) {
+        $this->addFlash('info', 'Friend request already sent.');
+        return $this->redirectToRoute('friends_select');
+    }
+
+    // ✅ Create and save a new FriendRequest
+    try {
+        $requestEntity = new \App\Entity\FriendRequest();
+        $requestEntity->setUser($currentUser);
+        $requestEntity->setFriend($friend);
+
+        $entityManager->persist($requestEntity);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Friend request sent successfully!');
+        $logger->info('Friend request sent', [
+            'user_id' => $currentUser->getId(),
+            'friend_id' => $friend->getId()
+        ]);
+    } catch (\Exception $e) {
+        $this->addFlash('error', 'Error sending friend request.');
+        $logger->error('Friend request failed', ['error' => $e->getMessage()]);
+    }
+
+    return $this->redirectToRoute('friends_select');
+}
+
 
     #[Route('/friends/search', name: 'friends_search', methods: ['GET'])]
     public function search(Request $request, EntityManagerInterface $entityManager): Response

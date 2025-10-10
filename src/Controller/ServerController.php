@@ -253,72 +253,56 @@ public function showAll(ServerRepository $serverRepository, EntityManagerInterfa
 
 
 
-    #[Route('/server/join/{id}', name: 'app_join_server', methods: ['GET', 'POST'])]
-    public function join(Request $request, Server $server, EntityManagerInterface $em, LoggerInterface $logger): Response
-    {
-        $session = $request->getSession();
-        $userId = $session->get('user_id');
-        $logger->debug('Join server attempt', ['user_id' => $userId, 'server_id' => $server->getId()]);
+   #[Route('/server/join/{id}', name: 'app_join_server', methods: ['GET', 'POST'])]
+public function join(Request $request, Server $server, EntityManagerInterface $em, LoggerInterface $logger): Response
+{
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
 
-        if (!$userId) {
-            $this->addFlash('error', 'You must be logged in to join a server.');
-            $logger->warning('Unauthenticated user attempted to join server', ['server_id' => $server->getId()]);
-            return $this->redirectToRoute('app_user');
-        }
-
-        $user = $em->getRepository(User::class)->find($userId);
-        if (!$user) {
-            $this->addFlash('error', 'Invalid user session.');
-            $logger->warning('User not found for session ID: ' . $userId);
-            throw $this->createNotFoundException('User not found.');
-        }
-
-        if ($request->isMethod('POST')) {
-            $submittedToken = $request->request->get('_csrf_token');
-            $logger->debug('CSRF token check', ['submitted_token' => $submittedToken, 'token_id' => 'join_server_' . $server->getId()]);
-            if (!$this->isCsrfTokenValid('join_server_' . $server->getId(), $submittedToken)) {
-                $this->addFlash('error', 'Invalid CSRF token.');
-                $logger->warning('Invalid CSRF token in join server submission', ['server_id' => $server->getId(), 'submitted_token' => $submittedToken]);
-                return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
-            }
-
-            $userServer = $em->getRepository(UserServer::class)->findOneBy([
-                'user' => $user,
-                'server' => $server,
-            ]);
-
-            if ($userServer) {
-                $this->addFlash('info', 'You are already a member of this server.');
-                $logger->info('User already a member of server', ['user_id' => $user->getId(), 'server_id' => $server->getId()]);
-                return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
-            }
-
-            try {
-                $userServer = new UserServer();
-                $userServer->setUser($user);
-                $userServer->setServer($server);
-
-                $em->persist($userServer);
-                $em->flush();
-
-                $this->addFlash('success', 'Successfully joined server ' . $server->getName() . '!');
-                $logger->info('User joined server', ['user_id' => $user->getId(), 'server_id' => $server->getId()]);
-                return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
-            } catch (\Exception $e) {
-                $this->addFlash('error', 'Failed to join server due to a server error.');
-                $logger->error('Failed to join server', [
-                    'error' => $e->getMessage(),
-                    'user_id' => $user->getId(),
-                    'server_id' => $server->getId(),
-                ]);
-                return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
-            }
-        }
-
-        return $this->render('server/join.html.twig', [
-            'server' => $server
-        ]);
+    if (!$userId) {
+        $this->addFlash('error', 'You must be logged in to join a server.');
+        return $this->redirectToRoute('app_user');
     }
+
+    $user = $em->getRepository(User::class)->find($userId);
+    if (!$user) {
+        throw $this->createNotFoundException('User not found.');
+    }
+
+    // ✅ Check if user is already a member
+    $isMember = (bool) $em->getRepository(UserServer::class)->findOneBy([
+        'user' => $user,
+        'server' => $server,
+    ]);
+
+    if ($request->isMethod('POST') && !$isMember) {
+        $submittedToken = $request->request->get('_csrf_token');
+
+        if (!$this->isCsrfTokenValid('join_server_' . $server->getId(), $submittedToken)) {
+            $this->addFlash('error', 'Invalid CSRF token.');
+            return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
+        }
+
+        try {
+            $userServer = new UserServer();
+            $userServer->setUser($user);
+            $userServer->setServer($server);
+            $em->persist($userServer);
+            $em->flush();
+
+            $this->addFlash('success', 'You have joined ' . $server->getName() . '!');
+            return $this->redirectToRoute('app_join_server', ['id' => $server->getId()]);
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Error joining server.');
+        }
+    }
+
+    return $this->render('server/join.html.twig', [
+        'server' => $server,
+        'isMember' => $isMember, // 🟢 Pass variable to Twig
+    ]);
+}
+
 
     #[Route('/server/delete/{id}', name: 'app_delete_server', methods: ['POST', 'DELETE'])]
     public function delete(Server $server, EntityManagerInterface $em): Response
@@ -329,8 +313,9 @@ public function showAll(ServerRepository $serverRepository, EntityManagerInterfa
         $this->addFlash('success', 'Server deleted successfully!');
         return $this->redirectToRoute('app_my_servers');
     }
- #[Route('/server/{serverId}/rooms/{roomId?}', name: 'app_server_rooms_users', methods: ['GET'])]
+ #[Route('/server/{serverId}/rooms/{roomId?}', name: 'app_server_rooms_users', requirements: ['serverId' => '\d+', 'roomId' => '\d*'], methods: ['GET'])]
 public function serverRooms(Request $request, int $serverId, ?int $roomId = null, EntityManagerInterface $em): Response
+
 {
     $session = $request->getSession();
     $userId = $session->get('user_id');
