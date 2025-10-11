@@ -155,8 +155,8 @@ body {
 }
 
 .friend-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(127, 0, 255, 0.3);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(127, 0, 255, 0.4);
     border-color: var(--primary-light);
 }
 
@@ -317,6 +317,22 @@ body {
     background: var(--error);
     color: white;
 }
+.send-message {
+    background: green;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.send-message:hover {
+    background: transparent;
+    transform: scale(1.05);
+}
+
 
 .btn-primary {
     background: var(--primary);
@@ -486,6 +502,28 @@ body {
         transform: scale(1);
     }
 }
+@media (max-width: 992px) {
+    .friend-card {
+        flex: 1 1 calc(50% - 20px);
+        max-width: calc(50% - 20px);
+    }
+}
+@media (max-width: 600px) {
+    .friend-card {
+        flex: 1 1 100%;
+        max-width: 100%;
+        flex-direction: column;
+        text-align: center;
+    }
+     .friend-avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .friend-actions {
+        justify-content: center;
+    }
+}
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -500,18 +538,31 @@ body {
         text-align: center;
     }
 
-    .friends-grid {
-        grid-template-columns: 1fr;
-    }
+   .friends-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 40px;
+}
 
     .tabs {
         flex-wrap: wrap;
     }
 
-    .friend-card {
-        flex-direction: column;
-        text-align: center;
-    }
+   .friend-card {
+    flex: 1 1 calc(33.333% - 25px);
+    max-width: calc(33.333% - 25px);
+    background: rgba(15, 12, 41, 0.4);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    padding: 25px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: var(--card-shadow);
+}
 
     .friend-actions {
         justify-content: center;
@@ -546,9 +597,9 @@ body {
     </div>
 
     <div class="search-container">
-        <i class="bi bi-search search-icon"></i>
-        <input type="text" class="search-input" placeholder="Search friends...">
-    </div>
+    <i class="bi bi-search search-icon"></i>
+    <input type="text" class="search-input" placeholder="Search friends...">
+</div>
 
     <div class="tabs">
         <div class="tab active" data-tab="friends">
@@ -567,22 +618,29 @@ body {
     <!-- Friends List -->
    <div class="tab-content" id="friends-content">
     {% if friends is not empty %}
-        {% for friend in friends %}
-            <div class="friend-card">
-                <img src="{{ '/image/'~friend.image }}" alt="{{ friend.name }}" class="friend-avatar">
-                <div class="friend-info">
-                    <div class="friend-name">{{ friend.name }}</div>
-                    {# <div class="friend-email">@{{ friend.username }}</div> #}
+        <div class="friends-grid">
+            {% for friend in friends %}
+                <div class="friend-card">
+                    <img src="{{ '/image/'~friend.image }}" alt="{{ friend.name }}" class="friend-avatar">
+                    <div class="friend-info">
+                        <div class="friend-name">{{ friend.name }}</div>
+                    </div>
+                    <div class="friend-actions">
+                        <form method="post" action="{{ path('app_remove_friend', { friendId: friend.friend_id }) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('remove-friend' ~ friend.friend_id) }}">
+                            <button type="submit" class="btn btn-decline">
+                                <img src='{{asset('icons/supprimer.png')}}' class='iconmessage'>
+                            </button>
+                        </form>
+                        <form method="get" action="{{ path('app_send_message', { friendId: friend.friend_id }) }}">
+                            <button type="submit" class="send-message">
+                                <img src='{{asset('icons/bulle.png')}}' class='iconmessage'>
+                            </button>
+                        </form>
+                    </div>
                 </div>
-                <div class="friend-actions">
-                   <form method="post" action="{{ path('app_remove_friend', { friendId: friend.friend_id }) }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('remove-friend' ~ friend.friend_id) }}">
-                        <button type="submit" class="btn btn-decline">Remove Friend</button>
-                    </form>
-
-                </div>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
     {% else %}
         <div class="no-friends-message">You don’t have any friends yet 😢</div>
     {% endif %}
@@ -647,7 +705,9 @@ body {
 
 
 <script>
-// Tab switching
+// -------------------
+// 🌈 Tab switching
+// -------------------
 document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -657,7 +717,53 @@ document.querySelectorAll('.tab').forEach(tab => {
 
         const tabName = tab.getAttribute('data-tab');
         document.getElementById(`${tabName}-content`).style.display = 'block';
+
+        // Clear search when changing tab
+        document.querySelector('.search-input').value = '';
+        showAllItems(tabName);
     });
 });
+
+// -------------------
+// 🔍 Universal Search
+// -------------------
+const searchInput = document.querySelector('.search-input');
+
+searchInput.addEventListener('input', () => {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    // Get active tab
+    const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+
+    if (activeTab === 'friends') {
+        filterItems('.friend-card', '.friend-name', searchTerm);
+    } else if (activeTab === 'pending') {
+        filterItems('.invitation-item', '.invitation-name', searchTerm);
+    } else if (activeTab === 'sent') {
+        filterItems('.invitation-item', '.invitation-name', searchTerm);
+    }
+});
+
+// -------------------
+// 🧩 Helper functions
+// -------------------
+function filterItems(itemSelector, nameSelector, term) {
+    const items = document.querySelectorAll(itemSelector);
+    items.forEach(item => {
+        const nameElement = item.querySelector(nameSelector);
+        if (!nameElement) return;
+        const name = nameElement.textContent.toLowerCase();
+        item.style.display = name.includes(term) ? 'flex' : 'none';
+    });
+}
+
+function showAllItems(tabName) {
+    if (tabName === 'friends') {
+        document.querySelectorAll('.friend-card').forEach(card => card.style.display = 'flex');
+    } else {
+        document.querySelectorAll(`#${tabName}-content .invitation-item`).forEach(item => item.style.display = 'flex');
+    }
+}
+
 </script>
 {% endblock %}

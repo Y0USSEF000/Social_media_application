@@ -79,11 +79,7 @@
     </div>
 
     <!-- Action Buttons -->
-    <div class="form-actions">
-        <a href="#" class="btn btn-primary"><i class="bi bi-gear-fill"></i> Edit Profile</a>
-        <a href="#" class="btn btn-primary"><i class="bi bi-lock-fill"></i> Change Password</a>
-        <a href="{{ path('app_page1') }}" class="btn btn-secondary"><i class="bi bi-box-arrow-right"></i> Logout</a>
-    </div>
+   
 
     <!-- Update Controls -->
     <div class="creation-form-container">
@@ -679,6 +675,163 @@ body {
         grid-template-columns: 1fr;
     }
 }
+/* Responsive Design */
+@media (max-width: 992px) {
+    .profile-info {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-details {
+        text-align: center;
+    }
+
+    .header-title {
+        font-size: 2.2rem;
+    }
+
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .banner {
+        height: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 20px;
+        margin: 20px;
+    }
+
+    .banner {
+        height: 200px;
+    }
+
+    .profile-info {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+        margin-top: -40px;
+    }
+
+    .profile-image {
+        width: 90px;
+        height: 90px;
+    }
+
+    .header-title {
+        font-size: 1.8rem;
+    }
+
+    .profile-details .info {
+        font-size: 0.9rem;
+    }
+
+    .extra-info,
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-section {
+        padding: 20px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+
+    .form-input {
+        padding: 12px;
+        font-size: 0.9rem;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        font-size: 0.9rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 0.9rem;
+    }
+
+    .profile-container {
+        padding: 12px;
+        margin: 10px;
+        border-radius: 15px;
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+    }
+
+    .profile-image {
+        width: 80px;
+        height: 80px;
+        border-width: 3px;
+    }
+
+    .info-box {
+        padding: 15px;
+        font-size: 0.9rem;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-icon {
+        font-size: 1.8rem;
+        width: 45px;
+        height: 45px;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .form-section {
+        padding: 15px;
+    }
+
+    .form-input {
+        font-size: 0.85rem;
+        padding: 10px;
+    }
+
+    .upload-text {
+        font-size: 0.85rem;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        font-size: 0.85rem;
+    }
+    .stats-grid{
+        display:flex;
+        width : 5px;
+    }
+}
+
 </style>
 
 <script>

@@ -509,7 +509,15 @@ public function removeFriend(Request $request, int $friendId): Response
         }
     }
 
-    // API: remove friend
+    #[Route('/send-message/{friendId}', name: 'app_send_message')]
+public function sendMessage(int $friendId): Response
+{
+    // redirect to chat page or open chat form
+    return $this->render('message/chat.html.twig', [
+        'friendId' => $friendId,
+    ]);
+}
+
  
 
 
