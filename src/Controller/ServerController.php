@@ -73,80 +73,73 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
     }
 
     if ($request->isMethod('POST')) {
-        // Récupérer les champs
         $name = trim($request->request->get('name'));
         $description = trim($request->request->get('description'));
         $color = $request->request->get('color');
-        $status = $request->request->get('status');
+        $status = $request->request->get('status') ?: 'active';
 
-        // Validation obligatoire
         if (!$name) {
             $this->addFlash('error', 'Server name is required.');
             return $this->redirectToRoute('app_add_server');
         }
 
-        // Gestion des fichiers
-        $imageFile = $request->files->get('image');
-        $bannerFile = $request->files->get('banner');
-
-        $uploadDir = $params->get('server_upload_dir') ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
+        $uploadDir = $params->get('server_upload_dir') 
+            ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
         if (!is_dir($uploadDir)) {
             @mkdir($uploadDir, 0775, true);
         }
 
         $allowedMimeTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'image/webp',
-            'video/mp4',
-            'video/webm',
-            'video/ogg',
-            'video/mpeg',
+            // Images
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 
+            // Videos
+            'video/mp4', 'video/webm', 'video/ogg', 'video/mpeg', 'video/quicktime'
         ];
 
-        $imageFilename = null;
-        $bannerFilename = null;
+        $imageFile = $request->files->get('image');
+        $bannerFile = $request->files->get('banner');
 
-        // Upload image
-        if ($imageFile) {
-            if (in_array($imageFile->getMimeType(), $allowedMimeTypes)) {
-                $imageFilename = uniqid() . '-' . $imageFile->getClientOriginalName();
-                try {
-                    $imageFile->move($uploadDir, $imageFilename);
-                } catch (FileException $e) {
-                    $this->addFlash('error', 'Image upload failed.');
-                    $imageFilename = null;
-                }
-            } else {
-                $this->addFlash('error', 'Unsupported file type for image.');
+        $uploadFile = function($file) use ($allowedMimeTypes, $uploadDir) {
+            if (!$file) return null;
+
+            if ($file->getError() !== UPLOAD_ERR_OK) {
+                return null;
             }
+
+            $mimeType = $file->getMimeType();
+            if (!in_array($mimeType, $allowedMimeTypes)) {
+                return false; // Not allowed
+            }
+
+            $safeName = uniqid() . '-' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+
+            try {
+                $file->move($uploadDir, $safeName);
+                return $safeName;
+            } catch (\Exception $e) {
+                return null; // Failed to move
+            }
+        };
+
+        $imageFilename = $uploadFile($imageFile);
+        if ($imageFilename === false) {
+            $this->addFlash('error', 'Unsupported file type for image.');
         }
 
-        // Upload banner
-        if ($bannerFile) {
-            if (in_array($bannerFile->getMimeType(), $allowedMimeTypes)) {
-                $bannerFilename = uniqid() . '-' . $bannerFile->getClientOriginalName();
-                try {
-                    $bannerFile->move($uploadDir, $bannerFilename);
-                } catch (FileException $e) {
-                    $this->addFlash('error', 'Banner upload failed.');
-                    $bannerFilename = null;
-                }
-            } else {
-                $this->addFlash('error', 'Unsupported file type for banner.');
-            }
+        $bannerFilename = $uploadFile($bannerFile);
+        if ($bannerFilename === false) {
+            $this->addFlash('error', 'Unsupported file type for banner.');
         }
 
-        // Création du serveur
         $server = new Server();
         $server->setName($name);
         $server->setDescription($description);
         $server->setColor($color);
         $server->setStatus($status);
+        $server->setOwner($user);
         $server->setImage($imageFilename);
         $server->setBanner($bannerFilename);
-        $server->setOwner($user);
+        $server->setCreatedAt(new \DateTimeImmutable());
 
         $em->persist($server);
         $em->flush();
@@ -158,68 +151,69 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
     return $this->render('server/add_server.html.twig');
 }
 
-     #[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
-    public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, ParameterBagInterface $params, int $id): Response
-    {
-        $server = $serverRepository->find($id);
-        if (!$server) {
-            throw $this->createNotFoundException('Server not found');
-        }
-
-        $uploadDir = $params->get('server_upload_dir') ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
-        if (!is_dir($uploadDir)) {
-            @mkdir($uploadDir, 0775, true);
-        }
-
-        $allowedMimeTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'image/webp',
-            'video/mp4',
-            'video/webm',
-            'video/ogg',
-            'video/mpeg',
-        ];
-
-        if ($request->isMethod('POST')) {
-            $server->setName($request->request->get('name'));
-            $server->setDescription($request->request->get('description'));
-            $server->setColor($request->request->get('color'));
-            $server->setStatus($request->request->get('status'));
-
-            $imageFile = $request->files->get('image');
-            if ($imageFile && in_array($imageFile->getMimeType(), $allowedMimeTypes)) {
-                $imageFilename = uniqid() . '-' . $imageFile->getClientOriginalName();
-                try {
-                    $imageFile->move($uploadDir, $imageFilename);
-                    $server->setImage($imageFilename);
-                } catch (FileException $e) {
-                    $this->addFlash('error', 'Media upload failed (image).');
-                }
-            }
-
-            $bannerFile = $request->files->get('banner');
-            if ($bannerFile && in_array($bannerFile->getMimeType(), $allowedMimeTypes)) {
-                $bannerFilename = uniqid() . '-' . $bannerFile->getClientOriginalName();
-                try {
-                    $bannerFile->move($uploadDir, $bannerFilename);
-                    $server->setBanner($bannerFilename);
-                } catch (FileException $e) {
-                    $this->addFlash('error', 'Media upload failed (banner).');
-                }
-            }
-
-            $em->flush();
-
-            $this->addFlash('success', 'Server updated successfully!');
-            return $this->redirectToRoute('app_my_servers');
-        }
-
-        return $this->render('server/update.html.twig', [
-            'server' => $server,
-        ]);
+#[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
+public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, ParameterBagInterface $params, int $id): Response
+{
+    $server = $serverRepository->find($id);
+    if (!$server) {
+        throw $this->createNotFoundException('Server not found');
     }
+
+    $uploadDir = $params->get('server_upload_dir') ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0775, true);
+    }
+
+    $allowedMimeTypes = [
+        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+        'video/mp4', 'video/webm', 'video/ogg', 'video/mpeg', 'video/quicktime'
+    ];
+
+    if ($request->isMethod('POST')) {
+        $server->setName($request->request->get('name'));
+        $server->setDescription($request->request->get('description'));
+        $server->setColor($request->request->get('color'));
+        $server->setStatus($request->request->get('status'));
+
+        $uploadFile = function($file) use ($allowedMimeTypes, $uploadDir) {
+            if (!$file || $file->getError() !== UPLOAD_ERR_OK) return null;
+            if (!in_array($file->getMimeType(), $allowedMimeTypes)) return false;
+            $safeName = uniqid() . '-' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
+            try {
+                $file->move($uploadDir, $safeName);
+                return $safeName;
+            } catch (\Exception $e) {
+                return null;
+            }
+        };
+
+        $imageFile = $request->files->get('image');
+        $imageFilename = $uploadFile($imageFile);
+        if ($imageFilename === false) {
+            $this->addFlash('error', 'Unsupported file type for image.');
+        } elseif ($imageFilename !== null) {
+            $server->setImage($imageFilename);
+        }
+
+        $bannerFile = $request->files->get('banner');
+        $bannerFilename = $uploadFile($bannerFile);
+        if ($bannerFilename === false) {
+            $this->addFlash('error', 'Unsupported file type for banner.');
+        } elseif ($bannerFilename !== null) {
+            $server->setBanner($bannerFilename);
+        }
+
+        $em->flush();
+
+        $this->addFlash('success', 'Server updated successfully!');
+        return $this->redirectToRoute('app_my_servers');
+    }
+
+    return $this->render('server/update.html.twig', [
+        'server' => $server,
+    ]);
+}
+
 
  #[Route('/servers', name: 'app_servers_list', methods: ['GET'])]
 public function showAll(ServerRepository $serverRepository, EntityManagerInterface $em, Request $request): Response
