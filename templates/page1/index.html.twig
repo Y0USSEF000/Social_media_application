@@ -53,7 +53,7 @@
                 <div class="stat-icon">👥</div>
                 <div class="stat-content">
                     <h3>Users</h3>
-                    <p class="stat-value">1,240</p>
+                    <p class="stat-value">{{user_count}}</p>
                     <small class="stat-change">+12% this month</small>
                 </div>
             </div>
@@ -68,8 +68,8 @@
             <div class="stat-card animate-slide-in">
                 <div class="stat-icon">🌐</div>
                 <div class="stat-content">
-                    <h3>Servers Join</h3>
-                    <p class="stat-value">23</p>
+                    <h3>Servers </h3>
+                    <p class="stat-value">{{ server_count }}</p>
                     <small class="stat-change">2 new servers</small>
                 </div>
             </div>
@@ -110,7 +110,7 @@
                 <li class="activity-item">
                     <div class="activity-icon">✅</div>
                     <div class="activity-content">
-                        <p>User <strong>john_doe</strong> joined the server</p>
+                            <p>User <strong>{{ last_user.name }} {{ last_user.lastName }}</strong> joined the server</p>
                         <small class="activity-time">2h ago</small>
                     </div>
                 </li>
@@ -124,7 +124,7 @@
                 <li class="activity-item">
                     <div class="activity-icon">🚀</div>
                     <div class="activity-content">
-                        <p>New server <strong>DevZone</strong> created</p>
+                        <p>New server <strong>{{last_server.name}} {{last_server.lastServer}} </strong> created</p>
                         <small class="activity-time">1d ago</small>
                     </div>
                 </li>
@@ -148,11 +148,11 @@
                 <a href="{{path('friends_select')}}" class="action-btn">
                     <i class="bi bi-person-plus"></i> Invite User
                 </a>
-                <a href="#" class="action-btn">
-                    <i class="bi bi-bell"></i> Send Alert
+                <a href="{{path('app_all_friends')}}" class="action-btn">
+                    <i class="bi bi-bell"></i> Send Message
                 </a>
-                <a href="#" class="action-btn">
-                    <i class="bi bi-journal-text"></i> View Logs
+                <a href="{{path('app_servers_list')}}" class="action-btn">
+                    <i class="bi bi-journal-text"></i> Join Servers
                 </a>
             </div>
         </div>

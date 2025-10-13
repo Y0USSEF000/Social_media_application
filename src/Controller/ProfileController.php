@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Entity\Server;
+use App\Entity\Friendship;
 use App\Entity\UserServer;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\ServerRepository;
@@ -74,9 +75,19 @@ public function index(ServerRepository $serverRepo, Request $request, EntityMana
 
     $servers = $serverRepo->findBy(['owner' => $user]);
 
+    $friendCount = $entityManager->getRepository(Friendship::class)
+            ->createQueryBuilder('f')
+            ->select('COUNT(f.id)')
+            ->where('f.user = :userId OR f.friend = :userId')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+
     return $this->render('profile/index.html.twig', [
         'user' => $user,
         'servers' => $servers,
+        'friend_Count' => $friendCount ,
     ]);
 }
 

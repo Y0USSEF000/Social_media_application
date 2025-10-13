@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\MessageFriend;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+use App\Entity\Server;
+use App\Entity\Friendship;
+
+class MessageFriendController extends AbstractController
+{
+    private EntityManagerInterface $entityManager;
+
+    // ✅ Constructor to inject EntityManager
+    public function __construct(EntityManagerInterface $entityManager)
+    {
+        $this->entityManager = $entityManager;
+    }
+
+    #[Route('/conversation/{friendId}', name: 'app_conversation')]
+    public function index(int $friendId, Request $request): Response
+    {
+        $session = $request->getSession();
+        $userId = $session->get('user_id');
+
+        if (!$userId) {
+            return $this->redirectToRoute('app_user');
+        }
+
+        $user = $this->entityManager->getRepository(User::class)->find($userId);
+        $friend = $this->entityManager->getRepository(User::class)->find($friendId);
+
+        if (!$friend) {
+            throw $this->createNotFoundException('Friend not found');
+        }
+
+        // ✅ Handle sending message
+        if ($request->isMethod('POST')) {
+            $content = trim($request->request->get('message'));
+            if ($content) {
+                $message = new MessageFriend();
+                $message->setUser($user);
+                $message->setFriend($friend);
+                $message->setMessage($content);
+                $message->setCreatedAt(new \DateTime());
+
+                $this->entityManager->persist($message);
+                $this->entityManager->flush();
+
+                return $this->redirectToRoute('app_conversation', ['friendId' => $friendId]);
+            }
+        }
+
+        // ✅ Get conversation messages
+        $messages = $this->entityManager->getRepository(MessageFriend::class)
+            ->createQueryBuilder('m')
+            ->where('(m.user = :user AND m.friend = :friend) OR (m.user = :friend AND m.friend = :user)')
+            ->setParameter('user', $user)
+            ->setParameter('friend', $friend)
+            ->orderBy('m.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->render('message_friend/index.html.twig', [
+            'friend' => $friend,
+            'messages' => $messages,
+            'user' => $user,
+        ]);
+    }
+
+ #[Route('/profile/{userId}', name: 'app_profile_friend')]
+public function showProfile(int $userId, EntityManagerInterface $entityManager): Response
+{
+    $user = $entityManager->getRepository(User::class)->find($userId);
+
+    if (!$user) {
+        throw $this->createNotFoundException('User not found');
+    }
+
+    // Fetch user's servers
+    $servers = $entityManager->getRepository(Server::class)->findBy(['owner' => $user]);
+
+    // Calculate friend count
+    $friendCount = $entityManager->getRepository(Friendship::class)
+        ->createQueryBuilder('f')
+        ->select('COUNT(f.id)')
+        ->where('f.user = :user OR f.friend = :user')
+        ->andWhere('f.status = :status') // assuming you have a status like 'accepted'
+        ->setParameter('user', $user)
+        ->setParameter('status', 'accepted')
+        ->getQuery()
+        ->getSingleScalarResult();
+
+    return $this->render('message_friend/profile_friend.html.twig', [
+        'user' => $user,
+        'servers' => $servers,
+        'friendCount' => $friendCount,
+    ]);
+}
+
+
+}

@@ -632,7 +632,7 @@ body {
                                 <img src='{{asset('icons/supprimer.png')}}' class='iconmessage'>
                             </button>
                         </form>
-                        <form method="get" action="{{ path('app_send_message', { friendId: friend.friend_id }) }}">
+                        <form method="get" action="{{ path('app_conversation', { friendId: friend.friend_id }) }}">
                             <button type="submit" class="send-message">
                                 <img src='{{asset('icons/bulle.png')}}' class='iconmessage'>
                             </button>

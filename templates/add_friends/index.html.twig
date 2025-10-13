@@ -44,7 +44,7 @@
             <div class="sidebar-card">
                 <h3><i class="fas fa-chart-line"></i> Friends Stats</h3>
                 <div class="stat-item">
-                    <span class="stat-value">127</span>
+                    <span class="stat-value">{{ friendCount }}</span>
                     <span class="stat-label">Total Friends</span>
                 </div>
                 <div class="stat-item">
@@ -74,23 +74,23 @@
             </div>
 
             <div class="sidebar-card">
-                <h3><i class="fas fa-user-friends"></i> Recently Added</h3>
-                <div class="recent-friend">
-                    <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Friend">
-                    <div class="friend-info">
-                        <span class="friend-name">Sarah Johnson</span>
-                        <span class="friend-mutual">15 mutual friends</span>
-                    </div>
-                </div>
-                <div class="recent-friend">
-                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Friend">
-                    <div class="friend-info">
-                        <span class="friend-name">Michael Chen</span>
-                        <span class="friend-mutual">8 mutual friends</span>
-                    </div>
-                </div>
+    <h3><i class="fas fa-user-friends"></i> Recently Added</h3>
+    
+    {% for friend in recentFriends %}
+        <div class="recent-friend">
+            <img src="{{ friend.image ? '/image/' ~ friend.image : asset('image/default-avatar.jpg') }}" 
+                 alt="{{ friend.name }}">
+            <div class="friend-info">
+                <span class="friend-name">{{ friend.name }}</span>
+                <span class="friend-mutual">{{ friend.mutualFriends|default('0') }} mutual friends</span>
             </div>
         </div>
+    {% else %}
+        <p>No recent friends 😢.</p>
+    {% endfor %}
+</div>
+</div>
+ 
 
         <!-- Main Content Area -->
         <div class="friends-main-content">
@@ -188,19 +188,30 @@
             <div class="suggested-friends">
                             <h2><i class="fas fa-user-friends"></i>Last 3 Registered Users</h2>
 
-<div class="last-users">
+    <div class="last-users">
     <div class="user-list">
         {% for u in suggestedUsers %}
             <div class="user-card">
-                <img src="{{ u.image ? '/image/' ~ u.image : asset('image/af97fb10fd6a7e7479d2a3a9ee5713b7.jpg') }}" 
-                     alt="{{ u.name }}" class="user-avatar">
-                <p>{{ u.name }}</p>
+                <!-- Banner -->
+                <div class="user-banner" style="background-image: url('{{ u.banner ? '/uploads/banners/' ~ u.banner : asset('uploads/banners/default-banner.jpg') }}');"></div>
+                
+                <!-- Profile & Info -->
+                <div class="user-info">
+                    <img src="{{ u.image ? '/image/' ~ u.image : asset('image/default-avatar.jpg') }}" 
+                         alt="{{ u.name }}" class="user-avatar">
+                    <div class="user-details">
+                        <h3 class="user-name">{{ u.name }}</h3>
+                        <p class="user-email">{{ u.email }}</p>
+                        <p class="user-id">ID: {{ u.id }}</p>
+                    </div>
+                </div>
             </div>
         {% else %}
-            <p>No users found ????.</p>
+            <p>No users found 😢.</p>
         {% endfor %}
     </div>
 </div>
+
 
 
 
@@ -712,6 +723,77 @@ body {
     display: flex;
     align-items: center;
     gap: 15px;
+}
+.last-users {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+}
+.user-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.user-card {
+    background-color: #1e1e1e;
+    color: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    width: 250px;
+    box-shadow: 0 4px 15px rgba(162, 0, 255, 0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 21, 255, 0.5);
+}
+
+/* Banner */
+.user-banner {
+    height: 80px;
+    background-size: cover;
+    background-position: center;
+}
+
+/* Profile info */
+.user-info {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    gap: 15px;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #00ff73;
+    object-fit: cover;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-name {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.user-email {
+    font-size: 14px;
+    color: #a0a0a0;
+}
+
+.user-id {
+    font-size: 12px;
+    color: #666;
 }
 
 .avatar-container {

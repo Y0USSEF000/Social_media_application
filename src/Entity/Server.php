@@ -4,58 +4,55 @@ namespace App\Entity;
 
 use App\Repository\ServerRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use App\Entity\User;
-use App\Entity\ServerRoom;
 
 #[ORM\Entity(repositoryClass: ServerRepository::class)]
-#[ORM\Table(name: 'server')]
+#[ORM\HasLifecycleCallbacks]
 class Server
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(length: 100)]
     private ?string $name = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $banner = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: "text", nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    #[ORM\Column(length: 50, nullable: true)]
     private ?string $color = null;
 
-    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    #[ORM\Column(length: 20, nullable: true)]
     private ?string $status = null;
 
-    #[ORM\Column(type: 'datetime_immutable')]
-    private \DateTimeImmutable $createdAt;
+    #[ORM\Column(length: 255, nullable: true)]
+private ?string $lastServer = null;
+
+    #[ORM\Column(type: "datetime_immutable")]
+    private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $owner = null;
 
-    /**
-     * @var Collection<int, ServerRoom>
-     */
-    #[ORM\OneToMany(mappedBy: 'server', targetEntity: ServerRoom::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $serverRooms;
-
-    public function __construct()
+    // ====== Lifecycle hook to set createdAt automatically ======
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTimeImmutable();
-        $this->serverRooms = new ArrayCollection();
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTimeImmutable();
+        }
     }
 
-    // --- Getters and setters ---
+    // ====== Getters & Setters ======
 
     public function getId(): ?int
     {
@@ -67,9 +64,9 @@ class Server
         return $this->name;
     }
 
-    public function setName(?string $name): self
+    public function setName(string $name): self
     {
-        $this->name = $name !== null ? trim($name) : null;
+        $this->name = $name;
         return $this;
     }
 
@@ -127,14 +124,29 @@ class Server
         $this->status = $status;
         return $this;
     }
+    public function getLastServer(): ?string
+{
+    return $this->lastServer;
+}
 
-    public function getCreatedAt(): \DateTimeImmutable
+public function setLastServer(?string $lastServer): self
+{
+    $this->lastServer = $lastServer;
+    return $this;
+}
+
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): self
+    // 👇 Fix: accepts both DateTime & DateTimeImmutable
+    public function setCreatedAt(\DateTimeInterface $createdAt): self
     {
+        if ($createdAt instanceof \DateTime && !($createdAt instanceof \DateTimeImmutable)) {
+            $createdAt = \DateTimeImmutable::createFromMutable($createdAt);
+        }
+
         $this->createdAt = $createdAt;
         return $this;
     }
@@ -147,36 +159,6 @@ class Server
     public function setOwner(?User $owner): self
     {
         $this->owner = $owner;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, ServerRoom>
-     */
-    public function getServerRooms(): Collection
-    {
-        return $this->serverRooms;
-    }
-
-    public function addServerRoom(ServerRoom $serverRoom): self
-    {
-        if (!$this->serverRooms->contains($serverRoom)) {
-            $this->serverRooms[] = $serverRoom;
-            $serverRoom->setServer($this);
-        }
-
-        return $this;
-    }
-
-    public function removeServerRoom(ServerRoom $serverRoom): self
-    {
-        if ($this->serverRooms->removeElement($serverRoom)) {
-            // set the owning side to null (unless already changed)
-            if ($serverRoom->getServer() === $this) {
-                $serverRoom->setServer(null);
-            }
-        }
-
         return $this;
     }
 }

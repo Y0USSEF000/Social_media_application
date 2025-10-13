@@ -43,6 +43,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: "string", length: 7, nullable: true)]
     private ?string $themeColor = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+private ?string $lastName = null;
+
     private $role;
 
     
@@ -130,6 +133,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->banner = $banner;
         return $this;
     }
+
+    public function getLastName(): ?string
+{
+    return $this->lastName;
+}
+
+public function setLastName(?string $lastName): static
+{
+    $this->lastName = $lastName;
+
+    return $this;
+}
 
     public function up(Schema $schema): void
     {

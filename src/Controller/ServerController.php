@@ -57,7 +57,7 @@ class ServerController extends AbstractController
             'servers' => $servers,
         ]);
     }
-  #[Route('/add-server', name: 'app_add_server')]
+ #[Route('/add-server', name: 'app_add_server')]
 public function add(Request $request, EntityManagerInterface $em, ParameterBagInterface $params): Response
 {
     $session = $request->getSession();
