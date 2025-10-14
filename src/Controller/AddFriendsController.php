@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Friendship;
+use App\Entity\FriendRequest;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,10 +22,14 @@ class AddFriendsController extends AbstractController
 public function index(Request $request, EntityManagerInterface $entityManager): Response
 {
     $session = $request->getSession();
-    $userId = $session->get('user_id'); // get current logged-in user's ID
+    $userId = $session->get('user_id'); // current logged-in user's ID
+
     $friends = [];
     $friendCount = 0;
     $suggestedUsers = [];
+    $recentFriends = [];
+    $friendRequestCount = 0; // received requests
+    $sentRequestCount = 0;   // sent requests
 
     if ($userId) {
         // Fetch all friends where current user is either user or friend
@@ -44,27 +49,44 @@ public function index(Request $request, EntityManagerInterface $entityManager): 
             ->getQuery()
             ->getSingleScalarResult();
 
-     $lastFriendships = $entityManager->getRepository(Friendship::class)
-    ->createQueryBuilder('f')
-    ->where('f.user = :userId OR f.friend = :userId')
-    ->setParameter('userId', $userId)
-    ->orderBy('f.id', 'DESC')
-    ->setMaxResults(2)
-    ->getQuery()
-    ->getResult();
-    
-    // Get actual User objects of the friends
-$recentFriends = [];
-foreach ($lastFriendships as $friendship) {
-    if ($friendship->getUser()->getId() == $userId) {
-        $recentFriends[] = $friendship->getFriend();
-    } else {
-        $recentFriends[] = $friendship->getUser();
-    }
-}
+        // Last 2 friends
+        $lastFriendships = $entityManager->getRepository(Friendship::class)
+            ->createQueryBuilder('f')
+            ->where('f.user = :userId OR f.friend = :userId')
+            ->setParameter('userId', $userId)
+            ->orderBy('f.id', 'DESC')
+            ->setMaxResults(2)
+            ->getQuery()
+            ->getResult();
 
+        // Get actual User objects of the last 2 friends
+        foreach ($lastFriendships as $friendship) {
+            if ($friendship->getUser()->getId() == $userId) {
+                $recentFriends[] = $friendship->getFriend();
+            } else {
+                $recentFriends[] = $friendship->getUser();
+            }
+        }
 
-        // Get last 3 users (excluding current user) for suggestions
+        // Count total friend requests received
+        $friendRequestCount = $entityManager->getRepository(FriendRequest::class)
+            ->createQueryBuilder('fr')
+            ->select('COUNT(fr.id)')
+            ->where('fr.friend = :userId') // recipient
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        // Count total friend requests sent
+        $sentRequestCount = $entityManager->getRepository(FriendRequest::class)
+            ->createQueryBuilder('fr')
+            ->select('COUNT(fr.id)')
+            ->where('fr.user = :userId') // sender
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        // Suggested users (last 3 users excluding current)
         $suggestedUsers = $entityManager->getRepository(User::class)
             ->createQueryBuilder('u')
             ->where('u.id != :userId')
@@ -78,11 +100,14 @@ foreach ($lastFriendships as $friendship) {
     return $this->render('add_friends/index.html.twig', [
         'friends' => $friends,
         'friendCount' => $friendCount,
+        'friendRequestCount' => $friendRequestCount, // received
+        'sentRequestCount' => $sentRequestCount,     // sent
         'suggestedUsers' => $suggestedUsers,
-        'last_friend' => $lastFriendships,
+        'last_friend' => $lastFriendships ?? [],
         'recentFriends' => $recentFriends,
     ]);
 }
+
 
 
 

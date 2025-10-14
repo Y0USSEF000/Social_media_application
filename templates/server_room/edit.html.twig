@@ -1,0 +1,228 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Room: {{ room.name }}{% endblock %}
+
+{% block body %}
+<div class="server-bar">
+  <h2>Servers</h2>
+  <nav>
+    <ul>
+      <li><a href="{{ path('app_my_servers') }}">My Servers</a></li>
+      <li><a href="{{ path('app_server_rooms', {id: server.id}) }}" class="active">Rooms for {{ server.name }}</a></li>
+      <li><a href="{{ path('app_server_room_create', {id: server.id}) }}">Create Room</a></li>
+    </ul>
+  </nav>
+</div>
+
+<main class="main-content">
+  <header>
+    <h1>Edit Room: <span class="server-name">{{ room.name }}</span></h1>
+  </header>
+
+  <form method="post" class="room-form" autocomplete="off" spellcheck="false">
+    <div class="form-group">
+      <label for="name">Room Name</label>
+      <input type="text" id="name" name="name" value="{{ room.name }}" required autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="color">Room Color</label>
+      <input type="color" id="color" name="color" value="{{ room.color ?: '#5865f2' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="purpose">Purpose</label>
+      <textarea id="purpose" name="purpose" rows="5" required>{{ room.purpose }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="step_number">Step Number</label>
+      <input type="number" id="step_number" name="step_number" min="1" value="{{ room.stepNumber }}" required>
+    </div>
+
+    <button type="submit" class="btn-submit">Update Room</button>
+  </form>
+</main>
+
+<style>
+/* 🌌 General Layout */
+body {
+  background: #0b0b1a;
+  color: #e0e0e0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main {
+  flex: 1;
+  padding: 60px 80px;
+  animation: fadeInUp 0.9s ease forwards;
+}
+
+/* 🧭 Top Server Bar */
+.server-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(15, 15, 30, 0.92);
+  border-bottom: 1px solid rgba(127, 0, 255, 0.4);
+  box-shadow: 0 2px 15px rgba(127, 0, 255, 0.3);
+  padding: 20px 60px;
+  backdrop-filter: blur(8px);
+  animation: fadeInDown 0.6s ease;
+}
+
+.server-bar h2 {
+  color: #00ff9f;
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-shadow: 0 0 15px #00ff9f, 0 0 25px #7f00ff;
+  margin: 0;
+}
+
+.server-bar nav ul {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.server-bar nav ul li a {
+  color: #b8b8b8;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 10px 20px;
+  border-radius: 12px;
+  transition: all 0.35s ease;
+}
+
+.server-bar nav ul li a:hover,
+.server-bar nav ul li a.active {
+  background: linear-gradient(90deg, #7f00ff, #00ff9f);
+  color: #fff;
+  box-shadow: 0 0 14px #7f00ff;
+  transform: translateY(-3px);
+}
+
+/* 💫 Page Title */
+.main-content header h1 {
+  font-size: 2.7rem;
+  font-weight: 900;
+  margin-bottom: 40px;
+  text-shadow: 0 0 25px #00ff9f, 0 0 35px #7f00ff;
+  animation: glowPulse 3s infinite alternate ease-in-out;
+}
+
+.server-name {
+  color: #00ff9f;
+}
+
+/* 🧩 Form */
+.room-form {
+  background: rgba(20, 20, 40, 0.8);
+  backdrop-filter: blur(12px);
+  padding: 45px 50px;
+  border-radius: 20px;
+  border: 1px solid rgba(127, 0, 255, 0.3);
+  box-shadow: 0 0 40px rgba(127, 0, 255, 0.3);
+  max-width: 700px;
+  margin: 0 auto;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.room-form:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 60px rgba(127, 0, 255, 0.5), 0 0 30px rgba(0, 255, 159, 0.4);
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #00ff9f;
+  text-shadow: 0 0 8px rgba(0, 255, 159, 0.7);
+}
+
+input[type="text"],
+input[type="color"],
+input[type="number"],
+textarea {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1rem;
+  color: #fff;
+  background: rgba(40, 35, 80, 0.7);
+  border: 1px solid rgba(127, 0, 255, 0.2);
+  border-radius: 14px;
+  transition: all 0.4s ease;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  background-color: rgba(50, 45, 110, 0.9);
+  border-color: #7f00ff;
+  box-shadow: 0 0 18px #7f00ff, 0 0 25px #00ff9f;
+  transform: scale(1.02);
+}
+
+/* 🚀 Submit Button */
+.btn-submit {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #00ff9f, #7f00ff);
+  border: none;
+  border-radius: 16px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0b0b1a;
+  cursor: pointer;
+  animation: buttonGlow 2.5s infinite alternate;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.btn-submit:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 25px #00ff9f, 0 0 30px #7f00ff;
+}
+
+/* ✨ Animations */
+@keyframes glowPulse {
+  0% { text-shadow: 0 0 18px #7f00ff, 0 0 25px #00ff9f; }
+  100% { text-shadow: 0 0 35px #00ff9f, 0 0 45px #7f00ff; }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 📱 Responsive */
+@media (max-width: 900px) {
+  .server-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 25px;
+    gap: 10px;
+  }
+
+  .server-bar nav ul {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  main {
+    padding: 40px 25px;
+  }
+}
+</style>
+{% endblock %}

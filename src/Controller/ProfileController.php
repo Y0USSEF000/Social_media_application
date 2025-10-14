@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class ProfileController extends AbstractController
 {
-    #[Route('/profile', name: 'app_profile')]
+#[Route('/profile', name: 'app_profile')]
 public function index(ServerRepository $serverRepo, Request $request, EntityManagerInterface $entityManager): Response
 {
     $session = $request->getSession();
@@ -73,22 +73,34 @@ public function index(ServerRepository $serverRepo, Request $request, EntityMana
         $this->addFlash('success', 'Profile updated successfully.');
     }
 
+    // All servers owned by the user
     $servers = $serverRepo->findBy(['owner' => $user]);
 
+    // Count friends
     $friendCount = $entityManager->getRepository(Friendship::class)
-            ->createQueryBuilder('f')
-            ->select('COUNT(f.id)')
-            ->where('f.user = :userId OR f.friend = :userId')
-            ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getSingleScalarResult();
+        ->createQueryBuilder('f')
+        ->select('COUNT(f.id)')
+        ->where('f.user = :userId OR f.friend = :userId')
+        ->setParameter('userId', $userId)
+        ->getQuery()
+        ->getSingleScalarResult();
 
+    // ✅ Count all servers the user has joined (UserServer table)
+    $joinedServerCount = $entityManager->getRepository(UserServer::class)
+        ->createQueryBuilder('us')
+        ->select('COUNT(us.id)')
+        ->where('us.user = :userId')
+        ->setParameter('userId', $userId)
+        ->getQuery()
+        ->getSingleScalarResult();
 
     return $this->render('profile/index.html.twig', [
         'user' => $user,
         'servers' => $servers,
-        'friend_Count' => $friendCount ,
+        'friend_Count' => $friendCount,
+        'joinedServerCount' => $joinedServerCount, // 👈 added variable
     ]);
 }
+
 
 }

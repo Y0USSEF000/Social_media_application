@@ -31,32 +31,53 @@ class ServerController extends AbstractController
         $this->logger = $logger;
     }
 
-    #[Route('/my-servers', name: 'app_my_servers')]
-    public function myServers(ServerRepository $serverRepo, Request $request, EntityManagerInterface $em): Response
-    {
-        $session = $request->getSession();
-        $userId = $session->get('user_id');
-        $this->logger->debug('Accessing my servers', ['user_id' => $userId]);
+#[Route('/my-servers', name: 'app_my_servers')]
+public function myServers(ServerRepository $serverRepo, Request $request, EntityManagerInterface $em): Response
+{
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
 
-        if (!$userId) {
-            $this->addFlash('error', 'You must be logged in to view your servers.');
-            $this->logger->warning('Unauthenticated user attempted to access my servers');
-            return $this->redirectToRoute('app_user');
-        }
-
-        $user = $em->getRepository(User::class)->find($userId);
-        if (!$user) {
-            $this->addFlash('error', 'Invalid user session.');
-            $this->logger->warning('User not found for session ID: ' . $userId);
-            throw $this->createNotFoundException('User not found.');
-        }
-
-        $servers = $serverRepo->findBy(['owner' => $user]);
-
-        return $this->render('server/my_servers.html.twig', [
-            'servers' => $servers,
-        ]);
+    if (!$userId) {
+        $this->addFlash('error', 'You must be logged in to view your servers.');
+        return $this->redirectToRoute('app_user');
     }
+
+    $user = $em->getRepository(User::class)->find($userId);
+    if (!$user) {
+        $this->addFlash('error', 'Invalid user session.');
+        throw $this->createNotFoundException('User not found.');
+    }
+
+    $servers = $serverRepo->findBy(['owner' => $user]);
+
+    $serversWithCount = [];
+    $totalJoinedUsers = 0;
+
+    foreach ($servers as $server) {
+        $joinedCount = $em->getRepository(UserServer::class)
+            ->createQueryBuilder('us')
+            ->select('COUNT(us.id)')
+            ->where('us.server = :serverId')
+            ->setParameter('serverId', $server->getId())
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $serversWithCount[] = [
+            'server' => $server,
+            'joinedCount' => $joinedCount
+        ];
+
+        // Add to total count
+        $totalJoinedUsers += (int)$joinedCount;
+    }
+
+    return $this->render('server/my_servers.html.twig', [
+        'servers' => $serversWithCount,
+        'totalJoinedUsers' => $totalJoinedUsers, // <-- new variable
+    ]);
+}
+
+
  #[Route('/add-server', name: 'app_add_server')]
 public function add(Request $request, EntityManagerInterface $em, ParameterBagInterface $params): Response
 {

@@ -15,7 +15,8 @@ class ServerRoom
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Server::class, inversedBy: 'serverRooms')]
+    // Each room belongs to one server
+    #[ORM\ManyToOne(targetEntity: Server::class, inversedBy: 'rooms')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Server $server = null;
 
@@ -39,6 +40,7 @@ class ServerRoom
         $this->createdAt = new DateTimeImmutable();
     }
 
+    // ====== Getters & Setters ======
     public function getId(): ?int
     {
         return $this->id;
