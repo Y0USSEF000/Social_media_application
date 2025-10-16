@@ -78,7 +78,7 @@ public function myServers(ServerRepository $serverRepo, Request $request, Entity
 }
 
 
- #[Route('/add-server', name: 'app_add_server')]
+#[Route('/add-server', name: 'app_add_server')]
 public function add(Request $request, EntityManagerInterface $em, ParameterBagInterface $params): Response
 {
     $session = $request->getSession();
@@ -111,9 +111,7 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
         }
 
         $allowedMimeTypes = [
-            // Images
-            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 
-            // Videos
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
             'video/mp4', 'video/webm', 'video/ogg', 'video/mpeg', 'video/quicktime'
         ];
 
@@ -152,6 +150,7 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
             $this->addFlash('error', 'Unsupported file type for banner.');
         }
 
+        // Create the server
         $server = new Server();
         $server->setName($name);
         $server->setDescription($description);
@@ -165,12 +164,22 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
         $em->persist($server);
         $em->flush();
 
-        $this->addFlash('success', 'Server created successfully!');
+        // Automatically add the creator to the server
+        $userServer = new \App\Entity\UserServer();
+        $userServer->setUser($user);
+        $userServer->setServer($server);
+
+        $em->persist($userServer);
+        $em->flush();
+
+        $this->addFlash('success', 'Server created successfully and you have been added to it!');
         return $this->redirectToRoute('app_my_servers');
     }
+    
 
     return $this->render('server/add_server.html.twig');
 }
+
 
 #[Route('/server/update/{id}', name: 'app_server_update', methods: ['GET', 'POST'])]
 public function update(Request $request, EntityManagerInterface $em, ServerRepository $serverRepository, ParameterBagInterface $params, int $id): Response
@@ -253,17 +262,34 @@ public function showAll(ServerRepository $serverRepository, EntityManagerInterfa
         if ($user) {
             // Récupérer tous les UserServer pour cet utilisateur
             $joinedServers = $em->getRepository(UserServer::class)->findBy(['user' => $user]);
-            
+
             // Extraire uniquement les IDs des serveurs
             $joinedServerIds = array_map(fn($us) => $us->getServer()->getId(), $joinedServers);
         }
     }
 
+    // 🔥 Récupérer le nombre total d’utilisateurs par serveur
+    $userCountByServer = $em->createQueryBuilder()
+    ->select('IDENTITY(us.server) AS server_id, COUNT(us.user) AS user_count')
+    ->from(UserServer::class, 'us')
+    ->groupBy('us.server')
+    ->getQuery()
+    ->getResult();
+
+
+    // Transformer le résultat en tableau associatif [server_id => count]
+    $userCounts = [];
+foreach ($userCountByServer as $item) {
+    $userCounts[$item['server_id']] = $item['user_count'];
+}
+
     return $this->render('server/all_servers.html.twig', [
         'servers' => $servers,
-        'joinedServerIds' => $joinedServerIds, // passer à Twig
+        'joinedServerIds' => $joinedServerIds,
+        'userCounts' => $userCounts, // 💡 Passer les compteurs à Twig
     ]);
 }
+
 
 
 
