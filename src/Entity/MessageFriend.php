@@ -27,6 +27,9 @@ class MessageFriend
     #[ORM\Column(type: 'text')]
     private ?string $message = null;
 
+    #[ORM\Column(type: 'boolean')]
+private bool $isRead = false; // default false
+
     #[ORM\Column(type: 'datetime')]
     private ?\DateTimeInterface $createdAt = null;
 
@@ -69,6 +72,17 @@ class MessageFriend
         $this->message = $message;
         return $this;
     }
+
+public function getIsRead(): bool
+{
+    return $this->isRead;
+}
+
+public function setIsRead(bool $isRead): self
+{
+    $this->isRead = $isRead;
+    return $this;
+}
 
     public function getCreatedAt(): ?\DateTimeInterface
     {

@@ -3,18 +3,34 @@
 {% block body %}
 <div class="chat-wrapper">
     <!-- Chat Header -->
-    <div class="chat-header">
-        <a href="{{ path('app_profile_friend', {'userId': friend.id}) }}" class="profile-link">
-            <div class="avatar-wrapper">
-                <img src="{{ asset(friend.image ? 'image/' ~ friend.image : 'images/default-avatar.png') }}" alt="{{ friend.name }}" class="avatar">
-                <div class="status-indicator online"></div>
-            </div>
-            <div class="friend-info">
-                <span class="friend-name">{{ friend.name }}</span>
-                <span class="friend-status">Online</span>
-            </div>
-        </a>
+   <!-- Chat Header -->
+<div class="chat-header">
+    <a href="{{ path('app_profile_friend', {'userId': friend.id}) }}" class="profile-link">
+        <div class="avatar-wrapper">
+            <img src="{{ asset(friend.image ? 'image/' ~ friend.image : 'images/default-avatar.png') }}" alt="{{ friend.name }}" class="avatar">
+            <div class="status-indicator online"></div>
+        </div>
+        <div class="friend-info">
+            <span class="friend-name">{{ friend.name }}</span>
+            <span class="friend-status">Online</span>
+        </div>
+    </a>
+
+    <!-- Dropdown -->
+    <div class="nav-item" style="position: relative; margin-left: auto;">
+        <button class="dropdown-btn">
+            Pages <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="dropdown-menu">
+            <a class="page-circle" title="Dashboard" href="{{ path('app_page1') }}">D</a>
+            <a class="page-circle" title="All Servers" href="{{ path('app_servers_list') }}">AS</a>
+            <a class="page-circle" title="Profile" href="{{ path('app_profile') }}">P</a>
+            <a class="page-circle" title="Support" href="{{ path('app_support') }}">S</a>
+            <a class="page-circle" title="Your Servers" href="{{ path('app_my_servers') }}">MS</a>
+        </div>
     </div>
+</div>
+
 
     <!-- Messages -->
     <div class="chat-messages" id="messages">
@@ -463,6 +479,75 @@ body {
         padding: 12px;
     }
 }
+/* Dropdown Button */
+.dropdown-btn {
+    background: rgba(30,30,30,0.8);
+    border: none;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 5px rgba(0,255,115,0.2);
+}
+
+.dropdown-btn:hover {
+    background: rgba(0,255,115,0.1);
+    color: #00ff73;
+    box-shadow: 0 0 10px #00ff73, 0 0 20px rgba(0,255,115,0.4);
+    transform: translateY(-2px);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    display: none; /* shown on hover or click */
+    flex-direction: row;
+    gap: 12px;
+    background: rgba(15,15,15,0.95);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 0 20px rgba(0,255,115,0.3), 0 0 30px rgba(0,191,255,0.2);
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect to show menu (desktop) */
+.nav-item:hover .dropdown-menu {
+    display: flex;
+}
+
+/* Page circles inside dropdown */
+.page-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(30,30,30,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    font-weight: bold;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 5px rgba(0,255,115,0.2);
+}
+
+.page-circle:hover {
+    background: #00ff73;
+    color: #000;
+    box-shadow: 0 0 15px #00ff73, inset 0 0 8px rgba(0,255,115,0.3);
+    transform: scale(1.1);
+}
+
 </style>
 
 <script>
@@ -494,5 +579,22 @@ document.addEventListener('DOMContentLoaded', function() {
         observer.observe(messagesContainer, { childList: true });
     }
 });
+document.addEventListener('DOMContentLoaded', function() {
+    const dropdownBtn = document.querySelector('.dropdown-btn');
+    const dropdownMenu = document.querySelector('.dropdown-menu');
+
+    if (dropdownBtn && dropdownMenu) {
+        dropdownBtn.addEventListener('click', () => {
+            dropdownMenu.style.display = dropdownMenu.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.style.display = 'none';
+            }
+        });
+    }
+});
+
 </script>
 {% endblock %}

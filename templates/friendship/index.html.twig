@@ -300,12 +300,16 @@ body {
 }
 
 .btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.3s ease;
     border: none;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
 }
 
 .btn-accept {
@@ -447,18 +451,31 @@ body {
 
 .request-badge {
     display: inline-block;
-    padding: 4px 8px;
+    padding: 6px 10px;
     background: var(--warning);
     color: white;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: bold;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
     margin-top: 5px;
+    box-shadow: 0 0 10px rgba(255, 171, 0, 0.6);
+    text-shadow: 0 0 5px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
 }
+
+.request-badge:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 171, 0, 0.9);
+}
+
 
 .request-badge.sent {
     background: var(--text-muted);
+    color: #999;
+    transform: scale(0);
+    transition: all 0.3s ease;
 }
+
 
 .friend-image {
     width: 80px;
@@ -585,6 +602,40 @@ body {
         text-align: center;
     }
 }
+.message-form {
+    position: relative;
+}
+
+.message-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ff2d55;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 8px rgba(255, 45, 85, 0.6);
+    animation: pulseBadge 1.5s infinite;
+}
+
+@keyframes pulseBadge {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.friend-unread-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #00ff73;
+    margin-left: 6px;
+}
+
 
 </style>
 
@@ -632,11 +683,26 @@ body {
                                 <img src='{{asset('icons/supprimer.png')}}' class='iconmessage'>
                             </button>
                         </form>
-                        <form method="get" action="{{ path('app_conversation', { friendId: friend.friend_id }) }}">
-                            <button type="submit" class="send-message">
-                                <img src='{{asset('icons/bulle.png')}}' class='iconmessage'>
-                            </button>
-                        </form>
+                       <div class="friend-actions">
+    {# {% if friend.unread_count > 0 %}
+        <span class="request-badge">{{ friend.unread_count }}</span>
+    {% endif %} #}
+    <form method="get" action="{{ path('app_conversation', { friendId: friend.friend_id }) }}">
+        {# <button type="submit" class="send-message">
+            <img src='{{asset('icons/bulle.png')}}' class='iconmessage'>
+        </button> #}
+        <button class="send-message" data-friend-id="{{ friend.friend_id }}">
+        <img src='{{asset('icons/bulle.png')}}' class='iconmessage'>
+    <i class="fa fa-comment"></i>
+   {% if friend.unread_count > 0 %}
+    <span class="friend-unread-text">{{ friend.unread_count }} message{{ friend.unread_count > 1 ? 's' : '' }}</span>
+{% endif %}
+
+</button>
+    </form>
+</div>
+
+
                     </div>
                 </div>
             {% endfor %}
@@ -764,6 +830,28 @@ function showAllItems(tabName) {
         document.querySelectorAll(`#${tabName}-content .invitation-item`).forEach(item => item.style.display = 'flex');
     }
 }
+document.querySelectorAll('.send-message').forEach(button => {
+    button.addEventListener('click', async (e) => {
+        const friendId = button.dataset.friendId; // make sure your button has data-friend-id
+        const badge = button.closest('.friend-actions').querySelector('.request-badge');
+
+        try {
+            const res = await fetch(`/api/messages/mark-read/${friendId}`, { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                if (badge) {
+                    badge.textContent = '0';
+                    badge.classList.add('sent');
+                }
+            }
+        } catch (err) {
+            console.error('Failed to mark messages read', err);
+        }
+    });
+});
+
+
+
 
 </script>
 {% endblock %}

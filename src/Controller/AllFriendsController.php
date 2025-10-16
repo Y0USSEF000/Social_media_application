@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Entity\Friendship;
+use App\Entity\MessageFriend;
+
 use App\Entity\FriendRequest; // ✅ ADD THIS LINE
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,6 +13,8 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
 
 
 
@@ -23,91 +27,102 @@ class AllFriendsController extends AbstractController
         $this->entityManager = $entityManager;
     }
  #[Route('/Myfriends', name: 'app_all_friends')]
-    public function index(Request $request): Response
-    {
-        $session = $request->getSession();
-        $userId = $session->get('user_id');
+public function index(Request $request): Response
+{
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
 
-        if (!$userId) {
-            return $this->redirectToRoute('app_user');
-        }
+    if (!$userId) {
+        return $this->redirectToRoute('app_user');
+    }
 
-        $user = $this->entityManager->getRepository(User::class)->find($userId);
-        if (!$user) {
-            throw $this->createNotFoundException('User not found');
-        }
+    $user = $this->entityManager->getRepository(User::class)->find($userId);
+    if (!$user) {
+        throw $this->createNotFoundException('User not found');
+    }
 
-        // ✅ Accepted friends
-     $friendships = $this->entityManager->getRepository(Friendship::class)
-    ->createQueryBuilder('f')
-    ->where('(f.user = :user OR f.friend = :user) AND f.status = :status')
+    // ✅ Accepted friends
+    $friendships = $this->entityManager->getRepository(Friendship::class)
+        ->createQueryBuilder('f')
+        ->where('(f.user = :user OR f.friend = :user) AND f.status = :status')
+        ->setParameter('user', $user)
+        ->setParameter('status', 'accepted')
+        ->getQuery()
+        ->getResult();
+
+    // ✅ Unread messages per friend
+    $unreadMessages = $this->entityManager->getRepository(MessageFriend::class)
+    ->createQueryBuilder('m')
+    ->select('IDENTITY(m.user) AS sender_id, COUNT(m.id) AS unread_count')
+    ->where('m.friend = :user AND m.isRead = false')
     ->setParameter('user', $user)
-    ->setParameter('status', 'accepted')
+    ->groupBy('m.user')
     ->getQuery()
     ->getResult();
 
-$friends = array_map(function ($f) use ($user) {
-    $friend = ($f->getUser()->getId() === $user->getId()) ? $f->getFriend() : $f->getUser();
-    return [
-        'friend_id' => $friend->getId(),
-        'name' => $friend->getName(),
-        'username' => $friend->getEmail(),
-        'image' => $friend->getImage()
-            ? '' . $friend->getImage()
-            : '/images/default-avatar.png',
-    ];
-}, $friendships);
 
-
-        // ✅ Pending requests received
-        $pendingRequests = $this->entityManager->getRepository(FriendRequest::class)
-            ->createQueryBuilder('r')
-            ->where('r.friend = :user')
-            ->setParameter('user', $user)
-            ->getQuery()
-            ->getResult();
-
-        $pendingRequestsData = array_map(function ($req) {
-            $sender = $req->getUser();
-            return [
-                'id' => $req->getId(),
-                'name' => $sender->getName(),
-                'username' => $sender->getEmail(),
-                'image' => $sender->getImage()
-                    ? '' . $sender->getImage()
-                    : '/images/default-avatar.png',
-            ];
-        }, $pendingRequests);
-
-        // ✅ Sent requests
-        $sentRequests = $this->entityManager->getRepository(FriendRequest::class)
-            ->createQueryBuilder('r')
-            ->where('r.user = :user')
-            ->setParameter('user', $user)
-            ->getQuery()
-            ->getResult();
-
-        $sentRequestsData = array_map(function ($req) {
-            $receiver = $req->getFriend();
-            return [
-                'id' => $req->getId(),
-                'name' => $receiver->getName(),
-                'username' => $receiver->getEmail(),
-                'image' => $receiver->getImage()
-                    ? '' . $receiver->getImage()
-                    : '/images/default-avatar.png',
-            ];
-        }, $sentRequests);
-
-        return $this->render('friendship/index.html.twig', [
-            'user' => $user,
-            'friends' => $friends, // ✅ make sure this exists
-            'pendingRequests' => $pendingRequestsData,
-            'sentRequests' => $sentRequestsData,
-            'pending_count' => count($pendingRequestsData),
-            'sent_count' => count($sentRequestsData),
-        ]);
+    $unreadMessagesByFriend = [];
+    foreach ($unreadMessages as $um) {
+        $unreadMessagesByFriend[$um['sender_id']] = $um['unread_count'];
     }
+
+    $friends = array_map(function ($f) use ($user, $unreadMessagesByFriend) {
+        $friend = ($f->getUser()->getId() === $user->getId()) ? $f->getFriend() : $f->getUser();
+        return [
+            'friend_id' => $friend->getId(),
+            'name' => $friend->getName(),
+            'username' => $friend->getEmail(),
+            'image' => $friend->getImage() ? $friend->getImage() : '/images/default-avatar.png',
+            'unread_count' => $unreadMessagesByFriend[$friend->getId()] ?? 0
+        ];
+    }, $friendships);
+
+    // ✅ Pending requests received
+    $pendingRequests = $this->entityManager->getRepository(FriendRequest::class)
+        ->createQueryBuilder('r')
+        ->where('r.friend = :user')
+        ->setParameter('user', $user)
+        ->getQuery()
+        ->getResult();
+
+    $pendingRequestsData = array_map(function ($req) {
+        $sender = $req->getUser();
+        return [
+            'id' => $req->getId(),
+            'name' => $sender->getName(),
+            'username' => $sender->getEmail(),
+            'image' => $sender->getImage() ? $sender->getImage() : '/images/default-avatar.png',
+        ];
+    }, $pendingRequests);
+
+    // ✅ Sent requests
+    $sentRequests = $this->entityManager->getRepository(FriendRequest::class)
+        ->createQueryBuilder('r')
+        ->where('r.user = :user')
+        ->setParameter('user', $user)
+        ->getQuery()
+        ->getResult();
+
+    $sentRequestsData = array_map(function ($req) {
+        $receiver = $req->getFriend();
+        return [
+            'id' => $req->getId(),
+            'name' => $receiver->getName(),
+            'username' => $receiver->getEmail(),
+            'image' => $receiver->getImage() ? $receiver->getImage() : '/images/default-avatar.png',
+        ];
+    }, $sentRequests);
+
+    return $this->render('friendship/index.html.twig', [
+        'user' => $user,
+        'friends' => $friends,
+        'pendingRequests' => $pendingRequestsData,
+        'sentRequests' => $sentRequestsData,
+        'pending_count' => count($pendingRequestsData),
+        'sent_count' => count($sentRequestsData),
+    ]);
+}
+
 
 
 
@@ -508,6 +523,33 @@ public function removeFriend(Request $request, int $friendId): Response
             return $this->json(['success' => false, 'error' => 'Failed to decline request']);
         }
     }
+    #[Route('/api/messages/mark-read/{friendId}', name: 'app_mark_messages_read', methods: ['POST'])]
+public function markMessagesRead(int $friendId, Request $request): JsonResponse
+{
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
+    if (!$userId) {
+        return $this->json(['success' => false, 'error' => 'Not authenticated'], 401);
+    }
+
+    $user = $this->entityManager->getRepository(User::class)->find($userId);
+    $friend = $this->entityManager->getRepository(User::class)->find($friendId);
+    if (!$user || !$friend) {
+        return $this->json(['success' => false, 'error' => 'User not found'], 404);
+    }
+
+    $qb = $this->entityManager->createQueryBuilder();
+    $qb->update(MessageFriend::class, 'm')
+        ->set('m.isRead', ':read')
+        ->where('m.friend = :user AND m.user = :friend AND m.isRead = false')
+        ->setParameter('read', true)
+        ->setParameter('user', $user)
+        ->setParameter('friend', $friend);
+
+    $qb->getQuery()->execute();
+
+    return $this->json(['success' => true]);
+}
 
     #[Route('/send-message/{friendId}', name: 'app_send_message')]
 public function sendMessage(int $friendId): Response
