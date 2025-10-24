@@ -12,52 +12,94 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class ConnexionController extends AbstractController
 {
-    #[Route('/connexion', name: 'app_connexion')]
-    public function index(Request $request, EntityManagerInterface $entityManager, SocialLinkRepository $repo): Response
-    {
+    #[Route('/connexion', name: 'app_connexion', methods: ['GET', 'POST'])]
+    public function index(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        SocialLinkRepository $repo
+    ): Response {
         $session = $request->getSession();
         $userId = $session->get('user_id');
 
         if (!$userId) {
-            // User not logged in, redirect to login page or error
-            return $this->redirectToRoute('app_user'); // adjust to your login route
+            return $this->redirectToRoute('app_user');
         }
 
-        // Fetch User entity from database
         $user = $entityManager->getRepository(User::class)->find($userId);
         if (!$user) {
-            throw $this->createNotFoundException('User not found');
+            throw $this->createNotFoundException('User not found.');
         }
 
         if ($request->isMethod('POST')) {
-            $app = $request->request->get('application');
-            $link = $request->request->get('link');
+            $app = trim($request->request->get('application'));
+            $link = trim($request->request->get('link'));
 
-            $social = new SocialLink();
-            $social->setApplication($app);
-            $social->setLink($link);
-            $social->setUser($user); // Set User entity here
+            if (empty($app)) {
+                $this->addFlash('error', '⚠️ Please select an application.');
+            } elseif (empty($link)) {
+                $this->addFlash('error', '⚠️ The link cannot be empty.');
+            } else {
+                // ✅ Improved URL validation — accepts Instagram, TikTok, etc.
+                $pattern = '/^https?:\/\/(?:www\.)?[a-zA-Z0-9._%+-]+(?:\/[^\s]*)?$/i';
 
-            $entityManager->persist($social);
-            $entityManager->flush();
+                if (!preg_match($pattern, $link)) {
+                    $this->addFlash('error', '❌ Please enter a valid URL!');
+                } else {
+                    // Save or update link
+                    $existing = $repo->findOneBy([
+                        'user' => $user,
+                        'application' => $app,
+                    ]);
 
-            return $this->redirectToRoute('app_connexion');
+                    if ($existing) {
+                        $existing->setLink($link);
+                        $this->addFlash('info', 'ℹ️ Link updated successfully!');
+                    } else {
+                        $social = new SocialLink();
+                        $social->setApplication($app);
+                        $social->setLink($link);
+                        $social->setUser($user);
+                        $entityManager->persist($social);
+                        $this->addFlash('success', '✅ Link added successfully!');
+                    }
+
+                    $entityManager->flush();
+                    return $this->redirectToRoute('app_connexion');
+                }
+            }
         }
 
-        // Get all social links for this user
         $socialLinks = $repo->findBy(['user' => $user]);
 
         return $this->render('connexion/index.html.twig', [
             'socialLinks' => $socialLinks,
+            'user' => $user,
         ]);
     }
 
-    #[Route('/social/delete/{id}', name: 'delete_social')]
-    public function delete(SocialLink $link, EntityManagerInterface $entityManager): RedirectResponse
+    #[Route('/social/delete/{id}', name: 'delete_social', methods: ['POST', 'GET'])]
+    public function delete(SocialLink $link, EntityManagerInterface $entityManager, Request $request): RedirectResponse
     {
+        $session = $request->getSession();
+        $userId = $session->get('user_id');
+
+        if ($link->getUser()->getId() !== $userId) {
+            $this->addFlash('error', '❌ You cannot delete this link.');
+            return $this->redirectToRoute('app_connexion');
+        }
+
         $entityManager->remove($link);
         $entityManager->flush();
 
+        $this->addFlash('success', '✅ Link deleted successfully!');
         return $this->redirectToRoute('app_connexion');
+    }
+        #[Route('/logout/confirm', name: 'app_logout_confirm')]
+    public function confirmedLogout(Request $request): Response
+    {
+        $session = $request->getSession();
+        $session->clear();
+
+        return $this->redirectToRoute('app_user');
     }
 }

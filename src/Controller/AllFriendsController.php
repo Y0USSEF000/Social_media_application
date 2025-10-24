@@ -559,6 +559,14 @@ public function sendMessage(int $friendId): Response
         'friendId' => $friendId,
     ]);
 }
+    #[Route('/logout/confirm', name: 'app_logout_confirm')]
+    public function confirmedLogout(Request $request): Response
+    {
+        $session = $request->getSession();
+        $session->clear();
+
+        return $this->redirectToRoute('app_user');
+    }
 
  
 

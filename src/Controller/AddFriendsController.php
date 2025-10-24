@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Friendship;
 use App\Entity\FriendRequest;
 use App\Entity\User;
+use App\Entity\UserServer;
+use App\Entity\SocialLink;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -273,23 +275,58 @@ public function submit(Request $request, EntityManagerInterface $entityManager, 
     }
 
     // Profile page
-   #[Route('/user/profile/{id}', name: 'user_profile')]
-public function userProfile(int $id, EntityManagerInterface $entityManager , ServerRepository $serverRepo): Response
+  #[Route('/user/profile/{id}', name: 'user_profile')]
+public function userProfile(int $id, EntityManagerInterface $entityManager, ServerRepository $serverRepo): Response
 {
+    // Find the user
     $user = $entityManager->getRepository(User::class)->find($id);
-
     if (!$user) {
         throw $this->createNotFoundException('User not found.');
     }
 
     // Fetch servers owned by this user
-       $servers = $serverRepo->findBy(['owner' => $user]);
+    $servers = $serverRepo->findBy(['owner' => $user]);
 
+    // Count friends (both directions, only accepted)
+    $friendCount = $entityManager->getRepository(Friendship::class)
+        ->createQueryBuilder('f')
+        ->select('COUNT(f.id)')
+        ->where('f.user = :user OR f.friend = :user')
+        ->andWhere('f.status = :status')
+        ->setParameter('user', $user)
+        ->setParameter('status', 'accepted')
+        ->getQuery()
+        ->getSingleScalarResult();
+
+    // Count joined servers
+    $joinedServerCount = (int) $entityManager->getRepository(UserServer::class)
+        ->createQueryBuilder('us')
+        ->select('COUNT(DISTINCT s.id)')
+        ->join('us.server', 's')
+        ->where('us.user = :user')
+        ->setParameter('user', $user)
+        ->getQuery()
+        ->getSingleScalarResult();
+
+    // Fetch social links
+    $socialLinks = $entityManager->getRepository(SocialLink::class)->findBy(['user' => $user]);
 
     return $this->render('add_friends/profile.html.twig', [
         'user' => $user,
-        'servers' => $servers,   // ✅ add servers here
+        'servers' => $servers,
+        'friendCount' => $friendCount,
+        'userServerCount' => $joinedServerCount,
+        'socialLinks' => $socialLinks,
     ]);
 }
+    #[Route('/logout/confirm', name: 'app_logout_confirm')]
+    public function confirmedLogout(Request $request): Response
+    {
+        $session = $request->getSession();
+        $session->clear();
+
+        return $this->redirectToRoute('app_user');
+    }
+
 
 }

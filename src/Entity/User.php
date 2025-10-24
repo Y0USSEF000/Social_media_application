@@ -43,6 +43,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: "string", length: 7, nullable: true)]
     private ?string $themeColor = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+private ?string $description = null;
+    
+
     #[ORM\Column(length: 255, nullable: true)]
 private ?string $lastName = null;
 
@@ -133,6 +137,16 @@ private ?string $lastName = null;
         $this->banner = $banner;
         return $this;
     }
+    public function getDescription(): ?string
+{
+    return $this->description;
+}
+
+public function setDescription(?string $description): self
+{
+    $this->description = $description;
+    return $this;
+}
 
     public function getLastName(): ?string
 {

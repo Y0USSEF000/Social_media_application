@@ -917,6 +917,13 @@ document.addEventListener('DOMContentLoaded', function() {
     sortFilter.addEventListener('change', filterAndSortServers);
 });
 
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to log out?")) {
+        window.location.href = "{{ path('app_logout_confirm') }}";
+    }
+}
+
         </script>
 
 {% endblock %}

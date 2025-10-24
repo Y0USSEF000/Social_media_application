@@ -44,27 +44,29 @@
             <span class="room-title"># {{ selectedRoom.name }}</span>
         </div>
 
-        <div class="messages-container" id="messages">
-            {% if messages is defined and messages is not empty %}
-                {% for message in messages %}
-                    <div class="message-wrapper {% if app.session.get('user_id') == message.user.id %}own{% endif %}">
-                        <div class="message-avatar">
-                            <img src="{{ asset(message.user.image ? 'image/' ~ message.user.image : 'images/default-avatar.png') }}" alt="Profile">
-                        </div>
-                        <div class="message-content">
-                            <div class="message-bubble">
-                                <span class="message-text">{{ message.content }}</span>
-                            </div>
-                            <span class="message-time">{{ message.createdAt|date('H:i') }}</span>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty-state">
-                    <p>No messages yet. Start chatting!</p>
+       <div class="messages-container" id="messages">
+    {% if messages is defined and messages is not empty %}
+        {% for message in messages %}
+            <div class="message-wrapper {% if app.session.get('user_id') == message.user.id %}own{% endif %}"
+                 data-id="{{ message.id }}">
+                <div class="message-avatar">
+                    <img src="{{ asset(message.user.image ? 'image/' ~ message.user.image : 'images/default-avatar.png') }}" alt="Profile">
                 </div>
-            {% endif %}
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <span class="message-text">{{ message.content }}</span>
+                    </div>
+                    <span class="message-time">{{ message.createdAt|date('H:i') }}</span>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>No messages yet. Start chatting!</p>
         </div>
+    {% endif %}
+</div>
+
 
         <div class="message-input-container">
             <form method="POST" action="{{ path('app_send_message_user', {'serverId': server.id}) }}" class="message-input-form">
@@ -152,6 +154,32 @@ body {
     background: var(--server-color);
     box-shadow: 0 0 10px var(--server-color);
 }
+.context-menu {
+    position: absolute;
+    display: none;
+    flex-direction: column;
+    background: #222;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.4);
+    z-index: 1000;
+    overflow: hidden;
+    min-width: 120px;
+}
+.context-menu button {
+    background: none;
+    border: none;
+    color: #fff;
+    text-align: left;
+    padding: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 14px;
+}
+.context-menu button:hover {
+    background: var(--server-color);
+}
+
 
 /* Chat Main */
 .chat-main {
@@ -397,6 +425,64 @@ body {
 }
 </style>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.getElementById('messageContextMenu');
+    let selectedMessageId = null;
+
+    // Attach context menu to each message (only user's own)
+    document.querySelectorAll('.message-wrapper.own').forEach(msg => {
+        msg.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+
+            selectedMessageId = msg.dataset.id; // We'll add data-id later
+
+            // Position the menu
+            menu.style.display = 'flex';
+            menu.style.top = `${e.pageY}px`;
+            menu.style.left = `${e.pageX}px`;
+        });
+    });
+
+    // Hide the menu when clicking elsewhere
+    document.addEventListener('click', () => {
+        menu.style.display = 'none';
+    });
+
+    // Delete message
+    document.getElementById('deleteMessageBtn').addEventListener('click', () => {
+        if (confirm('Are you sure you want to delete this message?')) {
+            // Example fetch to delete message
+            fetch(`/message/delete/${selectedMessageId}`, { method: 'DELETE' })
+                .then(res => {
+                    if (res.ok) {
+                        document.querySelector(`[data-id='${selectedMessageId}']`).remove();
+                    }
+                });
+        }
+        menu.style.display = 'none';
+    });
+
+    // Update message
+    document.getElementById('editMessageBtn').addEventListener('click', () => {
+        const msgElem = document.querySelector(`[data-id='${selectedMessageId}'] .message-text`);
+        const oldText = msgElem.textContent;
+        const newText = prompt('Edit your message:', oldText);
+
+        if (newText && newText !== oldText) {
+            fetch(`/message/update/${selectedMessageId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: newText })
+            }).then(res => {
+                if (res.ok) {
+                    msgElem.textContent = newText;
+                }
+            });
+        }
+        menu.style.display = 'none';
+    });
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     const messagesContainer = document.getElementById('messages');
     const messageForm = document.getElementById('messageForm');
@@ -532,5 +618,12 @@ function scrollToBottom() {
 
 // Expose function globally for debugging
 window.scrollToBottom = scrollToBottom;
+
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to log out?")) {
+        window.location.href = "{{ path('app_logout_confirm') }}";
+    }
+}
 </script>
 {% endblock %}

@@ -387,6 +387,12 @@ $(document).ready(function() {
         }, 5000);
     }
 });
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to log out?")) {
+        window.location.href = "{{ path('app_logout_confirm') }}";
+    }
+}
 </script>
 
 <!-- CSS -->

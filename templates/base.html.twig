@@ -259,6 +259,11 @@
             </a>
         </li>
         <li>
+            <a href="{{ path('app_connexion') }}" class="{{ app.request.attributes.get('_route') == 'app_connexion' ? 'active-link' : '' }}">
+                Social Links
+            </a>
+        </li>
+        <li>
             <a href="{{ path('app_support') }}" class="{{ app.request.attributes.get('_route') == 'app_support' ? 'active-link' : '' }}">
                 Support
             </a>
@@ -273,6 +278,12 @@
                 All Friends
             </a>
         </li>
+        <li>
+            <a href="#" class="sidebar-link logout-link" onclick="confirmLogout(event)">
+            <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </li>
+
       
        
     </ul>
@@ -338,6 +349,7 @@
     function scrollToTop() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    
 </script>
 
 </body>

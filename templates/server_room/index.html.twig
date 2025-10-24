@@ -144,4 +144,12 @@ body {
   .users-list { max-height: 200px; }
 }
 </style>
+<script>
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to log out?")) {
+        window.location.href = "{{ path('app_logout_confirm') }}";
+    }
+}
+</script>
 {% endblock %}
