@@ -74,23 +74,22 @@
             </div>
 
             <div class="sidebar-card">
-    <h3><i class="fas fa-user-friends"></i> Recently Added</h3>
-    
-    {% for friend in recentFriends %}
-        <div class="recent-friend">
-            <img src="{{ friend.image ? '/image/' ~ friend.image : asset('image/default-avatar.jpg') }}" 
-                 alt="{{ friend.name }}">
-            <div class="friend-info">
-                <span class="friend-name">{{ friend.name }}</span>
-                <span class="friend-mutual">{{ friend.mutualFriends|default('0') }} mutual friends</span>
+                <h3><i class="fas fa-user-friends"></i> Recently Added</h3>
+                
+                {% for friend in recentFriends %}
+                    <div class="recent-friend">
+                        <img src="{{ friend.image ? '/image/' ~ friend.image : asset('image/default-avatar.jpg') }}" 
+                             alt="{{ friend.name }}">
+                        <div class="friend-info">
+                            <span class="friend-name">{{ friend.name }}</span>
+                            <span class="friend-mutual">{{ friend.mutualFriends|default('0') }} mutual friends</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p>No recent friends 😢.</p>
+                {% endfor %}
             </div>
         </div>
-    {% else %}
-        <p>No recent friends 😢.</p>
-    {% endfor %}
-</div>
-</div>
- 
 
         <!-- Main Content Area -->
         <div class="friends-main-content">
@@ -161,7 +160,7 @@
                     <div class="form-tips">
                         <h4><i class="fas fa-lightbulb"></i> Tips for finding friends:</h4>
                         <ul>
-                            <li>Search by full name, username, or email address</li>
+                            <li>Search by full name, username</li>
                             <li>Check out the "Discover" tab to find people with similar interests</li>
                             <li>Import contacts from your email or social media accounts</li>
                         </ul>
@@ -186,35 +185,35 @@
 
             <!-- Suggested Friends Section -->
             <div class="suggested-friends">
-                            <h2><i class="fas fa-user-friends"></i>Last 3 Registered Users</h2>
+                <h2><i class="fas fa-user-friends"></i>Last 3 Registered Users</h2>
 
-    <div class="last-users">
-    <div class="user-list">
-        {% for u in suggestedUsers %}
-            <div class="user-card">
-                <!-- Banner -->
-                <div class="user-banner" style="background-image: url('{{ u.banner ? '/uploads/banners/' ~ u.banner : asset('uploads/banners/default-banner.jpg') }}');"></div>
-                
-                <!-- Profile & Info -->
-                <div class="user-info">
-                    <img src="{{ u.image ? '/image/' ~ u.image : asset('image/default-avatar.jpg') }}" 
-                         alt="{{ u.name }}" class="user-avatar">
-                    <div class="user-details">
-                        <h3 class="user-name">{{ u.name }}</h3>
-                        <p class="user-email">{{ u.email }}</p>
-                        <p class="user-id">ID: {{ u.id }}</p>
+                <div class="last-users">
+                    <div class="user-list">
+                        {% for u in suggestedUsers %}
+                            <div class="user-card">
+                                <!-- Banner -->
+                                <div class="user-banner" style="background-image: url('{{ u.banner ? '/uploads/banners/' ~ u.banner : asset('uploads/banners/default-banner.jpg') }}');"></div>
+                                
+                                <!-- Profile & Info -->
+                                <div class="user-info">
+                                    <img src="{{ u.image ? '/image/' ~ u.image : asset('image/default-avatar.jpg') }}" 
+                                         alt="{{ u.name }}" class="user-avatar">
+                                    <div class="user-details">
+                                        <h3 class="user-name">{{ u.name }}</h3>
+                                        <p class="user-email">{{ u.email }}</p>
+                                        <p class="user-id">ID: {{ u.id }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p>No users found 😢.</p>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
-        {% else %}
-            <p>No users found 😢.</p>
-        {% endfor %}
+        </div>
     </div>
 </div>
-
-
-
-
 
 <!-- JavaScript -->
 <script>
@@ -387,6 +386,7 @@ $(document).ready(function() {
         }, 5000);
     }
 });
+
 function confirmLogout(event) {
     event.preventDefault();
     if (confirm("Are you sure you want to log out?")) {
@@ -405,43 +405,48 @@ body {
     background-image: 
         radial-gradient(circle at 15% 50%, rgba(31, 6, 60, 0.4) 0%, transparent 25%),
         radial-gradient(circle at 85% 30%, rgba(41, 16, 76, 0.4) 0%, transparent 25%);
+    min-height: 100vh;
 }
 
 /* Page Container */
 .add-friends-page {
-    padding: 20px 30px;
+    padding: 20px 15px;
     max-width: 1400px;
-    margin: 30px auto;
+    margin: 20px auto;
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 20px;
 }
 
 /* Navigation Tabs */
 .friends-nav-tabs {
     background: rgba(30, 30, 40, 0.8);
     border-radius: 12px;
-    padding: 10px;
+    padding: 8px;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    overflow-x: auto;
 }
 
 .tabs-container {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 5px;
+    min-width: max-content;
 }
 
 .tab {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 20px;
+    padding: 10px 16px;
     border-radius: 8px;
     color: #b0b0b0;
     text-decoration: none;
     transition: all 0.3s ease;
+    white-space: nowrap;
+    font-size: 0.9rem;
 }
 
 .tab:hover {
@@ -458,21 +463,24 @@ body {
 /* Content Layout */
 .friends-content-container {
     display: flex;
-    gap: 25px;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
 .friends-sidebar {
-    flex: 0 0 300px;
+    flex: 1 1 300px;
+    min-width: 280px;
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
 .friends-main-content {
-    flex: 1;
+    flex: 3 1 600px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 20px;
 }
 
 /* Sidebar Cards */
@@ -580,7 +588,7 @@ body {
 .friends-banner {
     background: linear-gradient(135deg, #1a0933 0%, #2d1b4e 100%);
     border-radius: 16px;
-    padding: 30px;
+    padding: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(127, 0, 255, 0.2);
     position: relative;
@@ -603,29 +611,37 @@ body {
     align-items: center;
     position: relative;
     z-index: 2;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.banner-text {
+    flex: 1 1 400px;
 }
 
 .banner-text h1 {
-    font-size: 2.5rem;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
     margin: 0 0 15px 0;
     background: linear-gradient(45deg, #00ff9f, #7f00ff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     font-weight: 800;
+    line-height: 1.2;
 }
 
 .banner-text p {
-    font-size: 1.1rem;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
     color: #c0c0c0;
     max-width: 500px;
     line-height: 1.6;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 .banner-stats {
     display: flex;
-    gap: 30px;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
 .banner-stats .stat {
@@ -645,11 +661,12 @@ body {
 }
 
 .banner-image {
+    flex: 0 0 auto;
     position: relative;
 }
 
 .banner-image img {
-    width: 150px;
+    width: clamp(100px, 20vw, 150px);
     filter: drop-shadow(0 0 20px rgba(127, 0, 255, 0.5));
     animation: float 4s ease-in-out infinite;
 }
@@ -686,7 +703,7 @@ body {
 /* Form Container */
 .form-container {
     background: #1a1a24;
-    padding: 30px;
+    padding: 20px;
     border-radius: 16px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -702,7 +719,7 @@ body {
     gap: 10px;
     margin: 0 0 10px 0;
     color: #ffffff;
-    font-size: 1.5rem;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
 }
 
 .form-header p {
@@ -729,86 +746,17 @@ body {
     display: flex;
     align-items: center;
     gap: 15px;
-}
-.last-users {
-    display: flex;
-    justify-content: center;
     flex-wrap: wrap;
-    gap: 20px;
-    padding: 20px;
-}
-.user-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.user-card {
-    background-color: #1e1e1e;
-    color: #fff;
-    border-radius: 12px;
-    overflow: hidden;
-    width: 250px;
-    box-shadow: 0 4px 15px rgba(162, 0, 255, 0.3);
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.user-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0, 21, 255, 0.5);
-}
-
-/* Banner */
-.user-banner {
-    height: 80px;
-    background-size: cover;
-    background-position: center;
-}
-
-/* Profile info */
-.user-info {
-    display: flex;
-    align-items: center;
-    padding: 15px;
-    gap: 15px;
-}
-
-.user-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    border: 2px solid #00ff73;
-    object-fit: cover;
-}
-
-.user-details {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.user-name {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.user-email {
-    font-size: 14px;
-    color: #a0a0a0;
-}
-
-.user-id {
-    font-size: 12px;
-    color: #666;
 }
 
 .avatar-container {
+    flex: 0 0 auto;
     position: relative;
 }
 
 .friend-avatar {
-    width: 70px;
-    height: 70px;
+    width: clamp(50px, 10vw, 70px);
+    height: clamp(50px, 10vw, 70px);
     border-radius: 50%;
     border: 3px solid #7f00ff;
     object-fit: cover;
@@ -834,6 +782,11 @@ body {
 }
 
 /* Select2 Custom Styles */
+.select2-container {
+    flex: 1 1 300px;
+    min-width: 250px;
+}
+
 .select2-container .select2-selection--single {
     height: 50px;
     border-radius: 10px;
@@ -957,21 +910,24 @@ body {
 .button-group { 
     display: flex; 
     flex-wrap: wrap; 
-    gap: 15px; 
-    margin-top: 25px; 
+    gap: 12px; 
+    margin-top: 20px; 
 }
 
 .btn { 
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 12px 24px; 
+    padding: 10px 18px; 
     border: none; 
     border-radius: 10px; 
     font-weight: 600; 
     cursor: pointer; 
     transition: all 0.3s ease; 
-    font-size: 0.95rem;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    flex: 1 1 auto;
+    min-width: 150px;
 }
 
 .btn-add-friend { 
@@ -1014,24 +970,27 @@ body {
 .flash-messages-container { 
     position: fixed; 
     top: 20px; 
-    right: 20px; 
+    right: 15px; 
     z-index: 1000; 
     display: flex; 
     flex-direction: column; 
     gap: 10px; 
+    max-width: calc(100vw - 30px);
 }
 
 .flash-message { 
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 15px 20px; 
+    padding: 12px 16px; 
     border-radius: 10px; 
     font-weight: 500; 
     box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
     border-left: 4px solid;
     animation: slideInRight 0.5s ease-out;
-    min-width: 300px;
+    min-width: 250px;
+    max-width: 100%;
+    word-break: break-word;
 }
 
 .flash-success { 
@@ -1064,7 +1023,7 @@ body {
 .suggested-friends {
     background: #1a1a24;
     border-radius: 16px;
-    padding: 30px;
+    padding: 20px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -1075,104 +1034,81 @@ body {
     gap: 10px;
     margin: 0 0 25px 0;
     color: #ffffff;
-    font-size: 1.5rem;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
 }
 
-.suggested-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
+.last-users {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px;
 }
 
-.suggested-card {
-    background: #232330;
+.user-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.user-card {
+    background-color: #1e1e1e;
+    color: #fff;
     border-radius: 12px;
     overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    width: clamp(220px, 30vw, 280px);
+    box-shadow: 0 4px 15px rgba(162, 0, 255, 0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
 }
 
-.suggested-card:hover {
+.user-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 8px 25px rgba(0, 21, 255, 0.5);
 }
 
-.suggested-header {
-    position: relative;
-    height: 100px;
-    background: linear-gradient(45deg, #7f00ff, #5d00c7);
+/* Banner */
+.user-banner {
+    height: 80px;
+    background-size: cover;
+    background-position: center;
 }
 
-.suggested-header img {
-    position: absolute;
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #232330;
-    bottom: -35px;
-    left: 20px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-}
-
-.suggested-actions {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    display: flex;
-    gap: 8px;
-}
-
-.icon-btn {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    color: white;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.icon-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
-}
-
-.suggested-body {
-    padding: 50px 20px 20px 20px;
-}
-
-.suggested-body h4 {
-    margin: 0 0 5px 0;
-    color: #e0e0e0;
-    font-size: 1.1rem;
-}
-
-.suggested-body p {
-    margin: 0 0 15px 0;
-    color: #a0a0a0;
-    font-size: 0.9rem;
-}
-
-.mutual-friends {
+/* Profile info */
+.user-info {
     display: flex;
     align-items: center;
+    padding: 15px;
+    gap: 15px;
 }
 
-.mutual-friends img {
-    width: 30px;
-    height: 30px;
+.user-avatar {
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
+    border: 2px solid #00ff73;
     object-fit: cover;
-    border: 2px solid #232330;
-    margin-right: -10px;
 }
 
-.mutual-friends span {
-    margin-left: 15px;
-    font-size: 0.8rem;
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-name {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.user-email {
+    font-size: 14px;
     color: #a0a0a0;
+}
+
+.user-id {
+    font-size: 12px;
+    color: #666;
 }
 
 /* Animations */
@@ -1204,31 +1140,30 @@ body {
     100% { transform: translate(0, 0) rotate(0deg); }
 }
 
-/* Responsive */
+/* Responsive Breakpoints */
 @media (max-width: 1100px) {
     .friends-content-container {
         flex-direction: column;
     }
     
     .friends-sidebar {
-        flex: 1;
         flex-direction: row;
         flex-wrap: wrap;
     }
     
     .friends-sidebar > * {
-        flex: 1;
-        min-width: 250px;
+        flex: 1 1 250px;
     }
 }
 
 @media (max-width: 768px) {
     .add-friends-page {
-        padding: 15px;
+        padding: 15px 10px;
+        gap: 15px;
     }
     
     .tabs-container {
-        flex-wrap: wrap;
+        justify-content: flex-start;
     }
     
     .banner-content {
@@ -1237,7 +1172,8 @@ body {
     }
     
     .banner-text {
-        margin-bottom: 30px;
+        margin-bottom: 20px;
+        text-align: center;
     }
     
     .banner-stats {
@@ -1249,36 +1185,96 @@ body {
         align-items: flex-start;
     }
     
+    .select2-container {
+        width: 100% !important;
+    }
+    
     .button-group {
         flex-direction: column;
     }
     
-    .suggested-grid {
-        grid-template-columns: 1fr;
+    .btn {
+        width: 100%;
+    }
+    
+    .user-card {
+        width: 100%;
+        max-width: 300px;
     }
 }
 
 @media (max-width: 480px) {
-    .friends-banner {
-        padding: 20px;
+    .add-friends-page {
+        padding: 10px 5px;
     }
     
-    .banner-text h1 {
-        font-size: 2rem;
+    .friends-nav-tabs {
+        border-radius: 8px;
+    }
+    
+    .tab {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+    
+    .friends-banner {
+        padding: 15px;
+        border-radius: 12px;
     }
     
     .form-container, .suggested-friends {
-        padding: 20px;
+        padding: 15px;
+        border-radius: 12px;
     }
     
     .flash-messages-container {
-        left: 20px;
-        right: 20px;
+        left: 10px;
+        right: 10px;
+        top: 10px;
     }
     
     .flash-message {
         min-width: auto;
         width: 100%;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+    
+    .sidebar-card {
+        padding: 15px;
+    }
+    
+    .user-card {
+        width: 100%;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+    .tab span {
+        display: none;
+    }
+    
+    .tab {
+        padding: 10px;
+    }
+    
+    .tab i {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+    
+    .banner-text h1 {
+        font-size: 1.5rem;
+    }
+    
+    .form-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .user-info {
+        flex-direction: column;
+        text-align: center;
     }
 }
 </style>
