@@ -1,0 +1,757 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Joined Servers{% endblock %}
+
+{% block body %}
+<div class="servers-discovery-page">
+    <!-- Hero Section -->
+    <div class="discovery-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">{{ user.name }}'s Joined Servers</h1>
+            <h2 class="hero-subtitle">Servers you are part of. Explore your communities!</h2>
+        </div>
+    </div>
+
+    <!-- Server List -->
+    <div class="servers-container">
+        {% if servers is empty %}
+            <div class="no-servers">
+                <div class="no-servers-icon">🏰</div>
+                <h3>No servers joined yet</h3>
+                <p>Join a server to start participating in communities!</p>
+                <a href="{{ path('app_all_servers') }}" class="create-server-btn">Discover Servers</a>
+            </div>
+        {% else %}
+            <div class="servers-grid">
+                {% for s in servers %}
+                    <div class="server-card" 
+                         data-status="{{ s.server.status|default('online')|lower }}" 
+                         data-created="{{ s.server.createdAt ? s.server.createdAt|date('U') : 0 }}" 
+                         data-name="{{ s.server.name|lower }}">
+                        
+                        <div class="server-banner-container">
+                            {% if s.server.banner %}
+                                <div class="server-banner" style="background-image: url('{{ asset('uploads/servers/' ~ s.server.banner) }}');"></div>
+                            {% else %}
+                                <div class="server-banner default-banner">
+                                    <div class="banner-placeholder">{{ s.server.name|first|upper }}</div>
+                                </div>
+                            {% endif %}
+
+                            <div class="server-status {{ s.server.status|default('online')|lower }}">
+                                <span class="status-dot"></span>
+                                {{ s.server.status|default('Online')|capitalize }}
+                            </div>
+
+                            <div class="joined-badge">Joined</div>
+                        </div>
+
+                        <div class="server-content">
+                            <div class="server-header">
+                                {% if s.server.image %}
+                                    <img src="{{ asset('uploads/servers/' ~ s.server.image) }}" alt="{{ s.server.name }}" class="server-avatar">
+                                {% else %}
+                                    <div class="server-avatar placeholder">{{ s.server.name|first|upper }}</div>
+                                {% endif %}
+                                <div class="server-info">
+                                    <h3 class="server-name">{{ s.server.name }}</h3>
+                                    <p class="server-owner">By {{ s.server.owner.name ?? 'Unknown' }}</p>
+                                </div>
+                            </div>
+
+                            <p class="server-description">{{ s.server.description ?: 'No description available' }}</p>
+
+                            <div class="server-meta">
+                                <div class="meta-item">
+                                    <span class="meta-icon">📅</span>
+                                    <span class="meta-text">{{ s.server.createdAt ? s.server.createdAt|date('M d, Y') : 'N/A' }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-icon">👥</span>
+                                    <span class="meta-text">{{ s.joinedCount }} members</span>
+                                </div>
+                            </div>
+
+                            <div class="server-actions">
+                                <a href="{{ path('app_server_rooms_users', {serverId: s.server.id}) }}" class="action-btn primary">
+                                    <span class="btn-icon">💬</span>
+                                    Enter Server
+                                </a>
+                                <button class="action-btn secondary server-info-btn" data-server-id="{{ s.server.id }}">
+                                    <span class="btn-icon">ℹ️</span>
+                                    Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="serverInfoModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body" id="modalServerInfo"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary: #7f00ff;
+    --secondary: #00ff9f;
+    --dark-bg: #0f0c29;
+    --darker-bg: #070518;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --text: #e0e0e0;
+    --text-muted: #a0a0a0;
+    --success: #00c853;
+    --error: #ff5252;
+    --warning: #ffab00;
+    --border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 50%, #24243e 100%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+.servers-discovery-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Hero Section */
+.discovery-hero {
+    position: relative;
+    height: 400px;
+    background: linear-gradient(135deg, #0f2027, #103494, #000126);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.hero-overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: url('https://www.transparenttextures.com/patterns/stardust.png');
+    opacity: 0.25;
+    animation: moveStars 25s linear infinite;
+}
+
+@keyframes moveStars {
+    from { background-position: 0 0; }
+    to { background-position: 1200px 1200px; }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 15px;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(127, 0, 255, 0.3);
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-weight: 300;
+}
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 40px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Discovery Controls */
+.discovery-controls {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+.search-input {
+    padding: 12px 20px 12px 45px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    width: 300px;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+}
+
+.filter-container {
+    display: flex;
+    gap: 10px;
+}
+
+.filter-select {
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Servers Container */
+.servers-container {
+    padding: 40px 20px;
+}
+
+.servers-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.servers-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.server-count {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.view-toggle {
+    display: flex;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 4px;
+    backdrop-filter: blur(10px);
+}
+
+.view-btn {
+    padding: 8px 16px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.view-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* Servers Grid */
+.servers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.server-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.6s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.server-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(127, 0, 255, 0.2);
+    border-color: var(--primary);
+}
+
+/* Server Banner */
+.server-banner-container {
+    position: relative;
+    height: 160px;
+    overflow: hidden;
+}
+
+.server-banner {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
+}
+
+.server-card:hover .server-banner {
+    transform: scale(1.05);
+}
+
+.default-banner {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner-placeholder {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.server-status {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.server-status.online {
+    background: rgba(0, 200, 83, 0.2);
+    color: var(--success);
+    border: 1px solid var(--success);
+}
+
+.server-status.offline {
+    background: rgba(255, 82, 82, 0.2);
+    color: var(--error);
+    border: 1px solid var(--error);
+}
+
+.server-status.maintenance {
+    background: rgba(255, 171, 0, 0.2);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.server-status.online .status-dot {
+    background: var(--success);
+}
+
+.server-status.offline .status-dot {
+    background: var(--error);
+}
+
+.server-status.maintenance .status-dot {
+    background: var(--warning);
+}
+
+.joined-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 6px 12px;
+    background: rgba(127, 0, 255, 0.2);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+/* Server Content */
+.server-content {
+    padding: 20px;
+}
+
+.server-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.server-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary);
+    box-shadow: 0 0 15px rgba(127, 0, 255, 0.3);
+}
+
+.server-avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.server-info {
+    flex: 1;
+}
+
+.server-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+}
+
+.server-owner {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.server-description {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.server-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.meta-icon {
+    font-size: 0.9rem;
+}
+
+.server-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.action-btn.primary {
+    background: var(--primary);
+    color: white;
+    flex: 1;
+}
+
+.action-btn.primary:hover {
+    background: var(--secondary);
+    transform: translateY(-2px);
+}
+
+.action-btn.secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.action-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.disabled {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    flex: 1;
+}
+
+/* No Servers */
+.no-servers {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+}
+
+.no-servers-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.no-servers h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.no-servers p {
+    color: var(--text-muted);
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+.create-server-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.create-server-btn:hover {
+    background: var(--secondary);
+    transform: translateY(-2px);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: var(--dark-bg);
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    border: 1px solid var(--border);
+    animation: slideIn 0.3s ease;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: var(--text-muted);
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.close-modal:hover {
+    color: var(--text);
+}
+
+.modal-body {
+    padding: 30px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .servers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .discovery-hero {
+        height: 350px;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .discovery-controls {
+        flex-direction: column;
+    }
+    
+    .search-input {
+        width: 100%;
+    }
+    
+    .filter-container {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .servers-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .view-toggle {
+        align-self: stretch;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .servers-container {
+        padding: 20px 15px;
+    }
+    
+    .servers-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .server-card {
+        margin-bottom: 20px;
+    }
+    
+    .server-actions {
+        flex-direction: column;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .modal-content {
+        margin: 10% auto;
+        width: 95%;
+    }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serverInfoButtons = document.querySelectorAll('.server-info-btn');
+    const modal = document.getElementById('serverInfoModal');
+    const closeModal = modal.querySelector('.close-modal');
+
+    serverInfoButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const serverId = this.dataset.serverId;
+            const card = document.querySelector(`.server-card[data-id='${serverId}']`);
+            const name = card.querySelector('.server-name').textContent;
+            const owner = card.querySelector('.server-owner').textContent;
+            const desc = card.querySelector('.server-description').textContent;
+
+            document.getElementById('modalServerInfo').innerHTML = `
+                <h3>${name}</h3>
+                <p><strong>Owner:</strong> ${owner}</p>
+                <p>${desc}</p>
+            `;
+            modal.style.display = 'block';
+        });
+    });
+
+    closeModal.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+});
+function confirmLogout(event) {
+    event.preventDefault();
+    if (confirm("Are you sure you want to log out?")) {
+        window.location.href = "{{ path('app_logout_confirm') }}";
+    }
+}
+</script>
+{% endblock %}

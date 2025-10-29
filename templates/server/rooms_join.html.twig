@@ -83,6 +83,15 @@
         {% endif %}
     </div>
 </div>
+<!-- Context Menu -->
+<div id="contextMenu" class="context-menu">
+    <button id="copyMessage">📋 Copy</button>
+    <button id="editMessage">✏️ Edit</button>
+    <button id="deleteMessage">🗑️ Delete</button>
+</div>
+
+<div id="chatNotification" class="chat-notification"></div>
+
 
 <style>
 :root {
@@ -423,207 +432,123 @@ body {
 .auto-scroll-indicator.show {
     opacity: 1;
 }
+/* Chat Notifications */
+.chat-notification {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: rgba(0, 255, 159, 0.1);
+    color: #00ff9f;
+    border: 2px solid #00ff9f;
+    border-radius: 14px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 18px rgba(0, 255, 159, 0.5);
+    opacity: 0;
+    transform: translateX(80px);
+    transition: all 0.5s ease;
+    z-index: 1200;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+}
+
+.chat-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.chat-notification.error {
+    border-color: #ff4747;
+    color: #ff4747;
+    background: rgba(255, 71, 71, 0.15);
+    box-shadow: 0 0 18px rgba(255, 71, 71, 0.4);
+}
 </style>
+
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const menu = document.getElementById('messageContextMenu');
+document.addEventListener("DOMContentLoaded", () => {
+    const contextMenu = document.getElementById("contextMenu");
     let selectedMessageId = null;
 
-    // Attach context menu to each message (only user's own)
-    document.querySelectorAll('.message-wrapper.own').forEach(msg => {
-        msg.addEventListener('contextmenu', (e) => {
+    // Show custom context menu on right-click
+    document.querySelectorAll(".message-wrapper.own").forEach(msg => {
+        msg.addEventListener("contextmenu", e => {
             e.preventDefault();
-
-            selectedMessageId = msg.dataset.id; // We'll add data-id later
-
-            // Position the menu
-            menu.style.display = 'flex';
-            menu.style.top = `${e.pageY}px`;
-            menu.style.left = `${e.pageX}px`;
+            selectedMessageId = msg.dataset.id;
+            contextMenu.style.display = "flex";
+            contextMenu.style.top = `${e.pageY}px`;
+            contextMenu.style.left = `${e.pageX}px`;
         });
     });
 
-    // Hide the menu when clicking elsewhere
-    document.addEventListener('click', () => {
-        menu.style.display = 'none';
+    // Hide context menu on click anywhere else
+    document.addEventListener("click", () => {
+        contextMenu.style.display = "none";
+    });
+
+    // Helper: show notification
+    function showChatNotification(message, type = 'success') {
+        const notif = document.getElementById('chatNotification');
+        notif.textContent = message;
+        notif.className = 'chat-notification show';
+        if (type === 'error') notif.classList.add('error');
+
+        setTimeout(() => {
+            notif.classList.remove('show');
+        }, 3000);
+    }
+
+    // Copy message
+    document.getElementById("copyMessage").addEventListener("click", async () => {
+        try {
+            const text = document.querySelector(`.message-wrapper[data-id="${selectedMessageId}"] .message-text`).innerText;
+            await navigator.clipboard.writeText(text);
+            showChatNotification("Message copied!");
+        } catch {
+            showChatNotification("Failed to copy message", "error");
+        }
+        contextMenu.style.display = "none";
+    });
+
+    // Edit message
+    document.getElementById("editMessage").addEventListener("click", async () => {
+        const messageEl = document.querySelector(`.message-wrapper[data-id="${selectedMessageId}"] .message-text`);
+        const currentText = messageEl.innerText;
+        const newText = prompt("Edit your message:", currentText);
+
+        if (newText && newText.trim() !== "") {
+            try {
+                await fetch(`/message/update/${selectedMessageId}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: `content=${encodeURIComponent(newText)}`
+                });
+                showChatNotification("Message updated!");
+                messageEl.innerText = newText; // update UI without reload
+            } catch {
+                showChatNotification("Failed to update message", "error");
+            }
+        }
+        contextMenu.style.display = "none";
     });
 
     // Delete message
-    document.getElementById('deleteMessageBtn').addEventListener('click', () => {
-        if (confirm('Are you sure you want to delete this message?')) {
-            // Example fetch to delete message
-            fetch(`/message/delete/${selectedMessageId}`, { method: 'DELETE' })
-                .then(res => {
-                    if (res.ok) {
-                        document.querySelector(`[data-id='${selectedMessageId}']`).remove();
-                    }
-                });
-        }
-        menu.style.display = 'none';
-    });
+    document.getElementById("deleteMessage").addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to delete this message?")) return;
 
-    // Update message
-    document.getElementById('editMessageBtn').addEventListener('click', () => {
-        const msgElem = document.querySelector(`[data-id='${selectedMessageId}'] .message-text`);
-        const oldText = msgElem.textContent;
-        const newText = prompt('Edit your message:', oldText);
-
-        if (newText && newText !== oldText) {
-            fetch(`/message/update/${selectedMessageId}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: newText })
-            }).then(res => {
-                if (res.ok) {
-                    msgElem.textContent = newText;
-                }
-            });
+        try {
+            await fetch(`/message/delete/${selectedMessageId}`, { method: "POST" });
+            showChatNotification("Message deleted!");
+            const messageEl = document.querySelector(`.message-wrapper[data-id="${selectedMessageId}"]`);
+            messageEl.remove(); // remove from DOM without reload
+        } catch {
+            showChatNotification("Failed to delete message", "error");
         }
-        menu.style.display = 'none';
-    });
+        contextMenu.style.display = "none";
+    }); 
 });
-
-document.addEventListener('DOMContentLoaded', function() {
-    const messagesContainer = document.getElementById('messages');
-    const messageForm = document.getElementById('messageForm');
-    const messageInput = document.getElementById('messageInput');
-    
-    // Function to scroll to bottom
-    function scrollToBottom() {
-        if (messagesContainer) {
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        }
-    }
-    
-    // Scroll to bottom when page loads
-    scrollToBottom();
-    
-    // Scroll to bottom when window is resized
-    window.addEventListener('resize', scrollToBottom);
-    
-    // Auto-scroll when new content is added (MutationObserver)
-    if (messagesContainer) {
-        const observer = new MutationObserver(function(mutations) {
-            mutations.forEach(function(mutation) {
-                if (mutation.type === 'childList') {
-                    scrollToBottom();
-                }
-            });
-        });
-        
-        observer.observe(messagesContainer, {
-            childList: true,
-            subtree: true
-        });
-    }
-    
-    // Enhanced form submission with visual feedback
-    if (messageForm) {
-        messageForm.addEventListener('submit', function(e) {
-            // Store the message for optimistic UI update
-            const message = messageInput.value.trim();
-            
-            if (message) {
-                // Add visual feedback
-                const sendBtn = messageForm.querySelector('.send-btn');
-                const originalText = sendBtn.textContent;
-                
-                sendBtn.textContent = 'Sending...';
-                sendBtn.disabled = true;
-                sendBtn.style.opacity = '0.7';
-                
-                // Clear input immediately for better UX
-                messageInput.value = '';
-                
-                // Re-enable button after a short delay (in case of slow network)
-                setTimeout(() => {
-                    sendBtn.textContent = originalText;
-                    sendBtn.disabled = false;
-                    sendBtn.style.opacity = '1';
-                }, 2000);
-                
-                // Scroll to bottom immediately after sending
-                setTimeout(scrollToBottom, 100);
-            }
-        });
-    }
-    
-    // Auto-focus on message input when page loads
-    if (messageInput) {
-        setTimeout(() => {
-            messageInput.focus();
-        }, 500);
-    }
-    
-    // Keyboard shortcuts
-    document.addEventListener('keydown', function(e) {
-        // Ctrl+Enter or Cmd+Enter to send message
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && messageInput && document.activeElement === messageInput) {
-            if (messageForm) {
-                messageForm.dispatchEvent(new Event('submit'));
-            }
-        }
-        
-        // Escape to clear input
-        if (e.key === 'Escape' && messageInput && document.activeElement === messageInput) {
-            messageInput.value = '';
-            messageInput.blur();
-        }
-    });
-    
-    // Auto-resize textarea (if you change input to textarea later)
-    if (messageInput && messageInput.tagName === 'TEXTAREA') {
-        messageInput.addEventListener('input', function() {
-            this.style.height = 'auto';
-            this.style.height = (this.scrollHeight) + 'px';
-        });
-    }
-    
-    // Keep scroll position at bottom when user is at bottom
-    let userScrolled = false;
-    
-    if (messagesContainer) {
-        messagesContainer.addEventListener('scroll', function() {
-            const threshold = 100; // pixels from bottom
-            const position = messagesContainer.scrollTop + messagesContainer.clientHeight;
-            const height = messagesContainer.scrollHeight;
-            
-            userScrolled = (height - position) > threshold;
-        });
-        
-        // Only auto-scroll if user is at bottom
-        const autoScrollObserver = new MutationObserver(function(mutations) {
-            if (!userScrolled) {
-                scrollToBottom();
-            }
-        });
-        
-        autoScrollObserver.observe(messagesContainer, {
-            childList: true,
-            subtree: true
-        });
-    }
-});
-
-// Function to manually scroll to bottom (can be called from anywhere)
-function scrollToBottom() {
-    const messagesContainer = document.getElementById('messages');
-    if (messagesContainer) {
-        messagesContainer.scrollTo({
-            top: messagesContainer.scrollHeight,
-            behavior: 'smooth'
-        });
-    }
-}
-
-// Expose function globally for debugging
-window.scrollToBottom = scrollToBottom;
-
-function confirmLogout(event) {
-    event.preventDefault();
-    if (confirm("Are you sure you want to log out?")) {
-        window.location.href = "{{ path('app_logout_confirm') }}";
-    }
-}
 </script>
+
 {% endblock %}

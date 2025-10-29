@@ -508,34 +508,43 @@ public function roomMessagesPage(int $serverId, int $roomId, EntityManagerInterf
         'server' => $server,
         'rooms' => $rooms,
         'selectedRoom' => $room,
-        'messages' => $messages,
+        'messages' => $messages, 
     ]);
 }
- #[Route('/message/delete/{id}', name: 'app_message_delete', methods: ['POST', 'GET'])]
-    public function deleteMessage(Message $message, EntityManagerInterface $em): Response
+  #[Route('/message/delete/{id}', name: 'app_message_delete', methods: ['POST'])]
+    public function deleteMessage(EntityManagerInterface $em, Message $message, Request $request): Response
     {
+        $userId = $request->getSession()->get('user_id');
+
+        if ($message->getUser()->getId() !== $userId) {
+            return new Response('Forbidden', 403);
+        }
+
         $em->remove($message);
         $em->flush();
 
-        $this->addFlash('success', '🗑️ Message deleted successfully!');
-        return $this->redirectToRoute('app_messages_list');
+        return new Response('Deleted');
     }
 
-   #[Route('/message/update/{id}', name: 'app_message_update', methods: ['GET', 'POST'])]
-    public function updateMessage(Message $message, Request $request, EntityManagerInterface $em): Response
+    #[Route('/message/update/{id}', name: 'app_message_update', methods: ['POST'])]
+    public function updateMessage(EntityManagerInterface $em, Message $message, Request $request): Response
     {
-        if ($request->isMethod('POST')) {
-            $content = $request->request->get('content');
-            $message->setContent($content);
-            $em->flush();
+        $userId = $request->getSession()->get('user_id');
 
-            $this->addFlash('success', '✏️ Message updated successfully!');
-            return $this->redirectToRoute('app_messages_list');
+        if ($message->getUser()->getId() !== $userId) {
+            return new Response('Forbidden', 403);
         }
 
-        return $this->render('message/edit.html.twig', [
-            'message' => $message,
-        ]);
+        $content = $request->request->get('content');
+
+        if (!$content || trim($content) === '') {
+            return new Response('Empty content', 400);
+        }
+
+        $message->setContent($content);
+        $em->flush();
+
+        return new Response('Updated');
     }
 
 } 

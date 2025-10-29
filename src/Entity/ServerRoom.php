@@ -23,14 +23,10 @@ class ServerRoom
     #[ORM\Column(type: 'string', length: 255)]
     private ?string $name = null;
 
-    #[ORM\Column(type: 'string', length: 50, nullable: true)]
-    private ?string $color = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $purpose = null;
 
-    #[ORM\Column(type: 'integer', options: ['default' => 0])]
-    private int $stepNumber = 0;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeInterface $createdAt;
@@ -68,16 +64,6 @@ class ServerRoom
         return $this;
     }
 
-    public function getColor(): ?string
-    {
-        return $this->color;
-    }
-
-    public function setColor(?string $color): self
-    {
-        $this->color = $color;
-        return $this;
-    }
 
     public function getPurpose(): ?string
     {
@@ -90,16 +76,6 @@ class ServerRoom
         return $this;
     }
 
-    public function getStepNumber(): int
-    {
-        return $this->stepNumber;
-    }
-
-    public function setStepNumber(int $stepNumber): self
-    {
-        $this->stepNumber = $stepNumber;
-        return $this;
-    }
 
     public function getCreatedAt(): \DateTimeInterface
     {
