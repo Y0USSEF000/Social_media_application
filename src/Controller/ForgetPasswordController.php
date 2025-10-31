@@ -9,8 +9,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ForgetPasswordController extends AbstractController
 {
@@ -20,7 +22,7 @@ class ForgetPasswordController extends AbstractController
         $error = null;
         $success = null;
 
-        if ($request->isMethod('POST')) {  
+        if ($request->isMethod('POST')) {
             $email = $request->request->get('email');
 
             // Check if user exists
@@ -41,8 +43,8 @@ class ForgetPasswordController extends AbstractController
                 // Send the email
                 try {
                     $emailMessage = (new Email())
-                        ->from('noreply.mysocialapp@gmail.com') // the app email (sender)
-                        ->to($email) // the user's email entered in the form
+                        ->from(new Address('noreply.mysocialapp@gmail.com', 'MySocialApp'))
+                        ->to($email)
                         ->subject('🔐 Your Password Reset Code')
                         ->html("
                             <div style='font-family:Arial;padding:15px;background:#f9f9f9;color:#333;border-radius:10px'>
@@ -58,7 +60,7 @@ class ForgetPasswordController extends AbstractController
 
                     $success = 'Verification code sent to your email!';
                     return $this->redirectToRoute('verify_code');
-                } catch (\Exception $e) {
+                } catch (TransportExceptionInterface $e) {
                     $error = 'Failed to send email: ' . $e->getMessage();
                 }
             }
@@ -75,12 +77,11 @@ class ForgetPasswordController extends AbstractController
     {
         $session = $request->getSession();
         $error = null;
-        $success = null;
 
         if ($request->isMethod('POST')) {
             $inputCode = $request->request->get('code');
 
-            if ($inputCode == $session->get('reset_code')) {
+            if ((int)$inputCode === (int)$session->get('reset_code')) {
                 $session->set('verified', true);
                 return $this->redirectToRoute('reset_password');
             } else {
@@ -90,7 +91,8 @@ class ForgetPasswordController extends AbstractController
 
         return $this->render('forget_password/verify.html.twig', [
             'error' => $error,
-            'success' => $success,
+                'success' => null, // add this
+
         ]);
     }
 
@@ -98,11 +100,13 @@ class ForgetPasswordController extends AbstractController
     public function reset(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): Response
     {
         $session = $request->getSession();
+
         if (!$session->get('verified') || !$session->get('reset_user')) {
             return $this->redirectToRoute('forget-password');
         }
 
         $error = null;
+
         if ($request->isMethod('POST')) {
             $password = $request->request->get('password');
             $confirm = $request->request->get('confirm');
@@ -128,12 +132,10 @@ class ForgetPasswordController extends AbstractController
         ]);
     }
 
-        #[Route('/logout/confirm', name: 'app_logout_confirm')]
+    #[Route('/logout/confirm', name: 'app_logout_confirm')]
     public function confirmedLogout(Request $request): Response
     {
-        $session = $request->getSession();
-        $session->clear();
-
+        $request->getSession()->clear();
         return $this->redirectToRoute('app_user');
     }
 }

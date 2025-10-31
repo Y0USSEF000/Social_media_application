@@ -15,8 +15,6 @@
         </div>
         <div class="header-right">
             <div class="search-container">
-                <input type="text" class="search-input" placeholder="Search servers, users..." aria-label="Search">
-                <span class="search-icon">🔍</span>
             </div>
             <button class="toggle-btn" onclick="toggleSidebar()">
                 <span class="menu-bar"></span>
@@ -58,10 +56,10 @@
                 </div>
             </div>
             <div class="stat-card animate-slide-in">
-                <div class="stat-icon">💬</div>
+                <div class="stat-icon">​🗣️</div>
                 <div class="stat-content">
-                    <h3>Messages</h3>
-                    <p class="stat-value">8,520</p>
+                    <h3>My Servers</h3>
+                    <p class="stat-value">{{ AllserverCount }}</p>
                     <small class="stat-change">+5% today</small>
                 </div>
             </div>
@@ -220,6 +218,7 @@ body {
     position: relative;
     width: 80px;
     height: 80px;
+
 }
 
 .profile-img {

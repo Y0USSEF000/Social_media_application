@@ -66,4 +66,36 @@ class ServersJoinController extends AbstractController
             'totalJoinedUsers' => $totalJoinedUsers,
         ]);
     }
+    #[Route('/quit-server/{serverId}', name: 'app_quit_server')]
+public function quitServer(int $serverId, Request $request, EntityManagerInterface $em): Response
+{
+    $session = $request->getSession();
+    $userId = $session->get('user_id');
+
+    if (!$userId) {
+        $this->addFlash('error', 'You must be logged in to quit a server.');
+        return $this->redirectToRoute('app_connexion');
+    }
+
+    $user = $em->getRepository(User::class)->find($userId);
+    if (!$user) {
+        $this->addFlash('error', 'User not found.');
+        return $this->redirectToRoute('app_connexion');
+    }
+
+    // Find the UserServer relation
+    $userServer = $em->getRepository(\App\Entity\UserServer::class)
+        ->findOneBy(['user' => $user, 'server' => $serverId]);
+
+    if ($userServer) {
+        $em->remove($userServer);
+        $em->flush();
+        $this->addFlash('success', 'You have successfully left the server.');
+    } else {
+        $this->addFlash('warning', 'You are not a member of this server.');
+    }
+
+    return $this->redirectToRoute('app_joined_servers');
+}
+
 }

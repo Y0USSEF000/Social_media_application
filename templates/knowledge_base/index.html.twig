@@ -1,0 +1,287 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Knowledge Base{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary: #7f00ff;
+        --secondary: #011fb6ff;
+        --dark-bg: #0f0c29;
+        --darker-bg: #070518;
+        --text: #e0e0e0;
+        --text-muted: #a0a0a0;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--darker-bg), var(--dark-bg), #24243e);
+        color: var(--text);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.7;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    .knowledge-page {
+        width: 90%;
+        max-width: 1200px;
+        margin: 100px auto;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 30px;
+        border: 1px solid var(--border);
+        box-shadow: 0 0 50px rgba(127, 0, 255, 0.15);
+        padding: 80px 60px;
+        position: relative;
+    }
+
+    h1 {
+        font-size: 3.5rem;
+        text-align: center;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+        margin-bottom: 80px;
+        text-shadow: 0 0 20px rgba(127, 0, 255, 0.4);
+        position: relative;
+    }
+
+    .intro-text {
+        max-width: 850px;
+        text-align: center;
+        margin: 0 auto 100px auto;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        line-height: 1.9;
+    }
+
+    .highlight {
+        color: var(--secondary);
+        font-weight: bold;
+    }
+
+    /* timeline container */
+    .timeline {
+        position: relative;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(var(--primary), var(--secondary));
+        border-radius: 2px;
+        transform: translateX(-50%);
+    }
+
+    .section {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 80px 0;
+        gap: 50px;
+        opacity: 0;
+        transform: translateY(80px);
+        transition: all 0.8s ease;
+    }
+
+    .section.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .section:nth-child(even) {
+        flex-direction: row-reverse;
+    }
+
+    .section::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 25px;
+        height: 25px;
+        background: var(--primary);
+        border-radius: 50%;
+        box-shadow: 0 0 20px rgba(127, 0, 255, 0.6);
+        transform: translate(-50%, -50%);
+    }
+
+    .section-content {
+        flex: 1;
+        min-width: 300px;
+        z-index: 2;
+    }
+
+    .section-content h2 {
+        font-size: 2.2rem;
+        margin-bottom: 20px;
+        color: var(--secondary);
+        text-shadow: 0 0 15px rgba(0, 255, 159, 0.3);
+    }
+
+    .section-content p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+    .section-image {
+        flex: 1;
+        min-width: 300px;
+        text-align: center;
+        z-index: 2;
+    }
+
+    .section-image img {
+        width: 100%;
+        max-width: 480px;
+        border-radius: 20px;
+        box-shadow: 0 0 30px rgba(127, 0, 255, 0.3);
+        transition: transform 0.5s ease;
+    }
+
+    .section-image img:hover {
+        transform: scale(1.05);
+    }
+
+    @media (max-width: 900px) {
+        .timeline::before {
+            left: 8px;
+        }
+
+        .section {
+            flex-direction: column !important;
+            text-align: center;
+            gap: 30px;
+        }
+
+        .section::after {
+            left: 10px;
+        }
+
+        .section-content h2 {
+            font-size: 1.8rem;
+        }
+
+        .section-content p {
+            font-size: 1rem;
+        }
+
+        .section-image img {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="knowledge-page">
+    <h1>Knowledge Base & Documentation</h1>
+
+    <p class="intro-text">
+        Welcome to the <span class="highlight">Knowledge Base</span> — your gateway to learning everything about our platform.  
+        Whether you want to <span class="highlight">chat</span>, <span class="highlight">create communities</span>, or 
+        <span class="highlight">join servers</span>, this guide will help you master every feature.
+    </p>
+
+    <div class="timeline">
+        <div class="section">
+            <div class="section-content">
+                <h2>🌍 About the Platform</h2>
+                <p>
+                    Our app is a next-generation communication hub where users can create servers, chat with friends, and build vibrant communities.
+                </p>
+                <p>
+                    Every server can host chats, calls, events, and file sharing — all built for smooth, secure collaboration.
+                </p>
+            </div>
+            <div class="section-image">
+                <img src="{{ asset('image/servers-showcase.jpg') }}" alt="Servers showcase">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-content">
+                <h2>💬 Chat & Interaction</h2>
+                <p>
+                    Send instant messages, share images, and chat in real-time. Everything you send is <span class="highlight">secure and fast</span>.
+                </p>
+                <p>
+                    Engage with friends through text, voice, or video — your community, your rules.
+                </p>
+            </div>
+            <div class="section-image">
+                <img src="{{ asset('image/Gemini_Generated_Image_wgcymawgcymawgcy.png') }}" alt="Chat interface">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-content">
+                <h2>⚙️ Servers & Customization</h2>
+                <p>
+                    Create servers, assign roles, and organize your team efficiently.  
+                    Add icons, banners, and colors that match your community’s style.
+                </p>
+                <p>
+                    The <span class="highlight">role management system</span> gives you full control.
+                </p>
+            </div>
+            <div class="section-image">
+                <img src="{{ asset('image/Gemini_Generated_Image_92ijqc92ijqc92ij.png') }}" alt="Server customization">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-content">
+                <h2>🛠️ 24/7 Support & Security</h2>
+                <p>
+                    Enjoy <span class="highlight">24-hour support</span> from our dedicated team, always here to help.
+                </p>
+                <p>
+                    Your data is <span class="highlight">encrypted and protected</span> by industry-grade security standards.
+                </p>
+            </div>
+            <div class="section-image">
+                <img src="{{ asset('image/Gemini_Generated_Image_5bgcu35bgcu35bgc.png') }}" alt="Support and security">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-content">
+                <h2>🚀 Getting Started</h2>
+                <p>
+                    Create your account, invite your friends, and start building your own world.
+                    Discover how easy communication can be.
+                </p>
+                <p>
+                    Need help? Visit our <a href="{{ path('app_support') }}" class="highlight">Support Center</a>.
+                </p>
+            </div>
+            <div class="section-image">
+                <img src="{{ asset('image/Gemini_Generated_Image_yvly16yvly16yvly.png') }}" alt="Getting started">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Intersection Observer animation
+    const sections = document.querySelectorAll('.section');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.2 });
+
+    sections.forEach(section => observer.observe(section));
+</script>
+{% endblock %}

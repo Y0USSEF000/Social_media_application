@@ -82,6 +82,12 @@
                                     <span class="btn-icon">ℹ️</span>
                                     Info
                                 </button>
+                                <a href="{{ path('app_quit_server', {'serverId': s.server.id}) }}"
+   class="action-btn secondary"
+   onclick="return confirm('Are you sure you want to leave this server?');">
+    <span class="btn-icon">🚪</span>
+    Quit Server
+</a>
                             </div>
                         </div>
                     </div>

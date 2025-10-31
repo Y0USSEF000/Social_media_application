@@ -57,6 +57,14 @@ public function index(Request $request, EntityManagerInterface $entityManager): 
         ->getQuery()
         ->getOneOrNullResult();
 
+        $AllserverCount = $entityManager->getRepository(Server::class)
+            ->createQueryBuilder('s')
+            ->select('COUNT(s.id)')
+            ->where('s.owner = :userId')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+
         
     return $this->render('page1/index.html.twig', [
         'user_name' => $userName,
@@ -65,6 +73,7 @@ public function index(Request $request, EntityManagerInterface $entityManager): 
         'user_banner' => $userBanner,
         'user_count' => $userCount,
         'server_count' => $serverCount,
+        'AllserverCount' => $AllserverCount,
         'last_user' => $lastUser, 
         'last_server'=>$lastServer ,
     ]);
