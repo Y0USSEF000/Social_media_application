@@ -18,3 +18,15 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+###> security ###
+# Local env overrides hold real credentials: never commit them
+/.env.local
+/.env.*.local
+# User uploaded files and database dumps
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/.gitkeep
+*.sql
+*.sql.gz
+###< security ###

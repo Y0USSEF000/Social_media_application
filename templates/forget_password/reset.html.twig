@@ -11,7 +11,7 @@
     {% endif %}
 
     <form method="POST">
-        <input type="password" name="password" placeholder="New Password" required>
+        <input type="password" name="password" placeholder="New Password (at least 8 characters)" minlength="8" required>
         <input type="password" name="confirm" placeholder="Confirm Password" required>
         <button type="submit">Update Password</button>
     </form>

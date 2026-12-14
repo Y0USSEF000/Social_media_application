@@ -7,6 +7,7 @@
     use App\Repository\ServerRepository;
     use App\Repository\UserServerRepository;
     use App\Repository\ServerRoomRepository;
+    use App\Security\SessionUser;
     use Doctrine\ORM\EntityManagerInterface;
     use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
     use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -16,9 +17,32 @@
 
     class ServerRoomController extends AbstractController
     {
+        public function __construct(private SessionUser $sessionUser)
+        {
+        }
+
+        /** Rooms and members can only be managed by the server owner. */
+        private function denyUnlessOwner(Server $server): void
+        {
+            if (!$this->sessionUser->owns($server)) {
+                throw $this->createAccessDeniedException();
+            }
+        }
+
+        private function roomData(Request $request, ServerRoom $room): void
+        {
+            $name = trim((string) $request->request->get('name', ''));
+            $color = (string) $request->request->get('color', '');
+            $room->setName(mb_substr($name !== '' ? $name : 'room', 0, 100));
+            $room->setColor(preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? $color : '#7f00ff');
+            $room->setPurpose(mb_substr((string) $request->request->get('purpose', ''), 0, 500));
+            $room->setStepNumber(max(0, (int) $request->request->get('step_number')));
+        }
+
         #[Route('/server/{id}/update/rooms', name: 'app_server_rooms')]
 public function index(Server $server, UserServerRepository $userServerRepo): Response
 {
+    $this->denyUnlessOwner($server);
     // Get all rooms of this server
     $rooms = $server->getRooms();
 
@@ -39,13 +63,11 @@ public function index(Server $server, UserServerRepository $userServerRepo): Res
         #[Route('/server/{id}/rooms/create', name: 'app_server_room_create')]
 public function create(Server $server, Request $request, EntityManagerInterface $em): Response
 {
+    $this->denyUnlessOwner($server);
     if ($request->isMethod('POST')) {
         $room = new ServerRoom();
         $room->setServer($server);
-        $room->setName($request->request->get('name'));
-        $room->setColor($request->request->get('color'));
-        $room->setPurpose($request->request->get('purpose'));
-        $room->setStepNumber((int)$request->request->get('step_number'));
+        $this->roomData($request, $room);
 
         $em->persist($room);
         $em->flush();
@@ -62,11 +84,9 @@ public function create(Server $server, Request $request, EntityManagerInterface 
        #[Route('/server/room/{id}/edit', name: 'app_server_room_edit')]
 public function edit(ServerRoom $room, Request $request, EntityManagerInterface $em): Response
 {
+    $this->denyUnlessOwner($room->getServer());
     if ($request->isMethod('POST')) {
-        $room->setName($request->request->get('name'));
-        $room->setColor($request->request->get('color'));
-        $room->setPurpose($request->request->get('purpose'));
-        $room->setStepNumber((int)$request->request->get('step_number'));
+        $this->roomData($request, $room);
 
         $em->flush();
 
@@ -80,18 +100,26 @@ public function edit(ServerRoom $room, Request $request, EntityManagerInterface 
     ]);
 }
 
-#[Route('/server/room/{id}/delete', name: 'app_server_room_delete')]
-public function delete(ServerRoom $room, EntityManagerInterface $em): Response
+#[Route('/server/room/{id}/delete', name: 'app_server_room_delete', methods: ['POST'])]
+public function delete(ServerRoom $room, EntityManagerInterface $em, Request $request): Response
 {
+    $this->denyUnlessOwner($room->getServer());
+    if (!$this->isCsrfTokenValid('delete_room_' . $room->getId(), (string) $request->request->get('_token'))) {
+        throw $this->createAccessDeniedException();
+    }
     $serverId = $room->getServer()->getId();
     $em->remove($room);
     $em->flush();
 
     return $this->redirectToRoute('app_server_rooms', ['id' => $serverId]);
 }
-#[Route('/server/{server}/remove-user/{userServer}', name: 'app_remove_user')]
-public function removeUser(Server $server, UserServerRepository $userServerRepo, $userServer, EntityManagerInterface $em): RedirectResponse
+#[Route('/server/{server}/remove-user/{userServer}', name: 'app_remove_user', methods: ['POST'])]
+public function removeUser(Server $server, UserServerRepository $userServerRepo, $userServer, EntityManagerInterface $em, Request $request): RedirectResponse
     {
+        $this->denyUnlessOwner($server);
+        if (!$this->isCsrfTokenValid('remove_user_' . $userServer, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
         $userServerObj = $userServerRepo->find($userServer);
 
         if ($userServerObj && $userServerObj->getServer()->getId() === $server->getId()) {

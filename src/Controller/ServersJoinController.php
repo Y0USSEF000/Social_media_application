@@ -66,7 +66,7 @@ class ServersJoinController extends AbstractController
             'totalJoinedUsers' => $totalJoinedUsers,
         ]);
     }
-    #[Route('/quit-server/{serverId}', name: 'app_quit_server')]
+    #[Route('/quit-server/{serverId}', name: 'app_quit_server', methods: ['POST'])]
 public function quitServer(int $serverId, Request $request, EntityManagerInterface $em): Response
 {
     $session = $request->getSession();
@@ -81,6 +81,11 @@ public function quitServer(int $serverId, Request $request, EntityManagerInterfa
     if (!$user) {
         $this->addFlash('error', 'User not found.');
         return $this->redirectToRoute('app_connexion');
+    }
+
+    if (!$this->isCsrfTokenValid('quit_server_' . $serverId, (string) $request->request->get('_token'))) {
+        $this->addFlash('error', 'Invalid request, please try again.');
+        return $this->redirectToRoute('app_joined_servers');
     }
 
     // Find the UserServer relation

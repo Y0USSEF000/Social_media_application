@@ -31,8 +31,8 @@ class ConnexionController extends AbstractController
         }
 
         if ($request->isMethod('POST')) {
-            $app = trim($request->request->get('application'));
-            $link = trim($request->request->get('link'));
+            $app = trim((string) $request->request->get('application', ''));
+            $link = trim((string) $request->request->get('link', ''));
 
             if (empty($app)) {
                 $this->addFlash('error', '⚠️ Please select an application.');
@@ -42,7 +42,7 @@ class ConnexionController extends AbstractController
                 // ✅ Improved URL validation — accepts Instagram, TikTok, etc.
                 $pattern = '/^https?:\/\/(?:www\.)?[a-zA-Z0-9._%+-]+(?:\/[^\s]*)?$/i';
 
-                if (!preg_match($pattern, $link)) {
+                if (!preg_match($pattern, $link) || mb_strlen($link) > 255 || mb_strlen($app) > 50) {
                     $this->addFlash('error', '❌ Please enter a valid URL!');
                 } else {
                     // Save or update link
@@ -77,13 +77,14 @@ class ConnexionController extends AbstractController
         ]);
     }
 
-    #[Route('/social/delete/{id}', name: 'delete_social', methods: ['POST', 'GET'])]
+    #[Route('/social/delete/{id}', name: 'delete_social', methods: ['POST'])]
     public function delete(SocialLink $link, EntityManagerInterface $entityManager, Request $request): RedirectResponse
     {
         $session = $request->getSession();
         $userId = $session->get('user_id');
 
-        if ($link->getUser()->getId() !== $userId) {
+        if (!$userId || $link->getUser()?->getId() !== $userId
+            || !$this->isCsrfTokenValid('delete_social_' . $link->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', '❌ You cannot delete this link.');
             return $this->redirectToRoute('app_connexion');
         }
