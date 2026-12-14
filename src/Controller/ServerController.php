@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\Routing\Annotation\Route;
 use Psr\Log\LoggerInterface;
+use App\Security\SessionUser;
+use App\Service\SecureUploader;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\String\Slugger\SluggerInterface;
@@ -26,10 +28,16 @@ class ServerController extends AbstractController
 {
     private $logger;
 
-    public function __construct(LoggerInterface $logger)
-    {
+    public function __construct(
+        LoggerInterface $logger,
+        private SecureUploader $uploader,
+        private SessionUser $sessionUser,
+    ) {
         $this->logger = $logger;
     }
+
+    /** Media types accepted for server images and banners. */
+    private const SERVER_MEDIA = SecureUploader::IMAGE_TYPES + SecureUploader::VIDEO_TYPES;
 
 #[Route('/my-servers', name: 'app_my_servers')]
 public function myServers(ServerRepository $serverRepo, Request $request, EntityManagerInterface $em): Response
@@ -94,8 +102,8 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
     }
 
     if ($request->isMethod('POST')) {
-        $name = trim($request->request->get('name'));
-        $description = trim($request->request->get('description'));
+        $name = trim((string) $request->request->get('name', ''));
+        $description = trim((string) $request->request->get('description', ''));
         $color = $request->request->get('color');
         $status = $request->request->get('status') ?: 'active';
 
@@ -104,50 +112,25 @@ public function add(Request $request, EntityManagerInterface $em, ParameterBagIn
             return $this->redirectToRoute('app_add_server');
         }
 
-        $uploadDir = $params->get('server_upload_dir') 
-            ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
-        if (!is_dir($uploadDir)) {
-            @mkdir($uploadDir, 0775, true);
+        if (mb_strlen($name) > 100 || mb_strlen($description) > 2000) {
+            $this->addFlash('error', 'Name or description is too long.');
+            return $this->redirectToRoute('app_add_server');
+        }
+        if ($color && !preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+            $color = null;
         }
 
-        $allowedMimeTypes = [
-            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
-            'video/mp4', 'video/webm', 'video/ogg', 'video/mpeg', 'video/quicktime'
-        ];
-
-        $imageFile = $request->files->get('image');
-        $bannerFile = $request->files->get('banner');
-
-        $uploadFile = function($file) use ($allowedMimeTypes, $uploadDir) {
-            if (!$file) return null;
-
-            if ($file->getError() !== UPLOAD_ERR_OK) {
-                return null;
-            }
-
-            $mimeType = $file->getMimeType();
-            if (!in_array($mimeType, $allowedMimeTypes)) {
-                return false; // Not allowed
-            }
-
-            $safeName = uniqid() . '-' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-
-            try {
-                $file->move($uploadDir, $safeName);
-                return $safeName;
-            } catch (\Exception $e) {
-                return null; // Failed to move
-            }
-        };
-
-        $imageFilename = $uploadFile($imageFile);
+        $uploadDir = $this->getParameter('server_upload_dir');
+        $imageFilename = $this->uploader->upload($request->files->get('image'), $uploadDir, self::SERVER_MEDIA);
         if ($imageFilename === false) {
-            $this->addFlash('error', 'Unsupported file type for image.');
+            $this->addFlash('error', 'Unsupported or too large file for image.');
+            $imageFilename = null;
         }
 
-        $bannerFilename = $uploadFile($bannerFile);
+        $bannerFilename = $this->uploader->upload($request->files->get('banner'), $uploadDir, self::SERVER_MEDIA);
         if ($bannerFilename === false) {
-            $this->addFlash('error', 'Unsupported file type for banner.');
+            $this->addFlash('error', 'Unsupported or too large file for banner.');
+            $bannerFilename = null;
         }
 
         // Create the server
@@ -188,47 +171,36 @@ public function updateServer(Request $request, EntityManagerInterface $em, Serve
     if (!$server) {
         throw $this->createNotFoundException('Server not found');
     }
-
-    $uploadDir = $params->get('server_upload_dir') ?? $this->getParameter('kernel.project_dir') . '/public/uploads/servers';
-    if (!is_dir($uploadDir)) {
-        @mkdir($uploadDir, 0775, true);
+    // Only the owner can edit a server.
+    if (!$this->sessionUser->owns($server)) {
+        throw $this->createAccessDeniedException();
     }
 
-    $allowedMimeTypes = [
-        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-        'video/mp4', 'video/webm', 'video/ogg', 'video/mpeg', 'video/quicktime'
-    ];
-
     if ($request->isMethod('POST')) {
-        $server->setName($request->request->get('name'));
-        $server->setDescription($request->request->get('description'));
-        $server->setColor($request->request->get('color'));
-        $server->setStatus($request->request->get('status'));
+        $name = trim((string) $request->request->get('name', ''));
+        $color = (string) $request->request->get('color', '');
+        if ($name !== '' && mb_strlen($name) <= 100) {
+            $server->setName($name);
+        }
+        $server->setDescription(mb_substr((string) $request->request->get('description', ''), 0, 2000));
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+            $server->setColor($color);
+        }
+        $status = (string) $request->request->get('status', 'active');
+        $server->setStatus(in_array($status, ['online', 'offline', 'maintenance', 'active'], true) ? $status : 'online');
 
-        $uploadFile = function($file) use ($allowedMimeTypes, $uploadDir) {
-            if (!$file || $file->getError() !== UPLOAD_ERR_OK) return null;
-            if (!in_array($file->getMimeType(), $allowedMimeTypes)) return false;
-            $safeName = uniqid() . '-' . preg_replace('/[^a-zA-Z0-9_\.-]/', '_', $file->getClientOriginalName());
-            try {
-                $file->move($uploadDir, $safeName);
-                return $safeName;
-            } catch (\Exception $e) {
-                return null;
-            }
-        };
+        $uploadDir = $this->getParameter('server_upload_dir');
 
-        $imageFile = $request->files->get('image');
-        $imageFilename = $uploadFile($imageFile);
+        $imageFilename = $this->uploader->upload($request->files->get('image'), $uploadDir, self::SERVER_MEDIA);
         if ($imageFilename === false) {
-            $this->addFlash('error', 'Unsupported file type for image.');
+            $this->addFlash('error', 'Unsupported or too large file for image.');
         } elseif ($imageFilename !== null) {
             $server->setImage($imageFilename);
         }
 
-        $bannerFile = $request->files->get('banner');
-        $bannerFilename = $uploadFile($bannerFile);
+        $bannerFilename = $this->uploader->upload($request->files->get('banner'), $uploadDir, self::SERVER_MEDIA);
         if ($bannerFilename === false) {
-            $this->addFlash('error', 'Unsupported file type for banner.');
+            $this->addFlash('error', 'Unsupported or too large file for banner.');
         } elseif ($bannerFilename !== null) {
             $server->setBanner($bannerFilename);
         }
@@ -345,9 +317,13 @@ public function join(Request $request, Server $server, EntityManagerInterface $e
 }
 
 
-   #[Route('/server/remove/{id}', name: 'app_delete_server')]
-public function remove(Server $server, EntityManagerInterface $em): Response
+   #[Route('/server/remove/{id}', name: 'app_delete_server', methods: ['POST'])]
+public function remove(Server $server, EntityManagerInterface $em, Request $request): Response
 {
+    if (!$this->sessionUser->owns($server)
+        || !$this->isCsrfTokenValid('delete_server_' . $server->getId(), (string) $request->request->get('_token'))) {
+        throw $this->createAccessDeniedException();
+    }
     $em->remove($server);
     $em->flush();
     return $this->redirectToRoute('app_servers_list');
@@ -404,19 +380,26 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
 
         if (!$userId) {
             $this->addFlash('error', 'You must be logged in to send a message.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_user');
         }
 
         $user = $em->getRepository(User::class)->find($userId);
         if (!$user) {
             $this->addFlash('error', 'User not found.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_servers_list');
         }
 
         $server = $em->getRepository(Server::class)->find($serverId);
         if (!$server) {
             $this->addFlash('error', 'Server not found.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_servers_list');
+        }
+
+        // Only members of the server can post in it.
+        $isMember = $em->getRepository(UserServer::class)->findOneBy(['user' => $user, 'server' => $server]);
+        if (!$isMember && !$this->sessionUser->owns($server)) {
+            $this->addFlash('error', 'Join this server before sending messages.');
+            return $this->redirectToRoute('app_join_server', ['id' => $serverId]);
         }
 
         $roomId = $request->request->get('room_id');
@@ -424,10 +407,10 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
 
         if (!$room || $room->getServer()->getId() !== $serverId) {
             $this->addFlash('error', 'Invalid room.');
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_servers_list');
         }
 
-        $content = trim((string)$request->request->get('message', ''));
+        $content = mb_substr(trim((string) $request->request->get('message', '')), 0, 4000);
         if (empty($content) && !$request->files->get('image') && !$request->files->get('video')) {
             $this->addFlash('error', 'Message content or file is required.');
             return $this->redirectToRoute('app_room_messages_page', [
@@ -441,13 +424,18 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
         $mediaType = null;
 
         if ($imageFile = $request->files->get('image')) {
-            $mediaPath = $this->handleFileUpload($imageFile, 'images');
+            $mediaPath = $this->handleFileUpload($imageFile, 'images', SecureUploader::IMAGE_TYPES);
             $mediaType = 'image';
         }
 
         if ($videoFile = $request->files->get('video')) {
-            $mediaPath = $this->handleFileUpload($videoFile, 'videos');
+            $mediaPath = $this->handleFileUpload($videoFile, 'videos', SecureUploader::VIDEO_TYPES);
             $mediaType = 'video';
+        }
+
+        if (($request->files->get('image') || $request->files->get('video')) && !$mediaPath) {
+            $this->addFlash('error', 'Unsupported or too large file.');
+            return $this->redirectToRoute('app_room_messages_page', ['serverId' => $serverId, 'roomId' => $roomId]);
         }
 
         // Save message
@@ -471,18 +459,12 @@ public function serverRooms(Request $request, int $serverId, ?int $roomId = null
         ]);
     }
 
-    private function handleFileUpload($file, string $directory): string
+    private function handleFileUpload($file, string $directory, array $allowed): ?string
     {
         $uploadsDir = $this->getParameter('kernel.project_dir') . '/public/uploads/' . $directory;
+        $fileName = $this->uploader->upload($file, $uploadsDir, $allowed);
 
-        if (!file_exists($uploadsDir)) {
-            mkdir($uploadsDir, 0777, true);
-        }
-
-        $fileName = uniqid() . '.' . $file->guessExtension();
-        $file->move($uploadsDir, $fileName);
-
-        return '/uploads/' . $directory . '/' . $fileName;
+        return is_string($fileName) ? '/uploads/' . $directory . '/' . $fileName : null;
     }
 
     #[Route('/server/{serverId}/room/{roomId}/messages', name: 'app_room_messages_page', methods: ['GET'])]
@@ -493,7 +475,7 @@ public function roomMessagesPage(int $serverId, int $roomId, EntityManagerInterf
 
     if (!$room || !$server || $room->getServer()->getId() !== $serverId) {
         $this->addFlash('error', 'Room not found or does not belong to this server');
-        return $this->redirectToRoute('app_home');
+        return $this->redirectToRoute('app_servers_list');
     }
 
     // Get all rooms for this server

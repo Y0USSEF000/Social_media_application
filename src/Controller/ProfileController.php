@@ -9,6 +9,7 @@ use App\Entity\UserServer;
 use App\Entity\SocialLink;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\ServerRepository;
+use App\Service\SecureUploader;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class ProfileController extends AbstractController
 {
     #[Route('/profile', name: 'app_profile')]
-    public function index(ServerRepository $serverRepo, Request $request, EntityManagerInterface $entityManager): Response
+    public function index(ServerRepository $serverRepo, Request $request, EntityManagerInterface $entityManager, SecureUploader $uploader): Response
     {
         $session = $request->getSession();
         $userId = $session->get('user_id');
@@ -37,30 +38,26 @@ class ProfileController extends AbstractController
 
             // Update description if submitted
             $newDescription = $request->request->get('description');
-            if ($newDescription !== null) {
+            if ($newDescription !== null && mb_strlen($newDescription) <= 2000) {
                 $user->setDescription($newDescription);
             }
 
             // Update name
-            $newName = $request->request->get('user_name');
-            if (!empty($newName)) {
+            $newName = trim((string) $request->request->get('user_name', ''));
+            if ($newName !== '' && mb_strlen($newName) <= 100) {
                 $user->setName($newName);
             }
 
-            /** @var UploadedFile $imageFile */
-            $imageFile = $request->files->get('profile_image');
-            if ($imageFile && $imageFile->isValid() && str_starts_with($imageFile->getMimeType(), 'image/')) {
-                $imageName = uniqid('', true) . '.' . $imageFile->guessExtension();
-                $imageFile->move($this->getParameter('profile_images_dir'), $imageName);
-                $user->setImage($imageName);
+            $image = $uploader->upload($request->files->get('profile_image'), $this->getParameter('profile_images_dir'));
+            $banner = $uploader->upload($request->files->get('banner_image'), $this->getParameter('banner_images_dir'));
+            if ($image === false || $banner === false) {
+                $this->addFlash('error', 'Images must be JPG, PNG, GIF or WebP and under 5 MB.');
             }
-
-            /** @var UploadedFile $bannerFile */
-            $bannerFile = $request->files->get('banner_image');
-            if ($bannerFile && $bannerFile->isValid() && str_starts_with($bannerFile->getMimeType(), 'image/')) {
-                $bannerName = uniqid('', true) . '.' . $bannerFile->guessExtension();
-                $bannerFile->move($this->getParameter('banner_images_dir'), $bannerName);
-                $user->setBanner($bannerName);
+            if (is_string($image)) {
+                $user->setImage($image);
+            }
+            if (is_string($banner)) {
+                $user->setBanner($banner);
             }
 
             $entityManager->flush();
@@ -122,6 +119,11 @@ class ProfileController extends AbstractController
     #[Route('/social/profile/delete/{id}', name: 'app_delete_social2', methods: ['POST'])]
     public function deleteSocial(SocialLink $socialLink, EntityManagerInterface $em, Request $request): Response
     {
+        $userId = $request->getSession()->get('user_id');
+        if (!$userId || $socialLink->getUser()?->getId() !== $userId) {
+            throw $this->createAccessDeniedException();
+        }
+
         if ($this->isCsrfTokenValid('delete' . $socialLink->getId(), $request->request->get('_token'))) {
             $em->remove($socialLink);
             $em->flush();

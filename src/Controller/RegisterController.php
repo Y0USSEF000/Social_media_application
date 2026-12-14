@@ -3,15 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Service\SecureUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\Routing\Annotation\Route;
 
 class RegisterController extends AbstractController
 {
@@ -20,70 +18,62 @@ class RegisterController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
-        ParameterBagInterface $params
+        SecureUploader $uploader,
     ): Response {
         if ($request->isMethod('POST')) {
-            $user = new User();
+            $name = trim((string) $request->request->get('name', ''));
+            $email = strtolower(trim((string) $request->request->get('email', '')));
+            $phone = preg_replace('/[^\d+]/', '', (string) $request->request->get('phonenumber', ''));
+            $age = (int) $request->request->get('age');
+            $password = (string) $request->request->get('password', '');
 
-            $name = $request->request->get('name');
-            $email = $request->request->get('email');
-            $phone = $request->request->get('phonenumber');
-            $age = $request->request->get('age');
-            $password = $request->request->get('password');
-            /** @var UploadedFile $imageFile */
-            $imageFile = $request->files->get('image');
+            $error = null;
+            if (!$this->isCsrfTokenValid('authenticate', (string) $request->request->get('_csrf_token'))) {
+                $error = 'Your session expired. Please try again.';
+            } elseif ($name === '' || $email === '' || $phone === '' || !$age || $password === '') {
+                $error = 'All fields are required.';
+            } elseif (mb_strlen($name) > 100) {
+                $error = 'Name is too long.';
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $error = 'Please enter a valid email address.';
+            } elseif (!preg_match('/^\+?\d{6,15}$/', $phone)) {
+                $error = 'Please enter a valid phone number.';
+            } elseif ($age < 13 || $age > 120) {
+                $error = 'Please enter a valid age.';
+            } elseif (mb_strlen($password) < ForgetPasswordController::MIN_PASSWORD_LENGTH) {
+                $error = 'Password must be at least ' . ForgetPasswordController::MIN_PASSWORD_LENGTH . ' characters.';
+            } elseif ($entityManager->getRepository(User::class)->findOneBy(['email' => $email])) {
+                $error = 'An account with this email already exists.';
+            }
 
-            if (!$email || !$name || !$phone || !$age || !$password) {
-                $this->addFlash('error', 'All fields are required.');
+            if ($error) {
+                $this->addFlash('error', $error);
+
                 return $this->redirectToRoute('app_register');
             }
 
+            $user = new User();
             $user->setName($name);
-            $user->setEmail((string)$email);
-            $user->setPhonenumber((int)$phone);
-            $user->setAge((int)$age);
-            $user->setImage((string)$imageFile);
+            $user->setEmail($email);
+            $user->setPhonenumber($phone);
+            $user->setAge($age);
 
+            $image = $uploader->upload($request->files->get('image'), $this->getParameter('profile_images_dir'));
+            if ($image === false) {
+                $this->addFlash('error', 'Profile picture must be a JPG, PNG, GIF or WebP image under 5 MB.');
 
+                return $this->redirectToRoute('app_register');
+            }
+            $user->setImage($image ?? 'user.jpg');
 
- $imageFile = $request->files->get('image');
-
-if ($imageFile) {
-    $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
-
-    // Supprimer tous les caractères non alphanumériques et mettre en minuscule
-    $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '', strtolower($originalFilename));
-
-    $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
-
-    try {
-        $imageFile->move(
-            $this->getParameter('profile_images_dir'),
-            $newFilename
-        );
-    } catch (FileException $e) {
-        $this->addFlash('error', 'Erreur lors de l\'upload de l\'image.');
-        $newFilename = 'user.jpg';
-    }
-
-    $user->setImage($newFilename);
-} else {
-    $user->setImage('user.jpg');
-}
-
-
-            $hashedPassword = $passwordHasher->hashPassword($user, $password);
-            $user->setPassword($hashedPassword);
+            // Passwords are hashed with Symfony's "auto" hasher (bcrypt/argon2id).
+            $user->setPassword($passwordHasher->hashPassword($user, $password));
 
             $entityManager->persist($user);
             $entityManager->flush();
 
             return $this->redirectToRoute('app_user');
         }
-          $session = $request->getSession();
-         $userId = $session->get('user_id');
-        
-   
 
         return $this->render('register/index.html.twig');
     }

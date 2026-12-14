@@ -112,7 +112,7 @@
                 <span class="action-text">Rooms</span>
             </a>
             <form method="post" action="{{ path('app_delete_server', { id: s.server.id }) }}" onsubmit="return confirm('Are you sure you want to delete this server?');">
-                <input type="hidden" name="_method" value="DELETE">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_server_' ~ s.server.id) }}">
                 <button class="action-btn delete" type="submit" title="Delete Server">
                     <span class="action-icon">🗑️</span>
                     <span class="action-text">Delete</span>

@@ -82,12 +82,14 @@
                                     <span class="btn-icon">ℹ️</span>
                                     Info
                                 </button>
-                                <a href="{{ path('app_quit_server', {'serverId': s.server.id}) }}"
-   class="action-btn secondary"
-   onclick="return confirm('Are you sure you want to leave this server?');">
-    <span class="btn-icon">🚪</span>
-    Quit Server
-</a>
+                                <form method="post" action="{{ path('app_quit_server', {'serverId': s.server.id}) }}" style="display:inline"
+   onsubmit="return confirm('Are you sure you want to leave this server?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('quit_server_' ~ s.server.id) }}">
+    <button type="submit" class="action-btn secondary">
+        <span class="btn-icon">🚪</span>
+        Quit Server
+    </button>
+</form>
                             </div>
                         </div>
                     </div>

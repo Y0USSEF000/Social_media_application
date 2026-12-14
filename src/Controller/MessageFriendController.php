@@ -176,12 +176,6 @@ public function updateMessage(int $id, Request $request): JsonResponse
 }
 
 
-    // Simple test route to check if routes are working
-    #[Route('/message/test', name: 'app_message_test', methods: ['GET'])]
-    public function testRoute(): JsonResponse
-    {
-        return new JsonResponse(['success' => true, 'message' => 'Test route works']);
-    }
 
     
 }

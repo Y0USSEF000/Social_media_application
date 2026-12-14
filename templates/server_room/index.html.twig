@@ -22,7 +22,10 @@
             <div class="room-step">Step {{ room.stepNumber }}</div>
             <div class="room-actions">
               <a href="{{ path('app_server_room_edit', {id: room.id}) }}" class="action-btn edit" title="Edit Room"><i class="fa-solid fa-pen-to-square"></i></a>
-              <a href="{{ path('app_server_room_delete', {id: room.id}) }}" class="action-btn delete" title="Delete Room" onclick="return confirm('Are you sure you want to delete this room?');"><i class="fa-solid fa-trash"></i></a>
+              <form method="post" action="{{ path('app_server_room_delete', {id: room.id}) }}" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this room?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_room_' ~ room.id) }}">
+                <button type="submit" class="action-btn delete" title="Delete Room"><i class="fa-solid fa-trash"></i></button>
+              </form>
             </div>
           </div>
         {% endfor %}
@@ -47,11 +50,11 @@
         <img src="{{ asset(user.image ? 'image/' ~ user.image : 'images/default-avatar.png') }}" alt="{{ user.name }}" class="user-avatar">
         <span class="user-name">{{ user.name }}</span>
         <!-- X button -->
-        <a href="{{ path('app_remove_user', {'server': server.id, 'userServer': userServer.id}) }}"
-           class="remove-user-btn"
-           onclick="return confirm('Are you sure you want to remove {{ user.name }}?');">
-           ✖
-        </a>
+        <form method="post" action="{{ path('app_remove_user', {'server': server.id, 'userServer': userServer.id}) }}" style="display:inline"
+           onsubmit="return confirm('Are you sure you want to remove this user?');">
+           <input type="hidden" name="_token" value="{{ csrf_token('remove_user_' ~ userServer.id) }}">
+           <button type="submit" class="remove-user-btn">✖</button>
+        </form>
     </div>
 {% endfor %}
         {% else %}

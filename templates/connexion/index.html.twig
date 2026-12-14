@@ -86,9 +86,12 @@
                     </div>
                     <p class="social-link">{{ social.link }}</p>
                     <div class="card-actions">
-                        <a href="{{ path('delete_social', { id: social.id }) }}" class="btn-delete">
-                            <span class="btn-icon">🗑️</span> Delete
-                        </a>
+                        <form method="post" action="{{ path('delete_social', { id: social.id }) }}" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_social_' ~ social.id) }}">
+                            <button type="submit" class="btn-delete">
+                                <span class="btn-icon">🗑️</span> Delete
+                            </button>
+                        </form>
                     </div>
                 </div>
             {% else %}

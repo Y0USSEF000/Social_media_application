@@ -35,7 +35,7 @@
                     <a href="{{ path('app_register') }}" class="btn-outline-green">Create an account</a>
 
                     {% if error %}
-                        <div class="alert-danger mt-3">Email or password incorrect</div>
+                        <div class="alert-danger mt-3">{{ error }}</div>
                     {% endif %}
                 </form>
 
